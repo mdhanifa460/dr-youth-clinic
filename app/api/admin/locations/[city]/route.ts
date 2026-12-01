@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/app/lib/mongodb';
 import { LocationContent } from '@/app/models/LocationContent';
 import { requirePermission } from '@/app/lib/adminAuth';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { sanitizeLocationSeo } from '@/app/lib/locationSeo';
 import { sanitizeLocationHero } from '@/app/lib/locationHero';
 
@@ -68,6 +68,9 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ city: str
     // Show the change on the live city page now, not after the 5-minute ISR
     // window. (The sitemap is force-dynamic and picks up noindex by itself.)
     revalidatePath(`/${city}`);
+    // Other pages show this branch's address too (other cities' "Visit Our
+    // Other Clinics", service pages, Plan My Journey) — see branchAddresses.ts.
+    revalidateTag('location-content');
 
     return NextResponse.json({ success: true, data: doc });
   } catch (err: any) {

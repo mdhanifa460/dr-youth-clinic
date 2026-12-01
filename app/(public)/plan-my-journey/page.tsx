@@ -2,6 +2,7 @@ import { getSiteConfig } from "@/app/lib/siteConfig";
 import { resolveJourneyGoals } from "@/app/lib/journeyGoals.server";
 import { getCachedQuizConfig } from "@/app/lib/quizConfig.server";
 import { getJourneyConfig } from "@/app/models/JourneyConfig";
+import { getBranchAddresses } from "@/app/lib/branchAddresses";
 import PlanMyJourneyClient from "./PlanMyJourneyClient";
 
 // Unlike skin-quiz (fully client-driven against an admin-config API), this
@@ -14,11 +15,12 @@ import PlanMyJourneyClient from "./PlanMyJourneyClient";
 export const revalidate = 300;
 
 export default async function PlanMyJourneyPage() {
-  const [{ goals, bundles }, siteConfig, quizConfig, journeyConfig] = await Promise.all([
+  const [{ goals, bundles }, siteConfig, quizConfig, journeyConfig, branchAddresses] = await Promise.all([
     resolveJourneyGoals(),
     getSiteConfig(),
     getCachedQuizConfig(),
     getJourneyConfig(),
+    getBranchAddresses(),
   ]);
 
   return (
@@ -31,6 +33,7 @@ export default async function PlanMyJourneyPage() {
       enableAiObservations={journeyConfig.enableAiObservations}
       aiObservationsDisclaimer={journeyConfig.aiObservationsDisclaimer}
       costPlanningNote={journeyConfig.costPlanningNote}
+      branchAddresses={branchAddresses}
     />
   );
 }

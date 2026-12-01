@@ -921,7 +921,7 @@ export default async function ServiceDetailPage(props: PageProps) {
                 <p className="text-xs font-bold text-gray-500 uppercase tracking-[0.18em]">Our {cityName} Clinic</p>
                 <div className="flex items-start gap-2 text-sm text-gray-600">
                   <MapPin size={13} className="text-secondary mt-0.5 shrink-0" />
-                  <span className="text-xs">{loc.address}</span>
+                  <span className="text-xs">{clinicInfo?.address?.trim() || loc.address}</span>
                 </div>
                 {loc.hours?.[0] && (
                   <div className="flex items-start gap-2 text-gray-500">

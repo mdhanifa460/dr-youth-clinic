@@ -12,6 +12,7 @@ import { cleanCredentialWording, scrubClaims } from '@/app/lib/patientClaims';
 import { toTelHref } from '@/app/lib/phone';
 import { connectDB } from '@/app/lib/mongodb';
 import { LocationContent } from '@/app/models/LocationContent';
+import { getBranchAddresses } from '@/app/lib/branchAddresses';
 import { Result, PUBLISHED_RESULT } from '@/app/models/Result';
 import { Doctor } from '@/app/models/Doctor';
 import { Service } from '@/app/models/Service';
@@ -189,6 +190,9 @@ export default async function LocationPage(props: { params: Promise<{ location: 
   const hero = resolveLocationHero(content?.hero, cityKey, loc.name);
   const heroOnImage = hero.style === 'image';
   const otherCities = Object.entries(locations).filter(([k]) => k !== cityKey);
+  // Real admin-entered addresses (Admin → Locations); locations.ts only has
+  // short placeholders.
+  const branchAddresses = await getBranchAddresses();
   const hasHero    = !!(content?.heroImage?.url);
   const hasPairs   = (content?.beforeAfterPairs?.length ?? 0) > 0;
   const hasGallery = (content?.galleryImages?.length ?? 0)    > 0;
@@ -639,7 +643,7 @@ export default async function LocationPage(props: { params: Promise<{ location: 
                     </span>
                   </div>
                   <p className="text-gray-500 text-sm group-hover:text-white/70 transition-colors duration-200 mb-3">
-                    {data.address}
+                    {branchAddresses[key] || data.address}
                   </p>
                   <p className="text-secondary group-hover:text-white/90 text-sm font-semibold transition-colors duration-200">
                     View Clinic →

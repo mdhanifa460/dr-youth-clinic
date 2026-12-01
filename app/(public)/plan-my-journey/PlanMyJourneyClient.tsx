@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Sparkles, MapPin, Star, Check } from "lucide-react";
 import { SiteConfigProvider } from "@/app/components/SiteConfigContext";
 import { locations } from "@/app/data/locations";
@@ -69,6 +69,7 @@ export default function PlanMyJourneyClient({
   enableAiObservations,
   aiObservationsDisclaimer,
   costPlanningNote,
+  branchAddresses = {},
 }: {
   goals: IJourneyGoal[];
   bundles: Record<JourneyGoalSlug, JourneyGoalBundle>;
@@ -78,8 +79,10 @@ export default function PlanMyJourneyClient({
   enableAiObservations: boolean;
   aiObservationsDisclaimer: string;
   costPlanningNote: string;
+  branchAddresses?: Record<string, string>;
 }) {
   return (
+    <BranchAddressesContext.Provider value={branchAddresses}>
     <SiteConfigProvider initial={siteConfig}>
       <PlanMyJourneyFlow
         goals={goals}
@@ -91,8 +94,13 @@ export default function PlanMyJourneyClient({
         costPlanningNote={costPlanningNote}
       />
     </SiteConfigProvider>
+    </BranchAddressesContext.Provider>
   );
 }
+
+// Real admin-entered branch addresses (Admin → Locations), keyed by city —
+// app/data/locations.ts only has short placeholders. See branchAddresses.ts.
+const BranchAddressesContext = createContext<Record<string, string>>({});
 
 function PlanMyJourneyFlow({
   goals,
@@ -803,6 +811,7 @@ function HighlightedTitle({ title }: { title: string }) {
 // locationDoctors effect above) — so confirming a branch here immediately
 // narrows the doctor list the results screen will show.
 function BranchSelectionCards({ value, onChange }: { value: string; onChange: (key: string) => void }) {
+  const addresses = useContext(BranchAddressesContext);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {Object.entries(locations).map(([key, loc]) => {
@@ -823,7 +832,7 @@ function BranchSelectionCards({ value, onChange }: { value: string; onChange: (k
             )}
             <p className={`font-bold text-sm ${selected ? "text-primary" : "text-gray-800"}`}>{loc.name}</p>
             <p className="flex items-center gap-1 text-xs text-gray-500 mt-1">
-              <MapPin size={11} className="shrink-0" /> {loc.address}
+              <MapPin size={11} className="shrink-0" /> {addresses[key] || loc.address}
             </p>
           </button>
         );
