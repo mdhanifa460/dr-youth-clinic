@@ -11,6 +11,7 @@ import { getCachedRedirect } from "@/app/lib/domainMigration/redirectCache";
 import { parseAdminAllowlist, isIpAllowed, getRequestIp } from "@/app/lib/adminIpAllowlist";
 import { BOOKING_SUCCESS_ID_COOKIE } from "@/app/lib/bookingSuccessRedirect";
 import { oldSiteHostname, OLD_SITE_RESOLVER_PATH, OLD_SITE_PATH_HEADER } from "@/app/lib/domainMigration/oldSiteRedirect";
+import { branchDomainHostname, buildBranchDomainTarget } from "@/app/lib/domainMigration/branchDomainRedirect";
 
 // Canonical www -> non-www redirect. Confirmed LIVE before adding this
 // (not assumed): both hostnames already resolve to this exact Vercel
@@ -206,6 +207,16 @@ export async function middleware(req: NextRequest) {
   // pages, images and anything under /api, goes to the resolver route, which
   // answers with one permanent redirect to the right page on the new domain
   // (approved Domain Migration mapping first). See oldSiteRedirect.ts.
+  // Single-branch domains (dryouthcliniccoimbatore.com): every path gets one
+  // 301 to that branch's page. See branchDomainRedirect.ts.
+  const branchHost = branchDomainHostname(req.headers.get("host"));
+  if (branchHost) {
+    return NextResponse.redirect(
+      buildBranchDomainTarget({ canonicalSiteUrl: CANONICAL_SITE_URL, host: branchHost, searchParams: req.nextUrl.searchParams }),
+      301,
+    );
+  }
+
   const oldHost = oldSiteHostname(req.headers.get("host"));
   if (oldHost) {
     // Clone nextUrl (not new URL(.., req.url)) so the rewrite stays an
@@ -453,5 +464,8 @@ export const config = {
     // too. Literal host list: keep in sync with OLD_SITE_HOSTNAMES in
     // app/lib/domainMigration/oldSiteRedirect.ts.
     { source: "/:path*", has: [{ type: "host", value: "(?:www\\.)?dryouthclinic\\.co\\.in" }] },
+    // Every path on single-branch domains. Literal host list: keep in sync
+    // with BRANCH_DOMAINS in app/lib/domainMigration/branchDomainRedirect.ts.
+    { source: "/:path*", has: [{ type: "host", value: "(?:www\\.)?dryouthcliniccoimbatore\\.com" }] },
   ],
 };
