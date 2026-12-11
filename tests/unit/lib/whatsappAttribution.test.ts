@@ -79,3 +79,38 @@ describe('buildWaLink — the actual CTA href', () => {
     expect(buildWaLink('', 'Hi')).toBe('');
   });
 });
+
+import { generateWaRefCode, extractWaRefCode, appendWaRef, stripWaRef, WA_REF_ALPHABET } from '@/app/lib/whatsappAttribution';
+
+describe('short WhatsApp reference codes', () => {
+  it('generates 6-character codes from the unambiguous alphabet', () => {
+    for (let i = 0; i < 50; i++) {
+      const code = generateWaRefCode();
+      expect(code).toHaveLength(6);
+      for (const ch of code) expect(WA_REF_ALPHABET).toContain(ch);
+    }
+  });
+
+  it('appends a short readable line and reads it back', () => {
+    const text = appendWaRef("Hi, I'd like to book a free consultation", 'K7P2QX');
+    expect(text).toBe("Hi, I'd like to book a free consultation\n\nRef: K7P2QX");
+    expect(extractWaRefCode(text)).toBe('K7P2QX');
+  });
+
+  it('leaves the message unchanged when there is no code', () => {
+    expect(appendWaRef('Hi', '')).toBe('Hi');
+  });
+
+  it('tolerates lower case and surrounding text', () => {
+    expect(extractWaRefCode('hello ref: k7p2qx thanks')).toBe('K7P2QX');
+  });
+
+  it('finds no code in a message without one', () => {
+    expect(extractWaRefCode('Hi, I want to book')).toBeNull();
+  });
+
+  it('strips both the short code and the legacy token from notes', () => {
+    expect(stripWaRef('Hi\n\nRef: K7P2QX')).toBe('Hi');
+    expect(stripWaRef('Hi\n\n(ref: eyJhIjoidjEifQ)')).toBe('Hi');
+  });
+});

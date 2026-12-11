@@ -99,3 +99,45 @@ export function buildWaLink(number: string, message: string, attribution?: WaAtt
   if (token) text = `${message}\n\n(ref: ${token})`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
+
+// ── Short reference codes ────────────────────────────────────────────────
+// What WhatsApp CTAs append now: "Ref: K7P2QX" instead of the long base64
+// token above. The code points at a WaRef row (app/models/WaRef.ts) holding
+// the attribution. The long-token functions above stay only so messages
+// sent before this change can still be read.
+//
+// Alphabet leaves out 0/O, 1/I/L so a customer retyping it can't confuse
+// characters; 6 characters gives ~890 million codes.
+export const WA_REF_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+export const WA_REF_LENGTH = 6;
+
+export function generateWaRefCode(): string {
+  const bytes = new Uint8Array(WA_REF_LENGTH);
+  globalThis.crypto.getRandomValues(bytes);
+  let out = '';
+  for (const b of bytes) out += WA_REF_ALPHABET[b % WA_REF_ALPHABET.length];
+  return out;
+}
+
+export function formatWaRefLine(code: string): string {
+  return `Ref: ${code}`;
+}
+
+export function appendWaRef(message: string, code: string): string {
+  return code ? `${message}\n\n${formatWaRefLine(code)}` : message;
+}
+
+const WA_REF_PATTERN = new RegExp(`\\bRef:\\s*([${WA_REF_ALPHABET}]{${WA_REF_LENGTH}})\\b`, 'i');
+export function extractWaRefCode(text: string): string | null {
+  const match = WA_REF_PATTERN.exec(text || '');
+  return match ? match[1].toUpperCase() : null;
+}
+
+// Removes either kind of reference (short code or legacy token) from a
+// message, for showing the customer's own words in lead notes.
+export function stripWaRef(text: string): string {
+  return (text || '')
+    .replace(REF_PATTERN, '')
+    .replace(WA_REF_PATTERN, '')
+    .trim();
+}

@@ -1,7 +1,8 @@
 import Booking from "@/app/models/Booking";
 import { resolveBranchForLead } from "@/app/lib/leadSourceMapping/resolveBranch";
 import { buildDedupQuery } from "@/app/lib/leadSource/webhookProcessing";
-import { extractAttributionTokenFromMessage, decodeAttributionToken } from "@/app/lib/whatsappAttribution";
+import { extractAttributionTokenFromMessage, decodeAttributionToken, extractWaRefCode, stripWaRef, type WaAttributionPayload } from "@/app/lib/whatsappAttribution";
+import { WaRef } from "@/app/models/WaRef";
 import { normalizePhone } from "@/app/lib/phone";
 import { qualifyAndPersist } from "@/app/lib/leadQualification/persist";
 
@@ -72,6 +73,18 @@ export interface ProcessInboundResult {
   attributed: boolean;
 }
 
+async function resolveAttribution(text: string): Promise<WaAttributionPayload | null> {
+  const code = extractWaRefCode(text);
+  if (code) {
+    const ref = await (WaRef as any).findOne({ code }).lean().catch(() => null);
+    if (ref) {
+      return { a: ref.attributionId, s: ref.source, m: ref.medium, c: ref.campaign, ci: ref.clickId, cit: ref.clickIdType };
+    }
+  }
+  const token = extractAttributionTokenFromMessage(text);
+  return token ? decodeAttributionToken(token) : null;
+}
+
 export async function processInboundWhatsAppMessage(msg: InboundWhatsAppMessage): Promise<ProcessInboundResult> {
   if (!msg.messageId) return { processed: false, reason: "Missing message id", attributed: false };
 
@@ -90,8 +103,9 @@ export async function processInboundWhatsAppMessage(msg: InboundWhatsAppMessage)
   // missing or unparseable token is NOT an error condition; it means this
   // conversation carries no recoverable campaign attribution, which is
   // recorded honestly (source stays "whatsapp" itself) rather than guessed.
-  const token = extractAttributionTokenFromMessage(msg.text);
-  const decoded = token ? decodeAttributionToken(token) : null;
+  // Current CTAs send a short "Ref: K7P2QX" code (looked up in WaRef);
+  // messages from before that change carry the long "(ref: <token>)".
+  const decoded = await resolveAttribution(msg.text);
 
   const fieldsToSet: Record<string, unknown> = {
     name: msg.contactName || "WhatsApp Lead",
@@ -106,7 +120,7 @@ export async function processInboundWhatsAppMessage(msg: InboundWhatsAppMessage)
     clickId: decoded?.ci || "",
     clickIdType: decoded?.cit || "",
     attributionId: decoded?.a || "",
-    notes: msg.text ? `Inbound WhatsApp message: "${msg.text.replace(/\(ref:\s*[A-Za-z0-9_-]+\)/, "").trim()}"` : "",
+    notes: msg.text ? `Inbound WhatsApp message: "${stripWaRef(msg.text)}"` : "",
     externalCrmId: msg.messageId,
   };
 

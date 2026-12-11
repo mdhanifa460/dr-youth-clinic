@@ -12,7 +12,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { locations } from '@/app/data/locations';
 import { parseUtmCookie, UTM_LAST_COOKIE, UTM_FIRST_COOKIE } from '@/app/lib/utmAttribution';
-import { encodeAttributionToken, type WaAttributionPayload } from '@/app/lib/whatsappAttribution';
+import { appendWaRef, type WaAttributionPayload } from '@/app/lib/whatsappAttribution';
 import { useLocationChangeVersion } from '@/app/lib/locationChange';
 import { fetchBranchJson } from '@/app/lib/branchFetch';
 
@@ -52,37 +52,40 @@ export function readWaAttribution(): WaAttributionPayload {
   };
 }
 
-// Appends the encoded attribution token to a WhatsApp CTA's prefilled
-// message as a trailing line — see whatsappAttribution.ts's own comment
-// for exactly what this is (and isn't). A visitor with no attribution data
-// at all (e.g. cookies blocked) gets the message unchanged; nothing here
-// ever blocks the CTA from working.
-//
-// Deliberately NOT called directly inside a component's render body: a
-// Server Component has no `document`, so the SSR-rendered href would omit
-// the token while the client's first render (which DOES see cookies)
-// would include it — a real hydration mismatch, not a hypothetical one
-// (caught live during this phase's own verification). useAttributedWaText
-// below is the safe way to use this: it starts with the plain message
-// (identical to what SSR produced) and only adds the token in a
-// post-mount effect, exactly the same two-phase pattern useBranchWhatsApp
-// itself already uses for the branch-specific number below.
-export function attachAttributionToken(message: string): string {
-  const token = encodeAttributionToken(readWaAttribution());
-  return token ? `${message}\n\n(ref: ${token})` : message;
+// Fetches a short reference code ("Ref: K7P2QX") for the visitor's
+// attribution and appends it to a WhatsApp CTA's prefilled message. The
+// server reads the attribution cookies itself and stores them against the
+// code (app/api/wa-ref); the inbound webhook looks the code up again. One
+// request per page load, shared by every CTA on the page.
+let waRefPromise: Promise<string> | null = null;
+function fetchWaRefCode(): Promise<string> {
+  if (!waRefPromise) {
+    waRefPromise = fetch('/api/wa-ref', { method: 'POST' })
+      .then((r) => (r.ok ? r.json() : { code: '' }))
+      .then((d) => (typeof d?.code === 'string' ? d.code : ''))
+      .catch(() => '');
+  }
+  return waRefPromise;
 }
 
-// The safe, hydration-mismatch-free way to get an attribution-tagged
-// WhatsApp message in a component. See attachAttributionToken's comment
-// for why this can't just be called inline during render.
+function hasAnyAttribution(): boolean {
+  return Object.values(readWaAttribution()).some(Boolean);
+}
+
+// Starts with the plain message (matching the server render, so there is no
+// hydration mismatch) and adds the reference after mount. A visitor with no
+// attribution, or a failed request, keeps the plain message; nothing here
+// ever stops the button from working.
 export function useAttributedWaText(message: string): string {
   const [text, setText] = useState(message);
   useEffect(() => {
-    const attributed = attachAttributionToken(message);
-    if (attributed !== message) setText(attributed);
-    // Intentionally re-runs only when the base message itself changes —
-    // the attribution cookies don't change within a single page visit.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setText(message);
+    if (!message || !hasAnyAttribution()) return;
+    let cancelled = false;
+    fetchWaRefCode().then((code) => {
+      if (!cancelled && code) setText(appendWaRef(message, code));
+    });
+    return () => { cancelled = true; };
   }, [message]);
   return text;
 }
