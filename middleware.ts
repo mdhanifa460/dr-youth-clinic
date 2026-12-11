@@ -208,11 +208,11 @@ export async function middleware(req: NextRequest) {
   // answers with one permanent redirect to the right page on the new domain
   // (approved Domain Migration mapping first). See oldSiteRedirect.ts.
   // Single-branch domains (dryouthcliniccoimbatore.com): every path gets one
-  // 301 to that branch's page. See branchDomainRedirect.ts.
+  // 301 to its matching page here, else the branch page. See branchDomainRedirect.ts.
   const branchHost = branchDomainHostname(req.headers.get("host"));
   if (branchHost) {
     return NextResponse.redirect(
-      buildBranchDomainTarget({ canonicalSiteUrl: CANONICAL_SITE_URL, host: branchHost, searchParams: req.nextUrl.searchParams }),
+      buildBranchDomainTarget({ canonicalSiteUrl: CANONICAL_SITE_URL, host: branchHost, path: req.nextUrl.pathname, searchParams: req.nextUrl.searchParams }),
       301,
     );
   }
