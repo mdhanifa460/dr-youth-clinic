@@ -85,7 +85,10 @@ async function resolveAttribution(text: string): Promise<WaAttributionPayload | 
   return token ? decodeAttributionToken(token) : null;
 }
 
-export async function processInboundWhatsAppMessage(msg: InboundWhatsAppMessage): Promise<ProcessInboundResult> {
+// `fallbackLocation` — a branch slug the caller already knows (e.g. the Make
+// relay for one branch's number), used only when no LeadSourceMapping
+// matches the phone_number_id.
+export async function processInboundWhatsAppMessage(msg: InboundWhatsAppMessage, fallbackLocation = ""): Promise<ProcessInboundResult> {
   if (!msg.messageId) return { processed: false, reason: "Missing message id", attributed: false };
 
   const phone = normalizePhone(msg.from);
@@ -97,7 +100,8 @@ export async function processInboundWhatsAppMessage(msg: InboundWhatsAppMessage)
   // outbound sending and JustDial/IndiaMART already use. Never guesses:
   // an unresolved branch still saves the lead, flagged for manual
   // assignment, exactly like every other lead-source path.
-  const resolved = await resolveBranchForLead({ source: "whatsapp", whatsappPhoneNumberId: msg.phoneNumberId });
+  const mapped = await resolveBranchForLead({ source: "whatsapp", whatsappPhoneNumberId: msg.phoneNumberId });
+  const resolved = { branch: mapped.branch || fallbackLocation || null };
 
   // Attribution token — see whatsappAttribution.ts's contract in full. A
   // missing or unparseable token is NOT an error condition; it means this
