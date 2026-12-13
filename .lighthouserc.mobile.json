@@ -9,7 +9,8 @@
         "http://localhost:3000/chennai/services/hair/hair-prp-treatment",
         "http://localhost:3000/blog/laser-hair-removal-explained-simply",
         "http://localhost:3000/doctors",
-        "http://localhost:3000/skin-quiz"
+        "http://localhost:3000/skin-quiz",
+        "http://localhost:3000/treatments/how-it-works"
       ],
       "numberOfRuns": 1
     },

@@ -46,6 +46,7 @@ import BenefitsGrid from '@/app/components/BenefitsGrid';
 import InterestTracker from '@/app/components/InterestTracker';
 import { resolveInterestCategory } from '@/app/lib/personalization';
 import TreatmentStepsList from '@/app/components/TreatmentStepsList';
+import { findChapterForService, HOW_IT_WORKS_PATH } from '@/app/data/treatmentsHowItWorks';
 import RecoveryTimeline from '@/app/components/RecoveryTimeline';
 import ServiceStickyDesktopCta from '@/app/components/ServiceStickyDesktopCta';
 import { getServiceCities, getEffectiveSeo, getEffectiveSlug, getLocalContent, isCityPageIndexable } from '@/app/lib/serviceSeo';
@@ -388,6 +389,8 @@ export default async function ServiceDetailPage(props: PageProps) {
   const beforeAfterPairs = svc.beforeAfterImages?.filter((p: any) => p.before?.url && p.after?.url) ?? [];
   const hasBeforeAfter = siteConfig.showBeforeAfterOnPublic && beforeAfterPairs.length > 0;
   const hasJourney = svc.treatmentSteps?.length > 0;
+  // Link to the 3D explainer when this service has a chapter there.
+  const howItWorks = findChapterForService(`${svc.name ?? ''} ${params.slug ?? ''}`);
   const hasFAQ = svc.faq?.length > 0;
   const hasIdealFor = svc.idealFor?.length > 0;
   const hasTechnology = !!svc.technology?.trim();
@@ -690,6 +693,16 @@ export default async function ServiceDetailPage(props: PageProps) {
 
             {/* Treatment Journey */}
             {hasJourney && !inBlocks('treatment-steps-block') && <TreatmentStepsList steps={svc.treatmentSteps} />}
+
+            {howItWorks && (
+              <Link
+                href={`${HOW_IT_WORKS_PATH}#${howItWorks.id}`}
+                className="flex min-h-[48px] items-center justify-between gap-4 rounded-2xl border border-line bg-surface-soft px-5 py-4 font-semibold text-primary transition-colors hover:bg-sand"
+              >
+                <span>See how {svc.name} works, step by step (3D)</span>
+                <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+              </Link>
+            )}
 
             {/* Key Benefits */}
             {svc.benefits?.length > 0 && !inBlocks('benefits-block') && <BenefitsGrid benefits={svc.benefits} />}

@@ -56,6 +56,7 @@ export function staticRoutes(): SiteUrlEntry[] {
     { path: '/web-stories', changeFrequency: 'daily', priority: 0.8 },
     { path: '/plan-my-journey', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/skin-quiz', changeFrequency: 'monthly', priority: 0.6 },
+    { path: '/treatments/how-it-works', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/privacy-policy', changeFrequency: 'yearly', priority: 0.3 },
     { path: '/terms', changeFrequency: 'yearly', priority: 0.3 },
     ...LOCATIONS.map((city): SiteUrlEntry => ({
