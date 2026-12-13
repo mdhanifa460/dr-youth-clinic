@@ -47,6 +47,7 @@ import InterestTracker from '@/app/components/InterestTracker';
 import { resolveInterestCategory } from '@/app/lib/personalization';
 import TreatmentStepsList from '@/app/components/TreatmentStepsList';
 import { findChapterForService, HOW_IT_WORKS_PATH } from '@/app/data/treatmentsHowItWorks';
+import { getVisibleChapters, isHowItWorksEnabled } from '@/app/lib/howItWorksAccess';
 import RecoveryTimeline from '@/app/components/RecoveryTimeline';
 import ServiceStickyDesktopCta from '@/app/components/ServiceStickyDesktopCta';
 import { getServiceCities, getEffectiveSeo, getEffectiveSlug, getLocalContent, isCityPageIndexable } from '@/app/lib/serviceSeo';
@@ -390,7 +391,9 @@ export default async function ServiceDetailPage(props: PageProps) {
   const hasBeforeAfter = siteConfig.showBeforeAfterOnPublic && beforeAfterPairs.length > 0;
   const hasJourney = svc.treatmentSteps?.length > 0;
   // Link to the 3D explainer when this service has a chapter there.
-  const howItWorks = findChapterForService(`${svc.name ?? ''} ${params.slug ?? ''}`);
+  const howItWorks = (await isHowItWorksEnabled())
+    ? findChapterForService(`${svc.name ?? ''} ${params.slug ?? ''}`, getVisibleChapters())
+    : undefined;
   const hasFAQ = svc.faq?.length > 0;
   const hasIdealFor = svc.idealFor?.length > 0;
   const hasTechnology = !!svc.technology?.trim();

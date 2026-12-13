@@ -1,16 +1,19 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getVisibleChapters, isHowItWorksEnabled } from '@/app/lib/howItWorksAccess';
 import { BreadcrumbSchema } from '@/app/components/SchemaMarkup';
 import HowItWorksClient from '@/app/components/howitworks/HowItWorksClient';
 import {
-  CHAPTERS,
   HOW_IT_WORKS_PATH,
   PAGE_COPY,
   t,
+  type HowItWorksChapter,
 } from '@/app/data/treatmentsHowItWorks';
 
-// Static content only (copy lives in app/data/treatmentsHowItWorks.ts), so the
-// page is prerendered at build time and served from the CDN.
-export const dynamic = 'force-static';
+// Copy lives in app/data/treatmentsHowItWorks.ts; the only dynamic input is the
+// on/off switch (Settings → Public Display), re-checked at most once a minute
+// and immediately when settings are saved.
+export const revalidate = 60;
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '');
 const PAGE_URL = `${SITE_URL}${HOW_IT_WORKS_PATH}`;
@@ -32,7 +35,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 };
 
-function MedicalPageSchema() {
+function MedicalPageSchema({ chapters }: { chapters: HowItWorksChapter[] }) {
   const lang = 'en';
   const schema = {
     '@context': 'https://schema.org',
@@ -44,7 +47,7 @@ function MedicalPageSchema() {
     inLanguage: 'en-IN',
     audience: { '@type': 'Patient' },
     publisher: { '@id': `${SITE_URL}/#organization` },
-    about: CHAPTERS.map((ch) => ({
+    about: chapters.map((ch) => ({
       '@type': 'MedicalProcedure',
       '@id': `${PAGE_URL}#${ch.id}`,
       name: t(ch.title, lang),
@@ -57,11 +60,15 @@ function MedicalPageSchema() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />;
 }
 
-export default function HowItWorksPage() {
+export default async function HowItWorksPage() {
+  // Switched off: a real 404 for visitors and Google (not indexed, no soft-404).
+  if (!(await isHowItWorksEnabled())) notFound();
+  const chapters = getVisibleChapters();
+  if (chapters.length === 0) notFound();
   const lang = 'en';
   return (
     <div className="bg-canvas pb-24 lg:pb-0">
-      <MedicalPageSchema />
+      <MedicalPageSchema chapters={chapters} />
       <BreadcrumbSchema
         items={[
           { name: 'Home', url: `${SITE_URL}/` },
@@ -77,7 +84,7 @@ export default function HowItWorksPage() {
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-text-secondary">{t(PAGE_COPY.intro, lang)}</p>
       </section>
 
-      <HowItWorksClient chapters={CHAPTERS} lang={lang} />
+      <HowItWorksClient chapters={chapters} lang={lang} />
 
       <aside className="mx-auto mt-6 max-w-7xl px-5 pb-16 md:px-10" aria-label="Medical disclaimer">
         <p className="rounded-2xl border border-line bg-white p-5 text-sm leading-relaxed text-text-secondary">

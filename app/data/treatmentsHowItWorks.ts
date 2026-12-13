@@ -36,6 +36,10 @@ export interface ChapterStep {
 export interface HowItWorksChapter {
   /** URL hash and DOM id: /treatments/how-it-works#hydra-facial */
   id: string;
+  /** true: shown on the live site (once the page itself is switched on in
+   *  Settings → Public Display). false: a draft — only shown in local dev and
+   *  on Vercel preview deploys, with a "Draft" badge, so it can be reviewed. */
+  live: boolean;
   /** Short label for the side progress rail. */
   railLabel: Text;
   title: Text;
@@ -94,6 +98,7 @@ export const PAGE_COPY = {
 export const CHAPTERS: HowItWorksChapter[] = [
   {
     id: 'hydra-facial',
+    live: true,
     railLabel: { en: 'Hydra facial', ta: '' },
     title: { en: 'Hydra facial', ta: '' },
     techniqueName: 'Hydradermabrasion',
@@ -142,7 +147,63 @@ export const CHAPTERS: HowItWorksChapter[] = [
     },
     serviceKeywords: ['hydra', 'hydrafacial', 'hydradermabrasion', 'hydra facial'],
   },
+  {
+    id: 'prp-hair',
+    // Draft until the doctors confirm the copy and you ask for it to go live.
+    live: false,
+    railLabel: { en: 'PRP for hair', ta: '' },
+    title: { en: 'PRP for hair', ta: '' },
+    techniqueName: 'Platelet-rich plasma (PRP) therapy',
+    whatItIs: {
+      en: 'A treatment that uses a concentrate of platelets from your own blood, prepared in the clinic and placed into the scalp with fine injections.',
+      ta: '',
+    },
+    steps: [
+      {
+        title: { en: 'Blood draw', ta: '' },
+        body: {
+          en: 'A small amount of blood is drawn from your arm into a sterile tube, much like a routine blood test.',
+          ta: '',
+        },
+      },
+      {
+        title: { en: 'Centrifuge', ta: '' },
+        body: {
+          en: 'The tube is spun in a centrifuge. Spinning separates the blood into layers: red cells at the bottom, a thin white layer (the buffy coat), and golden plasma on top.',
+          ta: '',
+        },
+      },
+      {
+        title: { en: 'Plasma into the scalp', ta: '' },
+        body: {
+          en: 'The platelet-rich plasma is drawn into a syringe and placed into the treatment area of the scalp with a series of fine injections.',
+          ta: '',
+        },
+      },
+      {
+        title: { en: 'Follicle support', ta: '' },
+        body: {
+          en: 'Platelets carry growth factors. The aim is to support the hair follicles in the treated area. How each person responds varies, and your doctor reviews progress at follow-up visits.',
+          ta: '',
+        },
+      },
+    ],
+    whoItsFor: { en: '[DOCTOR TO CONFIRM]', ta: '' },
+    sessions: { en: '[DOCTOR TO CONFIRM]', ta: '' },
+    downtime: { en: '[DOCTOR TO CONFIRM]', ta: '' },
+    bookingService: 'Hair',
+    bookingConcern: 'PRP for hair',
+    scene: 'centrifuge',
+    media: {},
+    // Hair PRP only — a "PRP facial" service should not link to this chapter.
+    serviceKeywords: ['hair prp', 'prp hair', 'prp for hair', 'scalp prp'],
+  },
 ];
+
+/** Chapters visitors may see: live ones, plus drafts when `showDrafts`. */
+export function visibleChapters(showDrafts: boolean): HowItWorksChapter[] {
+  return CHAPTERS.filter((ch) => ch.live || showDrafts);
+}
 
 export function bookingHref(ch: HowItWorksChapter): string {
   const p = new URLSearchParams({ service: ch.bookingService, concern: ch.bookingConcern });
@@ -150,9 +211,12 @@ export function bookingHref(ch: HowItWorksChapter): string {
 }
 
 /** Service page → matching chapter, by the service's name/slug. */
-export function findChapterForService(nameOrSlug: string): HowItWorksChapter | undefined {
+export function findChapterForService(
+  nameOrSlug: string,
+  chapters: HowItWorksChapter[] = CHAPTERS,
+): HowItWorksChapter | undefined {
   const s = nameOrSlug.toLowerCase().replace(/[-_]+/g, ' ');
-  return CHAPTERS.find((ch) => ch.serviceKeywords.some((k) => s.includes(k)));
+  return chapters.find((ch) => ch.serviceKeywords.some((k) => s.includes(k)));
 }
 
 export const HOW_IT_WORKS_PATH = '/treatments/how-it-works';

@@ -70,6 +70,7 @@ export const getSiteConfig = cache(async (): Promise<SiteConfig> => {
       showDurationOnCards: settings.display?.showDurationOnCards ?? true,
       relatedServicesCount: settings.display?.relatedServicesCount ?? 3,
       showBeforeAfterOnPublic: settings.display?.showBeforeAfterOnPublic ?? false,
+      showHowItWorksPage: settings.display?.showHowItWorksPage ?? false,
       schemaType: settings.content?.schemaType || 'MedicalClinic',
       defaultAuthorName: settings.content?.defaultAuthorName || 'DR Youth Clinic',
       carouselIntervalMs: settings.display?.carouselIntervalMs ?? 5000,

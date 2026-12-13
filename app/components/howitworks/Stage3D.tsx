@@ -15,6 +15,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import type { HowItWorksChapter, SceneKind } from '@/app/data/treatmentsHowItWorks';
 import type { ProgressStore } from './progressStore';
+import CentrifugeScene from './scenes/CentrifugeScene';
 import SkinHydraScene from './scenes/SkinHydraScene';
 
 const LOOP_SECONDS = 10;
@@ -33,8 +34,12 @@ function ProgressDriver({
   // Demand mode: draw a frame whenever scroll progress changes.
   useEffect(() => {
     if (loop || !progress) return;
+    // Switching chapters: jump straight to the new chapter's position instead
+    // of easing from the previous chapter's (which would play it backwards).
+    outRef.current = progress.get();
+    invalidate();
     return progress.subscribe(() => invalidate());
-  }, [progress, loop, invalidate]);
+  }, [progress, loop, invalidate, outRef]);
 
   useFrame(({ clock }) => {
     if (loop) {
@@ -108,6 +113,7 @@ export default function Stage3D({
       <CameraFit />
       <ProgressDriver progress={progress} loop={loop} outRef={p} />
       {kind === 'skin-hydra' && <SkinHydraScene getProgress={getProgress} model={model} />}
+      {kind === 'centrifuge' && <CentrifugeScene getProgress={getProgress} lite={mobile} />}
     </Canvas>
   );
 }

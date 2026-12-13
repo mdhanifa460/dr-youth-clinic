@@ -8,6 +8,7 @@ type DisplaySettings = {
   showPriceOnCards: boolean;
   showDurationOnCards: boolean;
   showBeforeAfterOnPublic: boolean;
+  showHowItWorksPage: boolean;
   relatedServicesCount: number;
   carouselIntervalMs: number;
   homepageBranch: string;
@@ -17,6 +18,7 @@ const DEFAULTS: DisplaySettings = {
   showPriceOnCards: true,
   showDurationOnCards: true,
   showBeforeAfterOnPublic: true,
+  showHowItWorksPage: false,
   relatedServicesCount: 3,
   carouselIntervalMs: 5000,
   homepageBranch: "chennai",
@@ -44,6 +46,11 @@ const TOGGLES: { key: keyof DisplaySettings; label: string; desc: string }[] = [
     key: "showBeforeAfterOnPublic",
     label: "Before / After and Patient Reviews",
     desc: "Show before-and-after photos, the Results pages, and patient reviews on the homepage, About, Offers and service pages. Off by default for NMC advertising guidelines: get legal advice before turning this on.",
+  },
+  {
+    key: "showHowItWorksPage",
+    label: "How Our Treatments Work page (3D)",
+    desc: "Publish /treatments/how-it-works and its links on service pages, in the sitemap and in any menu item that points to it. While off, the page is hidden from visitors and Google. Get the doctors to confirm its text before turning this on.",
   },
 ];
 

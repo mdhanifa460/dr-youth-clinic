@@ -43,6 +43,8 @@ export interface SiteConfig {
   relatedServicesCount: number;
   /** Whether to render the before/after image gallery on service detail pages (Settings → Display) */
   showBeforeAfterOnPublic: boolean;
+  /** Whether /treatments/how-it-works (3D treatment explainer) is public (Settings → Display) */
+  showHowItWorksPage: boolean;
   /** Schema.org @type used for the clinic entity in structured data (Settings → Content) */
   schemaType: string;
   /** Fallback byline shown when a blog post has no author set (Settings → Content) */
@@ -85,6 +87,7 @@ export const SITE_CONFIG_DEFAULTS: SiteConfig = {
   showDurationOnCards: true,
   relatedServicesCount: 3,
   showBeforeAfterOnPublic: false,
+  showHowItWorksPage: false,
   schemaType: 'MedicalClinic',
   defaultAuthorName: 'DR Youth Clinic',
   carouselIntervalMs: 5000,

@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next';
 import { getSiteUrlInventory, staticRoutes, type SiteUrlEntry } from '@/app/lib/siteUrlInventory';
 import { getSiteConfig } from '@/app/lib/siteConfig';
+import { isHowItWorksEnabled } from '@/app/lib/howItWorksAccess';
+import { HOW_IT_WORKS_PATH } from '@/app/data/treatmentsHowItWorks';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +26,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Those pages return 404 while the display setting is off, and a sitemap
   // shouldn't list pages that don't exist.
   const { showBeforeAfterOnPublic } = await getSiteConfig();
-  const keep = (e: SiteUrlEntry) => showBeforeAfterOnPublic || !isResultsPath(e);
+  const howItWorks = await isHowItWorksEnabled();
+  const keep = (e: SiteUrlEntry) =>
+    (showBeforeAfterOnPublic || !isResultsPath(e)) && (howItWorks || e.path !== HOW_IT_WORKS_PATH);
   try {
     const entries = await getSiteUrlInventory();
     return entries.filter((e) => !e.excludeFromSitemap && keep(e)).map(toSitemapEntry);

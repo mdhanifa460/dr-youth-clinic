@@ -29,6 +29,7 @@ import {
 import { cloudImg } from '@/app/lib/cloudinary-url';
 import ChapterRail from './ChapterRail';
 import HydraIllustration from './HydraIllustration';
+import PrpIllustration from './PrpIllustration';
 import { createProgressStore, type ProgressStore } from './progressStore';
 import { useDeviceTier, type DeviceTier } from './useDeviceTier';
 
@@ -55,6 +56,8 @@ function ChapterPicture({ chapter, step, priority }: { chapter: HowItWorksChapte
   }
   // Chapters without an uploaded poster use their built-in illustration.
   switch (chapter.scene) {
+    case 'centrifuge':
+      return <PrpIllustration step={step} className="h-full w-full" />;
     case 'skin-hydra':
     default:
       return <HydraIllustration step={step} className="h-full w-full" />;
@@ -250,6 +253,12 @@ export default function HowItWorksClient({ chapters, lang = 'en' }: { chapters: 
                 <header className="max-w-xl">
                   <p className="text-sm font-bold tracking-widest text-secondary">
                     {String(ci + 1).padStart(2, '0')} · {ch.techniqueName}
+                    {!ch.live && (
+                      // Only ever rendered in dev / preview deploys (drafts are filtered out on production).
+                      <span className="ml-2 rounded-full bg-champagne px-2 py-0.5 align-middle text-xs font-bold tracking-normal text-primary">
+                        Draft: not on live site
+                      </span>
+                    )}
                   </p>
                   <h2 id={`${ch.id}-title`} className="mt-2 font-headline text-3xl font-extrabold text-primary md:text-5xl">
                     {t(ch.title, lang)}
