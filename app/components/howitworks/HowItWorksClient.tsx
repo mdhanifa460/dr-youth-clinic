@@ -122,7 +122,7 @@ function MobileVisual({
       {useVideo && video && <LoopVideo id={video} />}
       {use3D && (
         <div className={`absolute inset-0 bg-sand transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-          <Stage3D kind={chapter.scene} progress={null} loop mobile onReady={() => setReady(true)} />
+          <Stage3D kind={chapter.scene} model={chapter.media.handpieceModel} progress={null} loop mobile onReady={() => setReady(true)} />
         </div>
       )}
     </div>
@@ -167,7 +167,7 @@ function DesktopStage({
       {useVideo && video && <LoopVideo key={video} id={video} />}
       {use3D && (
         <div className={`absolute inset-0 bg-sand transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-          <Stage3D kind={ch.scene} progress={stores[active]} loop={false} mobile={false} onReady={() => setReady(true)} />
+          <Stage3D kind={ch.scene} model={ch.media.handpieceModel} progress={stores[active]} loop={false} mobile={false} onReady={() => setReady(true)} />
         </div>
       )}
       <p className="absolute bottom-4 left-5 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-text-secondary backdrop-blur">

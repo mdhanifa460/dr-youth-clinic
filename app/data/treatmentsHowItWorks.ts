@@ -59,6 +59,13 @@ export interface HowItWorksChapter {
      *  low-end devices, and as the whole visual for scene: 'video' chapters.
      *  Higgsfield / Kling / Veo clips can be uploaded and pasted here. */
     videoPublicId?: string;
+    /** A real device model (.glb), e.g. a phone scan of the clinic's own
+     *  handpiece, placed in /public/models/. Replaces the simple procedural
+     *  handpiece on 3D-capable devices; if the file is missing, the
+     *  procedural one is shown. `height` is in scene units (the default
+     *  handpiece is 1.8); `rotation` (radians, x/y/z) fixes a scan that was
+     *  captured lying down. The model's lowest point is treated as the tip. */
+    handpieceModel?: { url: string; height?: number; rotation?: [number, number, number] };
   };
   /** Lower-case words that link a service page (by its name) to this chapter. */
   serviceKeywords: string[];
@@ -130,7 +137,9 @@ export const CHAPTERS: HowItWorksChapter[] = [
     bookingService: 'Skin',
     bookingConcern: 'Hydra facial',
     scene: 'skin-hydra',
-    media: {},
+    media: {
+      handpieceModel: { url: '/models/hydra-handpiece.glb' },
+    },
     serviceKeywords: ['hydra', 'hydrafacial', 'hydradermabrasion', 'hydra facial'],
   },
 ];

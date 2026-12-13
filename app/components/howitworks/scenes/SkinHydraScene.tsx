@@ -17,6 +17,8 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import type { HowItWorksChapter } from '@/app/data/treatmentsHowItWorks';
+import GlbModel from './GlbModel';
 
 const W = 4.2; // slab width (x)
 const D = 2.2; // slab depth (z)
@@ -68,7 +70,13 @@ const _m = new THREE.Object3D();
 const _c1 = new THREE.Color('#f2c3ad');
 const _c2 = new THREE.Color('#f8d6c6');
 
-export default function SkinHydraScene({ getProgress }: { getProgress: () => number }) {
+export default function SkinHydraScene({
+  getProgress,
+  model,
+}: {
+  getProgress: () => number;
+  model?: HowItWorksChapter['media']['handpieceModel'];
+}) {
   const hand = useRef<THREE.Group>(null);
   const flakes = useRef<THREE.InstancedMesh>(null);
   const debris = useRef<THREE.InstancedMesh>(null);
@@ -230,20 +238,30 @@ export default function SkinHydraScene({ getProgress }: { getProgress: () => num
         <meshPhysicalMaterial color="#4f9fdc" roughness={0.05} clearcoat={1} transparent opacity={0.9} />
       </instancedMesh>
 
-      {/* Generic handpiece — tip at the group's origin */}
+      {/* Handpiece — tip at the group's origin. A real .glb (the clinic's own
+          device) replaces the generic procedural one when the file exists */}
       <group ref={hand}>
-        <mesh>
-          <latheGeometry args={[profile, 32]} />
-          <meshPhysicalMaterial color="#f5f8fc" roughness={0.28} metalness={0.05} clearcoat={1} clearcoatRoughness={0.15} />
-        </mesh>
-        <mesh position={[0, 1.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.195, 0.025, 10, 32]} />
-          <meshStandardMaterial color="#0B2560" roughness={0.4} />
-        </mesh>
-        <mesh position={[0, 0.015, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.12, 0.022, 10, 28]} />
-          <meshStandardMaterial color="#60A5D8" emissive="#60A5D8" emissiveIntensity={0.6} />
-        </mesh>
+        <GlbModel
+          url={model?.url}
+          height={model?.height ?? 1.8}
+          rotation={model?.rotation}
+          fallback={
+            <>
+              <mesh>
+                <latheGeometry args={[profile, 32]} />
+                <meshPhysicalMaterial color="#f5f8fc" roughness={0.28} metalness={0.05} clearcoat={1} clearcoatRoughness={0.15} />
+              </mesh>
+              <mesh position={[0, 1.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.195, 0.025, 10, 32]} />
+                <meshStandardMaterial color="#0B2560" roughness={0.4} />
+              </mesh>
+              <mesh position={[0, 0.015, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.12, 0.022, 10, 28]} />
+                <meshStandardMaterial color="#60A5D8" emissive="#60A5D8" emissiveIntensity={0.6} />
+              </mesh>
+            </>
+          }
+        />
       </group>
     </group>
   );

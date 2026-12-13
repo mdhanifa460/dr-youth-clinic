@@ -13,7 +13,7 @@
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
-import type { SceneKind } from '@/app/data/treatmentsHowItWorks';
+import type { HowItWorksChapter, SceneKind } from '@/app/data/treatmentsHowItWorks';
 import type { ProgressStore } from './progressStore';
 import SkinHydraScene from './scenes/SkinHydraScene';
 
@@ -77,8 +77,11 @@ export default function Stage3D({
   loop,
   mobile,
   onReady,
+  model,
 }: {
   kind: SceneKind | null;
+  /** Optional real device model for the scene (see HowItWorksChapter.media). */
+  model?: HowItWorksChapter['media']['handpieceModel'];
   progress: ProgressStore | null;
   loop: boolean;
   mobile: boolean;
@@ -104,7 +107,7 @@ export default function Stage3D({
       <directionalLight position={[-4, 2, -2]} intensity={0.4} color="#cfe3f5" />
       <CameraFit />
       <ProgressDriver progress={progress} loop={loop} outRef={p} />
-      {kind === 'skin-hydra' && <SkinHydraScene getProgress={getProgress} />}
+      {kind === 'skin-hydra' && <SkinHydraScene getProgress={getProgress} model={model} />}
     </Canvas>
   );
 }
