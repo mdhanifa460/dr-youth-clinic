@@ -63,6 +63,8 @@ export interface ISettings extends Document {
     // 404 on production, left out of the sitemap, and every link/menu item
     // to it is hidden. Dev and Vercel preview deploys always show it.
     showHowItWorksPage: boolean;
+    // /explore-treatments (treatment discovery page). Same rules as above.
+    showExploreTreatmentsPage: boolean;
     relatedServicesCount: number;
     // Shared auto-rotate interval for every multi-slide carousel site-wide
     // (homepage hero, admin-managed promo banners) — was three separate
@@ -480,6 +482,7 @@ const SettingsSchema = new Schema<ISettings>(
       showDurationOnCards:     { type: Boolean, default: true },
       showBeforeAfterOnPublic: { type: Boolean, default: false },
       showHowItWorksPage:      { type: Boolean, default: false },
+      showExploreTreatmentsPage: { type: Boolean, default: false },
       relatedServicesCount:    { type: Number,  default: 3 },
       carouselIntervalMs:      { type: Number,  default: 5000 },
       homepageBranch:          { type: String,  enum: ['chennai', 'bangalore', 'coimbatore', 'kochi'], default: 'chennai' },

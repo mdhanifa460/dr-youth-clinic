@@ -1,0 +1,62 @@
+/* One 16s loop, every layer keyed to the same timeline:
+   0–16%  face only → particles drift in
+   18–34% a mesh draws over the cheek
+   36–44% a lens opens: the skin in cross-section
+   46–60% epidermis · 60–72% dermis · 72–86% collagen
+   88–100% everything settles back to the face */
+
+.root { --cycle: 16s; }
+.root * { animation-duration: var(--cycle); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.root[data-paused='true'] * { animation-play-state: paused; }
+
+.particles { animation-name: particles; opacity: 0; }
+.particle { animation-name: twinkle; animation-duration: 4s; transform-box: fill-box; transform-origin: center; }
+.mesh { animation-name: mesh; opacity: 0; stroke-dasharray: 260; stroke-dashoffset: 260; }
+.lens {
+  animation-name: lens;
+  transform-box: view-box;
+  transform-origin: 318px 330px;
+  transform: scale(0);
+  opacity: 0;
+}
+.hiEpidermis { animation-name: hiEpidermis; opacity: 0; }
+.hiDermis { animation-name: hiDermis; opacity: 0; }
+.hiCollagen { animation-name: hiCollagen; opacity: 0; }
+.fibre { animation-name: fibre; }
+
+.cap { animation-name: none; opacity: 0; }
+.capSurface { animation-name: capSurface; }
+.capEpidermis { animation-name: capEpidermis; }
+.capDermis { animation-name: capDermis; }
+.capCollagen { animation-name: capCollagen; }
+.dotSurface { animation-name: capSurface; }
+.dotEpidermis { animation-name: capEpidermis; }
+.dotDermis { animation-name: capDermis; }
+.dotCollagen { animation-name: capCollagen; }
+.capAnim { position: absolute; inset: 0; }
+.capStatic { display: none; }
+
+@keyframes particles { 0%, 8% { opacity: 0; } 16%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes twinkle { 0%, 100% { transform: translateY(0) scale(1); } 25% { transform: translateY(-6px) scale(1.3); } 50% { transform: translateY(-2px) scale(0.8); } 75% { transform: translateY(-8px) scale(1.15); } }
+@keyframes mesh { 0%, 18% { opacity: 0; stroke-dashoffset: 260; } 20% { opacity: 1; } 34%, 86% { opacity: 1; stroke-dashoffset: 0; } 94%, 100% { opacity: 0; stroke-dashoffset: 0; } }
+@keyframes lens { 0%, 36% { transform: scale(0); opacity: 0; } 44%, 86% { transform: scale(1); opacity: 1; } 94%, 100% { transform: scale(0); opacity: 0; } }
+@keyframes hiEpidermis { 0%, 46% { opacity: 0; } 50%, 57% { opacity: 1; } 61%, 100% { opacity: 0; } }
+@keyframes hiDermis { 0%, 60% { opacity: 0; } 63%, 69% { opacity: 1; } 73%, 100% { opacity: 0; } }
+@keyframes hiCollagen { 0%, 72% { opacity: 0; } 75%, 84% { opacity: 1; } 88%, 100% { opacity: 0; } }
+@keyframes fibre { 0%, 72% { stroke-width: 2.4; } 76%, 84% { stroke-width: 4; } 88%, 100% { stroke-width: 2.4; } }
+
+@keyframes capSurface { 0%, 43% { opacity: 1; } 46%, 88% { opacity: 0; } 92%, 100% { opacity: 1; } }
+@keyframes capEpidermis { 0%, 45% { opacity: 0; } 48%, 58% { opacity: 1; } 61%, 100% { opacity: 0; } }
+@keyframes capDermis { 0%, 59% { opacity: 0; } 62%, 70% { opacity: 1; } 73%, 100% { opacity: 0; } }
+@keyframes capCollagen { 0%, 71% { opacity: 0; } 74%, 86% { opacity: 1; } 89%, 100% { opacity: 0; } }
+
+/* Reduced motion: no movement; show the finished picture (mesh + open lens)
+   and a static legend instead of timed captions. */
+@media (prefers-reduced-motion: reduce) {
+  .root * { animation: none !important; }
+  .particles, .mesh { opacity: 1; stroke-dashoffset: 0; }
+  .lens { transform: none; opacity: 1; }
+  .hiCollagen { opacity: 1; }
+  .capAnim { display: none; }
+  .capStatic { display: block; }
+}

@@ -98,6 +98,7 @@ export default function Navbar({ navItems: navItemsProp, megaMenu }: { navItems?
     .filter((i) => i.visible && (siteConfig.showBeforeAfterOnPublic || i.href !== "/results"))
     // A menu item for the 3D treatment explainer stays hidden until it's switched on.
     .filter((i) => siteConfig.showHowItWorksPage || !i.href?.startsWith("/treatments/how-it-works"))
+    .filter((i) => siteConfig.showExploreTreatmentsPage || !i.href?.startsWith("/explore-treatments"))
     .sort((a, b) => a.order - b.order);
 
   // middleware.ts sets this from the visitor's IP region (Karnataka -> bangalore,

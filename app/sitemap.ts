@@ -3,6 +3,8 @@ import { getSiteUrlInventory, staticRoutes, type SiteUrlEntry } from '@/app/lib/
 import { getSiteConfig } from '@/app/lib/siteConfig';
 import { isHowItWorksEnabled } from '@/app/lib/howItWorksAccess';
 import { HOW_IT_WORKS_PATH } from '@/app/data/treatmentsHowItWorks';
+import { isExploreTreatmentsEnabled } from '@/app/lib/exploreTreatmentsAccess';
+import { EXPLORE_TREATMENTS_PATH } from '@/app/data/exploreTreatments';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,8 +29,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // shouldn't list pages that don't exist.
   const { showBeforeAfterOnPublic } = await getSiteConfig();
   const howItWorks = await isHowItWorksEnabled();
+  const explore = await isExploreTreatmentsEnabled();
   const keep = (e: SiteUrlEntry) =>
-    (showBeforeAfterOnPublic || !isResultsPath(e)) && (howItWorks || e.path !== HOW_IT_WORKS_PATH);
+    (showBeforeAfterOnPublic || !isResultsPath(e)) &&
+    (howItWorks || e.path !== HOW_IT_WORKS_PATH) &&
+    (explore || e.path !== EXPLORE_TREATMENTS_PATH);
   try {
     const entries = await getSiteUrlInventory();
     return entries.filter((e) => !e.excludeFromSitemap && keep(e)).map(toSitemapEntry);

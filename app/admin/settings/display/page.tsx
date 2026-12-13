@@ -9,6 +9,7 @@ type DisplaySettings = {
   showDurationOnCards: boolean;
   showBeforeAfterOnPublic: boolean;
   showHowItWorksPage: boolean;
+  showExploreTreatmentsPage: boolean;
   relatedServicesCount: number;
   carouselIntervalMs: number;
   homepageBranch: string;
@@ -19,6 +20,7 @@ const DEFAULTS: DisplaySettings = {
   showDurationOnCards: true,
   showBeforeAfterOnPublic: true,
   showHowItWorksPage: false,
+  showExploreTreatmentsPage: false,
   relatedServicesCount: 3,
   carouselIntervalMs: 5000,
   homepageBranch: "chennai",
@@ -51,6 +53,11 @@ const TOGGLES: { key: keyof DisplaySettings; label: string; desc: string }[] = [
     key: "showHowItWorksPage",
     label: "How Our Treatments Work page (3D)",
     desc: "Publish /treatments/how-it-works and its links on service pages, in the sitemap and in any menu item that points to it. While off, the page is hidden from visitors and Google. Get the doctors to confirm its text before turning this on.",
+  },
+  {
+    key: "showExploreTreatmentsPage",
+    label: "Explore Treatments page",
+    desc: "Publish /explore-treatments (treatment discovery page), list it in the sitemap and show any menu item that points to it. While off, the page is hidden from visitors and Google. Get the doctors to confirm its text before turning this on.",
   },
 ];
 
