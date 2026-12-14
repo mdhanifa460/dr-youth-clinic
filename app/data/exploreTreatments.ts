@@ -64,6 +64,27 @@ export const EXPLORE_HERO_PHOTO: HeroPhoto | null = {
   alt: { en: '', ta: '' },
 };
 
+/** Treatment explorer section. `{count}` and `{city}` are filled in on the page. */
+export const EXPLORER_COPY = {
+  eyebrow: { en: 'Find your treatment', ta: '' },
+  title: { en: 'Explore our treatments', ta: '' },
+  intro: {
+    en: 'Browse by category or by the concern you’d like to discuss. Each treatment page explains the procedure; our doctor will advise what suits you at a consultation.',
+    ta: '',
+  },
+  cityLabel: { en: 'Clinic', ta: '' },
+  categoryFilterLabel: { en: 'Category', ta: '' },
+  concernFilterLabel: { en: 'Concern', ta: '' },
+  allTreatments: { en: 'All treatments', ta: '' },
+  anyConcern: { en: 'Any', ta: '' },
+  resultCount: { en: '{count} treatments at our {city} clinic', ta: '' },
+  viewTreatment: { en: 'View treatment', ta: '' },
+  howItWorks: { en: 'How it works', ta: '' },
+  empty: { en: 'No treatments match these filters at this clinic.', ta: '' },
+  bookConsult: { en: 'Book a consultation', ta: '' },
+  fallbackTitle: { en: 'Browse treatments by category', ta: '' },
+} satisfies Record<string, Text>;
+
 export const EXPLORE_PAGE_COPY = {
   metaTitle: { en: 'Explore Our Skin, Hair & Aesthetic Treatments', ta: '' },
   metaDescription: {
