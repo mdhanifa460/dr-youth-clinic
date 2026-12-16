@@ -15,9 +15,18 @@ export async function GET(req: NextRequest) {
   const pixel = cleanMetaPixelId(req.nextUrl.searchParams.get('pixel'));
   if (!pixel) return NextResponse.json({ success: false, message: 'Pass ?pixel=<10-20 digit pixel ID>' }, { status: 400 });
   if (!getMetaCapiToken(pixel)) {
+    // Names only, never values: shows a near-miss such as a stray space,
+    // lower case, or a variable saved for another environment.
+    const similarNames = Object.keys(process.env)
+      .filter((k) => /meta|capi/i.test(k))
+      .map((k) => JSON.stringify(k));
     return NextResponse.json({
       success: false,
       tokenFound: false,
+      expectedName: `META_CAPI_TOKEN_${pixel}`,
+      similarNames,
+      vercelEnv: process.env.VERCEL_ENV || 'unknown',
+      commit: (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7),
       message: `META_CAPI_TOKEN_${pixel} is not set on this deployment. Add it in Vercel (Production) and redeploy.`,
     });
   }
