@@ -102,6 +102,17 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
 
     const previousBookings = await (Booking as any).countDocuments({ phone: formattedPhone });
 
+    // Same person, second landing-page submit within 24h (page reload, or the
+    // hero form and then the bottom form): the booking is still saved, but
+    // Meta is not told about a second Lead, browser or server. Checked before
+    // this submit is saved, and partial (abandoned) records don't count.
+    const repeatLead = (await (Booking as any).countDocuments({
+      formattedPhone,
+      lpSlug: { $exists: true, $ne: '' },
+      isPartial: { $ne: true },
+      createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+    })) > 0;
+
     // Upgrade path for a partial-lead record (see
     // app/api/lp/[slug]/partial-lead/route.ts) — the same visitor who
     // abandoned this exact form earlier and got auto-saved is now
@@ -132,7 +143,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
         await existingPartial.save();
         const booking = existingPartial.toObject();
 
-        queueMetaLead(req, lp, booking, ip);
+        if (!repeatLead) queueMetaLead(req, lp, booking, ip);
         pushBookingToCrm(booking).catch(() => {});
         qualifyAndPersist(booking, { reason: 'auto:initial' }).catch(() => {});
         checkIpRisk(ip).then((r) => {
@@ -156,6 +167,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
           medium: booking.utmMedium || undefined,
           campaign: booking.utmCampaign || undefined,
           sourceAccount: booking.sourceAccount || undefined,
+          repeatLead,
         });
       }
     }
@@ -203,7 +215,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
     // re-trigger any of these, including the analytics.leads counter,
     // which would otherwise double-count a single real visitor.
     if (result.status === 'created') {
-      queueMetaLead(req, lp, booking, ip);
+      if (!repeatLead) queueMetaLead(req, lp, booking, ip);
 
       // CRM Connector push — non-blocking, no-ops silently if no CRM
       // connector is configured yet. See app/api/booking/route.ts for the
@@ -261,6 +273,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
       medium: booking.utmMedium || undefined,
       campaign: booking.utmCampaign || undefined,
       sourceAccount: booking.sourceAccount || undefined,
+      repeatLead,
     });
   } catch (error) {
     console.error('Lead submission error:', error);

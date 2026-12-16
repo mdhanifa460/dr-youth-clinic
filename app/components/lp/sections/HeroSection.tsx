@@ -236,6 +236,7 @@ export default function HeroSection({ data, slug, consultationFree }: { data: He
             slug,
             location: json.location,
             alreadyProcessed: json.alreadyProcessed,
+            repeatLead: json.repeatLead,
           });
         }
         // Same post-booking destination as every other booking-creating

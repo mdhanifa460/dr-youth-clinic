@@ -42,14 +42,17 @@ export interface LpLeadParams {
   slug: string;
   location?: string;
   alreadyProcessed?: boolean;
+  repeatLead?: boolean;
 }
 
 // Sends Meta's standard "Lead" event to this landing page's pixel only
 // (trackSingle), so other pixels on the page don't count it. The booking ID
-// is the event ID: if the Conversions API sends the same lead from the server
-// later, Meta keeps one. A replayed submit (alreadyProcessed) sends nothing.
+// is the event ID, and the server's Conversions API event uses the same one,
+// so Meta keeps one. Nothing is sent for a replayed submit (alreadyProcessed)
+// or for the same phone's second lead within 24h (repeatLead, decided by the
+// server in app/api/lp/[slug]/lead/route.ts).
 export function trackLpMetaLead(params: LpLeadParams): void {
-  if (typeof window === 'undefined' || params.alreadyProcessed) return;
+  if (typeof window === 'undefined' || params.alreadyProcessed || params.repeatLead) return;
   const w = window as any;
   const id = cleanMetaPixelId(w.__lpMetaPixelId);
   if (!id || typeof w.fbq !== 'function') return;

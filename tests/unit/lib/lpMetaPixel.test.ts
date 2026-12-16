@@ -68,6 +68,11 @@ describe('trackLpMetaLead', () => {
     expect(w.fbq).not.toHaveBeenCalled();
   });
 
+  it('sends nothing for the same person\'s repeat lead', () => {
+    trackLpMetaLead({ bookingId: 'b124', slug: 's', repeatLead: true });
+    expect(w.fbq).not.toHaveBeenCalled();
+  });
+
   it('sends nothing when the page has no pixel of its own', () => {
     delete w.__lpMetaPixelId;
     trackLpMetaLead({ bookingId: 'b123', slug: 's' });
