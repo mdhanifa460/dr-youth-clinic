@@ -14,6 +14,7 @@ import { renderZoneSections } from '@/app/components/layoutEngine/renderZoneSect
 import { resolveBanner } from '@/app/lib/banners/resolveBanner';
 import HomepageOfferSplash from '@/app/components/banners/HomepageOfferSplash';
 import GtmScript from '@/app/components/analytics/GtmScript';
+import { buildLpMetaPixelScript } from '@/app/lib/lpMetaPixel';
 import { getVisitorBranch, getBranchNumbers } from '@/app/lib/visitorBranchServer';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '');
@@ -95,6 +96,9 @@ export default async function LandingPagePublic(props: Props) {
   // the LP-level fields firing directly, exactly as before.
   const analytics = await getAnalyticsConfig();
   const tracking = analytics.gtmActive ? {} : (lp.tracking ?? {});
+  // Exception: the page's own Meta Pixel. GTM's container doesn't know about
+  // a per-campaign pixel, so it must load here or its dataset gets nothing.
+  const lpPixelScript = buildLpMetaPixelScript(lp.tracking?.metaPixelId, { gtmActive: analytics.gtmActive });
   const heroSection = lp.sections?.find((s: any) => s.type === 'hero');
   const heroData = heroSection?.data ?? {};
   const locationSection = lp.sections?.find((s: any) => s.type === 'location');
@@ -183,15 +187,9 @@ export default async function LandingPagePublic(props: Props) {
         `}</Script>
       )}
 
-      {!isPreview && tracking.metaPixelId && (
-        <Script id={`lp-pixel-${lp._id}`} strategy="afterInteractive">{`
-          !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-          n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-          n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-          t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-          document,'script','https://connect.facebook.net/en_US/fbevents.js');
-          fbq('init','${tracking.metaPixelId}');fbq('track','PageView');
-        `}</Script>
+      {/* This page's own Meta Pixel loads even with GTM on (see lpMetaPixel.ts). */}
+      {!isPreview && lpPixelScript && (
+        <Script id={`lp-pixel-${lp._id}`} strategy="afterInteractive">{lpPixelScript}</Script>
       )}
 
       {!isPreview && tracking.googleAdsId && (

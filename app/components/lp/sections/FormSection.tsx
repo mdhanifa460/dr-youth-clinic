@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Loader, CheckCircle, Phone, Star, ShieldCheck } from 'lucide-react';
 import { useIdempotencyKey } from '@/app/lib/useIdempotencyKey';
 import { trackBookingConversion, pushDataLayerEvent } from '@/app/lib/trackConversion';
+import { trackLpMetaLead } from '@/app/lib/lpMetaPixel';
 import { isValidIndianMobile } from '@/app/lib/phone';
 import { goToBookingSuccess } from '@/app/lib/bookingSuccessRedirect';
 
@@ -177,6 +178,12 @@ export default function FormSection({
             medium: json.medium,
             campaign: json.campaign,
             sourceAccount: json.sourceAccount,
+            alreadyProcessed: json.alreadyProcessed,
+          });
+          trackLpMetaLead({
+            bookingId: json.bookingId,
+            slug,
+            location: json.location,
             alreadyProcessed: json.alreadyProcessed,
           });
         }

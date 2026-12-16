@@ -10,6 +10,7 @@ import { CLINIC_YEARS } from '@/app/lib/patientClaims';
 import { isValidIndianMobile, INVALID_MOBILE_MESSAGE } from '@/app/lib/phone';
 import { useIdempotencyKey } from '@/app/lib/useIdempotencyKey';
 import { trackBookingConversion, pushDataLayerEvent } from '@/app/lib/trackConversion';
+import { trackLpMetaLead } from '@/app/lib/lpMetaPixel';
 import { goToBookingSuccess } from '@/app/lib/bookingSuccessRedirect';
 
 interface HeroData {
@@ -228,6 +229,12 @@ export default function HeroSection({ data, slug, consultationFree }: { data: He
             medium: json.medium,
             campaign: json.campaign,
             sourceAccount: json.sourceAccount,
+            alreadyProcessed: json.alreadyProcessed,
+          });
+          trackLpMetaLead({
+            bookingId: json.bookingId,
+            slug,
+            location: json.location,
             alreadyProcessed: json.alreadyProcessed,
           });
         }
