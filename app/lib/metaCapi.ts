@@ -93,13 +93,14 @@ export type MetaCapiResult =
 
 // Never throws: a Meta outage or a bad token must not affect the lead,
 // which is already saved before this runs.
-export async function sendMetaLead(pixelId: string, input: MetaLeadInput): Promise<MetaCapiResult> {
+// `testEventCode` overrides META_CAPI_TEST_EVENT_CODE (used by the admin check).
+export async function sendMetaLead(pixelId: string, input: MetaLeadInput, opts: { testEventCode?: string } = {}): Promise<MetaCapiResult> {
   const id = cleanMetaPixelId(pixelId);
   if (!id) return { sent: false, reason: 'no pixel' };
   const token = getMetaCapiToken(id);
   if (!token) return { sent: false, reason: 'no token' };
 
-  const body = buildMetaLeadEvent(input, (process.env.META_CAPI_TEST_EVENT_CODE || '').trim());
+  const body = buildMetaLeadEvent(input, opts.testEventCode || (process.env.META_CAPI_TEST_EVENT_CODE || '').trim());
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
