@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
+import { sendMetaLead } from '@/app/lib/metaCapi';
 import { connectDB } from '@/app/lib/mongodb';
 import { LandingPage } from '@/app/models/LandingPage';
 import Booking from '@/app/models/Booking';
@@ -131,6 +132,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
         await existingPartial.save();
         const booking = existingPartial.toObject();
 
+        queueMetaLead(req, lp, booking, ip);
         pushBookingToCrm(booking).catch(() => {});
         qualifyAndPersist(booking, { reason: 'auto:initial' }).catch(() => {});
         checkIpRisk(ip).then((r) => {
@@ -201,6 +203,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
     // re-trigger any of these, including the analytics.leads counter,
     // which would otherwise double-count a single real visitor.
     if (result.status === 'created') {
+      queueMetaLead(req, lp, booking, ip);
+
       // CRM Connector push — non-blocking, no-ops silently if no CRM
       // connector is configured yet. See app/api/booking/route.ts for the
       // same pattern.
@@ -265,4 +269,32 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
       { status: 500 }
     );
   }
+}
+
+// Server-side copy of the Lead for the page's Meta dataset (Conversions API).
+// Runs after the response is sent, so the visitor never waits on Meta, and
+// only for a genuinely new lead. Does nothing without the page's pixel and
+// its META_CAPI_TOKEN_<pixel id> in Vercel. See app/lib/metaCapi.ts.
+function queueMetaLead(req: NextRequest, lp: any, booking: any, ip: string) {
+  const pixelId = lp?.tracking?.metaPixelId;
+  if (!pixelId) return;
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://dryouthclinics.com').replace(/\/$/, '');
+  const referer = req.headers.get('referer') || '';
+  const input = {
+    bookingId: booking.bookingId,
+    phone: booking.formattedPhone || booking.phone || '',
+    email: booking.email || '',
+    name: booking.name || '',
+    city: booking.location || '',
+    eventSourceUrl: referer.startsWith(site) ? referer : `${site}/lp/${lp.slug}`,
+    clientIp: ip && ip !== 'unknown' ? ip : undefined,
+    userAgent: req.headers.get('user-agent') || undefined,
+    fbp: req.cookies.get('_fbp')?.value,
+    fbc: req.cookies.get('_fbc')?.value,
+    fbclid: booking.clickIdType === 'fbclid' ? booking.clickId : undefined,
+  };
+  after(async () => {
+    const r = await sendMetaLead(pixelId, input);
+    if ('reason' in r && r.reason !== 'no token') console.warn(`[meta-capi] ${booking.bookingId}: ${r.reason}`);
+  });
 }
