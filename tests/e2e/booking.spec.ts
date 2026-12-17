@@ -74,4 +74,21 @@ test.describe('Booking flow', () => {
     await expect(page.getByRole('button', { name: /confirm booking/i })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /privacy policy/i }).first()).toBeVisible();
   });
+
+  test('Plastic Surgery can be requested and is sent as the chosen service', async ({ page }) => {
+    // Intercepted: no booking is created.
+    let sent: any;
+    await page.route('**/api/booking', (route) => {
+      sent = route.request().postDataJSON();
+      return route.fulfill({ status: 500, json: { success: false } });
+    });
+    await page.getByRole('button', { name: /^plastic surgery/i }).click();
+    await page.getByRole('button', { name: /^bangalore$/i }).click();
+    await page.getByRole('button', { name: /continue/i }).click();
+    await completeStepTwo(page);
+    await page.getByLabel(/full name/i).fill('Test User');
+    await page.getByLabel(/mobile number/i).fill('9876543210');
+    await page.getByRole('button', { name: /request appointment/i }).click();
+    await expect.poll(() => sent?.service).toBe('Plastic Surgery');
+  });
 });

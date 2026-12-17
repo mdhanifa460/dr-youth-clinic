@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 // No "Revenue" or "Visitors" metric here.
 // Revenue: Booking.service only ever stores the coarse category
-// ('Skin'|'Hair'|'Laser'|'Other' — see app/(public)/book/Form.tsx), never a
+// ('Skin'|'Hair'|'Laser'|'Plastic Surgery'|'Other' — see app/(public)/book/Form.tsx), never a
 // specific treatment, so there is no reliable way to look up a price per
 // booking. A revenue figure computed from this field would be fabricated
 // (in fact, the existing Intelligence dashboard's revenue numbers have this

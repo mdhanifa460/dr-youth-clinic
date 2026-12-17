@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { AlertCircle, ChevronRight, ChevronLeft, MapPin, Sparkles, Leaf, Zap, Stethoscope } from 'lucide-react';
+import { AlertCircle, ChevronRight, ChevronLeft, MapPin, Sparkles, Leaf, Zap, Stethoscope, Scissors } from 'lucide-react';
 import { locations } from '@/app/data/locations';
 import { trackBookingConversion } from '@/app/lib/trackConversion';
 import { postInterestEvent, resolveInterestCategory } from '@/app/lib/personalization';
@@ -17,6 +17,7 @@ const SERVICES = [
   { id: 'Skin', icon: Sparkles, label: 'Skin & Aesthetics', desc: 'Acne, pigmentation, anti-ageing' },
   { id: 'Hair', icon: Leaf, label: 'Hair Restoration', desc: 'PRP, GFC, hair transplant' },
   { id: 'Laser', icon: Zap, label: 'Laser Treatments', desc: 'Laser hair reduction, rejuvenation' },
+  { id: 'Plastic Surgery', icon: Scissors, label: 'Plastic Surgery', desc: 'Liposuction, eyelid and breast surgery' },
   { id: 'Other', icon: Stethoscope, label: 'Something Else', desc: 'Not sure? A doctor can advise' },
 ];
 
@@ -272,7 +273,7 @@ export default function ConsultationForm({ step, setStep }: { step: number; setS
               <legend className={labelCls}>Treatment area</legend>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {SERVICES.map(({ id, icon: Icon, label, desc }) => (
-                  <button key={id} type="button" aria-pressed={form.service === id} onClick={() => set('service', id)} className={optionCls(form.service === id)}>
+                  <button key={id} type="button" aria-pressed={form.service === id} onClick={() => set('service', id)} className={`${optionCls(form.service === id)} sm:last:odd:col-span-2`}>
                     <Icon size={20} className="mt-0.5 shrink-0 text-bronze" aria-hidden="true" />
                     <span>
                       <span className="block text-sm font-semibold text-primary">{label}</span>
