@@ -1,5 +1,6 @@
 'use client';
 
+import { toTelHref } from '@/app/lib/phone';
 import { useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { Search, ChevronDown, ChevronUp, MessageCircle, Calendar, Phone, Sparkles } from 'lucide-react';
@@ -48,7 +49,7 @@ export default function FAQPageClient({
   const branchWhatsApp = useBranchWhatsApp(publicWhatsApp || '');
   const waHref = branchWhatsApp ? toWaLink(branchWhatsApp) : null;
   const branchPhone = useBranchPhone(publicPhone || '');
-  const telHref = branchPhone ? `tel:${branchPhone.replace(/\s+/g, '')}` : null;
+  const telHref = branchPhone ? toTelHref(branchPhone) : null;
 
   function jumpToCategory(cat: string) {
     setActiveCategory(cat);

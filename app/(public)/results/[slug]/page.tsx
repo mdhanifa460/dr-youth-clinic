@@ -12,7 +12,7 @@ import { Service } from '@/app/models/Service';
 // see the note in app/api/admin/results/route.ts for why this is required.
 import '@/app/models/Doctor';
 import { locations } from '@/app/data/locations';
-import { getServiceCities, getEffectiveSlug } from '@/app/lib/serviceSeo';
+import { getServiceCities, getEffectiveSlug, uniqueByName } from '@/app/lib/serviceSeo';
 import SliderCard from '@/app/components/SliderCard';
 import BranchWhatsAppLink from '@/app/components/BranchWhatsAppLink';
 import { BreadcrumbSchema } from '@/app/components/SchemaMarkup';
@@ -56,8 +56,8 @@ async function getRelatedServices(serviceId: string | undefined, category: strin
     const query: any = { status: 'active' };
     if (serviceId) query._id = { $ne: serviceId };
     if (category) query.category = { $regex: category.split(' ')[0], $options: 'i' };
-    const services = await (Service as any).find(query).limit(3).lean();
-    return JSON.parse(JSON.stringify(services));
+    const services = await (Service as any).find(query).limit(15).lean();
+    return JSON.parse(JSON.stringify(uniqueByName(services as any[], 3)));
   } catch { return []; }
 }
 

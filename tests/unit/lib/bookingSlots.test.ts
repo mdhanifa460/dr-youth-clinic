@@ -31,8 +31,8 @@ describe('slotsForDate', () => {
 
 describe('toTelHref', () => {
   it('removes spaces and handles empty numbers', () => {
-    expect(toTelHref('99944 49535')).toBe('tel:9994449535');
-    expect(toTelHref('tel:99944 49535')).toBe('tel:9994449535');
+    expect(toTelHref('99944 49535')).toBe('tel:+919994449535');
+    expect(toTelHref('tel:99944 49535')).toBe('tel:+919994449535');
     expect(toTelHref('+91 90433 02224')).toBe('tel:+919043302224');
     expect(toTelHref('')).toBe('');
     expect(toTelHref(undefined)).toBe('');

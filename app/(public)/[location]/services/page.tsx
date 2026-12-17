@@ -1,3 +1,4 @@
+import { toTelHref } from '@/app/lib/phone';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -247,7 +248,7 @@ export default async function ServicesHubPage(props: PageProps) {
                     className="flex items-center gap-2 text-sm font-bold pt-1 group-hover:gap-3 transition-all duration-200"
                     style={{ color: `color-mix(in srgb, ${accent} 65%, black)` }}
                   >
-                    Explore Treatments
+                    View {cat.label} treatments
                     <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform duration-200" />
                   </div>
                 </div>
@@ -277,7 +278,7 @@ export default async function ServicesHubPage(props: PageProps) {
               <ArrowRight size={16} />
             </Link>
             <a
-              href={`tel:${phone}`}
+              href={toTelHref(phone)}
               className="inline-flex items-center gap-2 border border-white/25 text-white px-8 py-4 rounded-xl font-semibold hover:bg-white/10 transition"
             >
               Call Now

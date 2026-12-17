@@ -3,7 +3,8 @@ import { revalidateTag } from 'next/cache';
 import { Service } from '@/app/models/Service';
 import { connectDB } from '@/app/lib/mongodb';
 import { requirePermission } from '@/app/lib/adminAuth';
-import { ALL_SERVICE_CITIES, getServiceCities, getEffectiveSlug } from '@/app/lib/serviceSeo';
+import { getServiceCities } from '@/app/lib/serviceSeo';
+import { branchRuleError, getTakenSlugs, nextFreeSlug } from '@/app/lib/serviceBranches';
 
 export async function GET(req: NextRequest) {
   const denied = await requirePermission('services', 'view');
@@ -52,7 +53,7 @@ export async function GET(req: NextRequest) {
     // to cut" field-projection precedent already used by the admin
     // Leads/Intelligence routes.
     const services = await Service.find(query as any)
-      .select('name location targetLocations category price currency duration status heroImage createdAt')
+      .select('name location targetLocations locationSeo copiedFrom category price currency duration status heroImage createdAt')
       .sort({ createdAt: -1 })
       .lean();
 
@@ -79,49 +80,21 @@ export async function POST(req: NextRequest) {
     // treat '' as "not set").
     if (body.painLevel === '') delete body.painLevel;
 
+    const branchError = branchRuleError(body);
+    if (branchError) return NextResponse.json({ success: false, message: branchError }, { status: 400 });
+    const [branch] = getServiceCities(body);
+    body.location = branch;
+    body.targetLocations = [branch];
+    delete body.copiedFrom;
+
     const service = new Service(body);
 
-    // Ensure the shared slug is unique against every city this service will
-    // actually be shown at before the pre-save hook runs — a service now
-    // targets a SET of cities (targetLocations, or the legacy single
-    // `location`/'all'), so uniqueness has to be checked per city, not once.
-    if (body.name && body.location) {
-      const baseSlug = body.name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
-      const targetCities: string[] = body.targetLocations?.length
-        ? body.targetLocations
-        : body.location === 'all' ? [...ALL_SERVICE_CITIES] : [body.location];
-
-      // The candidate set (which services exist at these cities) doesn't
-      // depend on which slug we're testing — collides() used to re-run this
-      // exact same query on every while-loop iteration just to check a
-      // different candidate slug against it. Fetch once, then loop in JS.
-      const candidates = await Service.find({
-        status: 'active',
-        $or: targetCities.map((c) => ({
-          $or: [
-            { targetLocations: c },
-            { targetLocations: { $exists: false }, location: { $in: [c, 'all'] } },
-          ],
-        })),
-      } as any).select('location targetLocations urlSlug locationSeo').lean() as any[];
-      const existingSlugs = new Set<string>();
-      for (const s of candidates) {
-        for (const c of targetCities) {
-          if (getServiceCities(s).includes(c)) existingSlugs.add(getEffectiveSlug(s, c));
-        }
-      }
-
-      let slug = baseSlug;
-      let counter = 1;
-      while (existingSlugs.has(slug)) {
-        slug = `${baseSlug}-${counter}`;
-        counter++;
-      }
-      service.urlSlug = slug;
-    }
+    // The slug is the branch's own: the admin's choice, else the treatment
+    // name. It only has to be unique at this branch — the URL already
+    // carries the city (/kochi/services/hair/hair-prp).
+    const toSlug = (v: unknown) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const baseSlug = toSlug(body.urlSlug) || toSlug(body.name);
+    if (baseSlug) service.urlSlug = nextFreeSlug(baseSlug, await getTakenSlugs([branch]));
 
     await service.save();
     // Without this, a newly-created service wouldn't reach the public

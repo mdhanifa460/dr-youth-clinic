@@ -147,7 +147,6 @@ export async function generateBlogDetailMetadata(slug: string, location?: string
   return {
     title: pageTitle(seo.metaTitle),
     description,
-    keywords: post.keywords?.length ? post.keywords : undefined,
     alternates: { canonical: (!location && post.canonicalUrl) || `${SITE_URL}${canonicalPath}` },
     openGraph: {
       title: seo.metaTitle,

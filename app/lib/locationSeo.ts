@@ -88,7 +88,6 @@ export function buildLocationMetadata(opts: {
   return {
     title,
     description,
-    ...(seo.keywords.length ? { keywords: seo.keywords } : {}),
     alternates: { canonical: url },
     ...(seo.noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {

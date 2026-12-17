@@ -1,5 +1,6 @@
 'use client';
 
+import { toTelHref } from '@/app/lib/phone';
 import { motion } from 'framer-motion';
 import { MessageCircle } from 'lucide-react';
 import { useBranchWhatsApp, toWaLink } from '@/app/lib/useBranchWhatsApp';
@@ -25,7 +26,7 @@ export default function OfferComingSoonSection({ whatsapp, phone }: { whatsapp?:
   const contactUrl = branchWhatsApp
     ? `${toWaLink(branchWhatsApp)}?text=${waMessage}`
     : phone
-      ? `tel:${phone.replace(/\s+/g, '')}`
+      ? toTelHref(phone)
       : '/book';
 
   return (

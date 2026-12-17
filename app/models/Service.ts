@@ -24,6 +24,9 @@ export interface IService extends Document {
   // targetLocations, and fall back to the legacy single `location` field
   // (a specific city, or 'all' meaning every city) everywhere this is read.
   targetLocations?: string[];
+  // The shared service this branch copy was split from. Such a page stays
+  // noindex until it has its own local intro (app/lib/serviceSeo.ts).
+  copiedFrom?: mongoose.Types.ObjectId;
   category: 'Skin' | 'Hair' | 'Laser' | 'Other';
   // Patient-facing concerns this treatment addresses (e.g. 'Acne',
   // 'Pigmentation') — drives the navbar mega menu's "By Concern" group.
@@ -154,6 +157,7 @@ const ServiceSchema = new Schema<IService>(
       enum: ['chennai', 'bangalore', 'coimbatore', 'kochi'],
       default: undefined,
     },
+    copiedFrom: { type: Schema.Types.ObjectId, ref: 'Service' },
     category: {
       type: String,
       required: [true, 'Category is required'],
@@ -378,8 +382,12 @@ export function computeSeoScore(svc: any): number {
 // Mongoose 6+: async hooks resolve via the returned Promise — do NOT call next().
 ServiceSchema.pre('save', async function () {
   if (!this.internalCode) {
-    const count = await mongoose.model('Service').countDocuments();
-    this.internalCode = `SRV-${String(count + 1).padStart(3, '0')}`;
+    // Highest code + 1, not a count: after any delete a count repeats a code
+    // that is still in use, and the unique index rejects the save.
+    const last: any = await mongoose.model('Service').findOne({ internalCode: /^SRV-\d{3}$/ })
+      .sort({ internalCode: -1 }).select('internalCode').lean();
+    const next = last ? Number(last.internalCode.slice(4)) + 1 : 1;
+    this.internalCode = `SRV-${String(next).padStart(3, '0')}`;
   }
 
   if (!this.urlSlug && this.name) {
@@ -412,7 +420,10 @@ ServiceSchema.pre('save', async function () {
 // Keeps the RAG knowledge base (KnowledgeChunk) in sync whenever a service is
 // created or edited. Fire-and-forget + logged, never allowed to fail the
 // actual save — a knowledge-base sync hiccup must not block admin content edits.
+// Branch copies are skipped: they repeat the original's text, and several
+// identical chunks would crowd other treatments out of the AI chat's answers.
 ServiceSchema.post('save', function (doc) {
+  if (doc.copiedFrom) return;
   syncKnowledgeChunk('service', doc).catch((e) => console.error('[KB] service sync failed', e));
 });
 
@@ -421,7 +432,7 @@ ServiceSchema.post('save', function (doc) {
 // complete name/narrative/benefits/faq. Every admin PUT route already passes
 // {returnDocument: 'after'}, so post('findOneAndUpdate') receives the updated doc directly.
 ServiceSchema.post('findOneAndUpdate', function (doc) {
-  if (doc) syncKnowledgeChunk('service', doc).catch((e) => console.error('[KB] service sync failed', e));
+  if (doc && !doc.copiedFrom) syncKnowledgeChunk('service', doc).catch((e) => console.error('[KB] service sync failed', e));
 });
 
 export const Service = mongoose.models.Service || mongoose.model('Service', ServiceSchema);

@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { Phone, CalendarCheck, CheckCircle, MessageCircle } from 'lucide-react';
 import { useAttributedWaText } from '@/app/lib/useBranchWhatsApp';
-import { toWhatsAppNumber } from '@/app/lib/phone';
+import { toWhatsAppNumber, toTelHref } from '@/app/lib/phone';
 
 interface CtaData {
   headline?: string;
@@ -77,7 +77,7 @@ export default function CtaSection({
               {ctaPrimary}
             </button>
             {phone && (
-              <a href={`tel:${phone.replace(/\s/g, '')}`}>
+              <a href={toTelHref(phone)}>
                 <button className="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold px-7 py-4 rounded-2xl text-base backdrop-blur-sm hover:-translate-y-0.5 transition-all duration-200">
                   <Phone size={17} />
                   Call Now

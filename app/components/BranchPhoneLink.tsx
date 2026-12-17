@@ -1,5 +1,6 @@
 'use client';
 
+import { toTelHref } from '@/app/lib/phone';
 import { useBranchPhone } from '@/app/lib/useBranchWhatsApp';
 
 // A tel: link showing the visitor's branch number, for server components that
@@ -18,7 +19,7 @@ export default function BranchPhoneLink({
 }) {
   const phone = useBranchPhone(fallback);
   return (
-    <a href={`tel:${phone.replace(/\s/g, '')}`} className={className}>
+    <a href={toTelHref(phone)} className={className}>
       {children}
       {showNumber && <span>{phone}</span>}
     </a>

@@ -1,3 +1,4 @@
+import { toTelHref } from '@/app/lib/phone';
 import { cache } from 'react';
 import { cleanCredentialWording, scrubTreatmentClaims } from '@/app/lib/patientClaims';
 import { unstable_cache } from 'next/cache';
@@ -154,11 +155,13 @@ const getCachedClinicInfo = unstable_cache(
   { revalidate: 300, tags: ['location-content'] }
 );
 
-async function getServiceResults(serviceId: string) {
+// serviceIds: this service, plus the one it was split from — results are
+// tagged to the original.
+async function getServiceResults(serviceIds: string[]) {
   try {
     await connectDB();
     const docs = await (Result as any)
-      .find({ service: serviceId, ...PUBLISHED_RESULT })
+      .find({ service: { $in: serviceIds }, ...PUBLISHED_RESULT })
       .sort({ order: 1, createdAt: -1 })
       .limit(3)
       .lean();
@@ -247,7 +250,6 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     // each city's page shows as a duplicate title in search results.
     title: pageTitle(seo.metaTitle ? withCityInTitle(seo.metaTitle, city) : `${svc.name} in ${city}`),
     description: metaDescription(seo.metaDescription, `${svc.name} at DR Youth Clinic in ${city}. Read how the treatment works and book a consultation with our doctors.`),
-    keywords: svc.keywords?.join(', '),
     alternates: { canonical: `${SITE_URL}/${params.location}/services/${catSlug}/${params.slug}` },
     // Near-copy of the main city's page until this city has its own local
     // content — see isCityPageIndexable in app/lib/serviceSeo.ts.
@@ -362,7 +364,7 @@ export default async function ServiceDetailPage(props: PageProps) {
     // override exists (see getEffectiveSlug in app/lib/serviceSeo.ts), which
     // silently broke banner matching for any service with a city override.
     resolveBanner({ page: 'service', location: params.location, service: params.slug }),
-    getServiceResults(svc._id),
+    getServiceResults([svc._id, svc.copiedFrom].filter(Boolean).map(String)),
     getCachedClinicInfo(params.location.toLowerCase()),
   ]);
 
@@ -506,7 +508,7 @@ export default async function ServiceDetailPage(props: PageProps) {
                 <Link href="/book" className="inline-flex items-center justify-center inline-flex items-center gap-2 bg-champagne text-primary px-6 py-3.5 rounded-xl font-bold shadow-lg hover:-translate-y-0.5 transition text-sm">
                     <Calendar size={14} /> {siteConfig.consultationCta}
                   </Link>
-                <a href={`tel:${branchPhone}`} className="inline-flex items-center gap-2 border border-white/30 text-white px-5 py-3.5 rounded-xl font-semibold hover:bg-white/10 transition text-sm">
+                <a href={toTelHref(branchPhone)} className="inline-flex items-center gap-2 border border-white/30 text-white px-5 py-3.5 rounded-xl font-semibold hover:bg-white/10 transition text-sm">
                   <Phone size={14} /> {branchPhone}
                 </a>
               </div>
@@ -620,7 +622,7 @@ export default async function ServiceDetailPage(props: PageProps) {
                     <Calendar size={14} /> {siteConfig.consultationCta}
                   </button>
                 </Link>
-                <a href={`tel:${branchPhone}`} className="flex items-center justify-center gap-2 border-2 border-gray-100 text-primary px-4 rounded-2xl font-semibold text-sm shrink-0">
+                <a href={toTelHref(branchPhone)} className="flex items-center justify-center gap-2 border-2 border-gray-100 text-primary px-4 rounded-2xl font-semibold text-sm shrink-0">
                   <Phone size={14} />
                 </a>
               </div>
@@ -727,7 +729,7 @@ export default async function ServiceDetailPage(props: PageProps) {
                 <div className="flex items-center justify-between mb-5">
                   <h2 className="text-2xl font-headline font-extrabold text-primary">Treatment Photos</h2>
                   <Link href="/results" className="text-sm font-semibold text-primary hover:text-[#3b82f6] transition flex items-center gap-1.5">
-                    View all <ChevronRight size={14} />
+                    View all treatment photos <ChevronRight size={14} />
                   </Link>
                 </div>
                 <SwipeTray gridClass="sm:grid-cols-2" label={`${svc.name} treatment photos`}>
@@ -924,7 +926,7 @@ export default async function ServiceDetailPage(props: PageProps) {
                         <Calendar size={14} /> {siteConfig.consultationCta}
                       </button>
                     </Link>
-                    <a href={`tel:${branchPhone}`} className="flex items-center justify-center gap-2 border-2 border-gray-100 text-primary py-3 rounded-2xl font-semibold text-sm hover:bg-canvas transition">
+                    <a href={toTelHref(branchPhone)} className="flex items-center justify-center gap-2 border-2 border-gray-100 text-primary py-3 rounded-2xl font-semibold text-sm hover:bg-canvas transition">
                       <Phone size={13} /> Call to Book
                     </a>
                     <p className="text-center text-xs text-gray-500 pt-1">{siteConfig.consultationSub}</p>
@@ -1080,7 +1082,7 @@ export default async function ServiceDetailPage(props: PageProps) {
               <Link href="/book" className="inline-flex items-center justify-center inline-flex items-center gap-2 bg-champagne text-primary px-7 py-3.5 rounded-2xl font-bold shadow-lg hover:-translate-y-0.5 transition text-sm">
                   <Calendar size={15} /> {siteConfig.consultationCta}
                 </Link>
-              <a href={`tel:${branchPhone}`} className="inline-flex items-center gap-2 border-2 border-white/20 text-white px-7 py-3.5 rounded-2xl font-semibold hover:bg-white/10 transition text-sm">
+              <a href={toTelHref(branchPhone)} className="inline-flex items-center gap-2 border-2 border-white/20 text-white px-7 py-3.5 rounded-2xl font-semibold hover:bg-white/10 transition text-sm">
                 <Phone size={15} /> {branchPhone}
               </a>
             </div>

@@ -2,15 +2,17 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Edit, Trash2, Eye, EyeOff, Loader, Search } from 'lucide-react';
+import { Plus, Edit, Trash2, Loader, Search, Split } from 'lucide-react';
 import Image from 'next/image';
-import { getServiceCities } from '@/app/lib/serviceSeo';
+import { getServiceCities, isCityPageIndexable } from '@/app/lib/serviceSeo';
 
 interface Service {
   _id: string;
   name: string;
   location: string;
   targetLocations?: string[];
+  locationSeo?: { location: string; localIntro?: string }[];
+  copiedFrom?: string;
   category: string;
   price: number;
   currency: string;
@@ -30,6 +32,7 @@ export default function ServicesPage() {
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [splitProgress, setSplitProgress] = useState('');
 
   // The whole catalogue is small enough (well under a hundred documents)
   // to fetch once and filter entirely client-side — location/category/
@@ -66,6 +69,30 @@ export default function ServicesPage() {
       return true;
     });
   }, [services, filter, category, status, search]);
+
+  const sharedServices = services.filter((s) => getServiceCities(s).length > 1);
+
+  // One request per service, one at a time: a failure stops there and leaves
+  // the remaining shared services untouched.
+  const splitServices = async (list: Service[]) => {
+    const what = list.length === 1 ? `"${list[0].name}"` : `${list.length} shared services`;
+    if (!confirm(`Split ${what} into one service per branch?\n\nPage URLs stay the same. New branch copies stay out of Google until you add their local intro. This cannot be undone automatically.`)) return;
+    let failed = '';
+    for (let i = 0; i < list.length; i++) {
+      setSplitProgress(`Splitting ${i + 1} of ${list.length}…`);
+      try {
+        const res = await fetch(`/api/admin/services/${list[i]._id}/split`, { method: 'POST' });
+        const data = await res.json();
+        if (!data.success) failed = `${list[i].name}: ${data.message}`;
+      } catch {
+        failed = `${list[i].name}: network error`;
+      }
+      if (failed) break;
+    }
+    setSplitProgress('');
+    await fetchServices();
+    if (failed) alert(`Stopped. ${failed}`);
+  };
 
   const deleteService = async (id: string) => {
     if (!confirm('Are you sure?')) return;
@@ -110,6 +137,21 @@ export default function ServicesPage() {
           </button>
         </Link>
       </div>
+
+      {(sharedServices.length > 0 || splitProgress) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+          <p className="text-sm text-amber-900">
+            {splitProgress || `${sharedServices.length} older service${sharedServices.length === 1 ? ' is' : 's are'} still shared by several branches. Split them so each branch has its own page.`}
+          </p>
+          <button
+            onClick={() => splitServices(sharedServices)}
+            disabled={!!splitProgress}
+            className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+          >
+            Split all by branch
+          </button>
+        </div>
+      )}
 
       {/* FILTERS */}
       <div className="flex flex-wrap items-center gap-2">
@@ -240,8 +282,11 @@ export default function ServicesPage() {
                   <td className="px-6 py-4 text-gray-600 capitalize">
                     {(() => {
                       const cities = getServiceCities(service);
-                      return cities.length === 4 ? 'All Locations' : cities.length > 1 ? `${cities.length} cities` : cities[0] || '—';
+                      return cities.length > 1 ? `Shared: ${cities.length} branches` : cities[0] || '—';
                     })()}
+                    {service.copiedFrom && !isCityPageIndexable(service, getServiceCities(service)[0]) && (
+                      <span className="block text-xs font-semibold normal-case text-amber-700">Needs local intro</span>
+                    )}
                   </td>
                   <td className="px-6 py-4 text-gray-600">{service.category}</td>
                   <td className="px-6 py-4 font-semibold text-gray-800">
@@ -257,6 +302,17 @@ export default function ServicesPage() {
                     </span>
                   </td>
                   <td className="px-6 py-4 flex justify-end gap-2">
+                    {getServiceCities(service).length > 1 && (
+                      <button
+                        onClick={() => splitServices([service])}
+                        disabled={!!splitProgress}
+                        title="Split by branch"
+                        aria-label={`Split ${service.name} by branch`}
+                        className="p-2 text-amber-700 hover:bg-amber-50 rounded transition disabled:opacity-50"
+                      >
+                        <Split size={18} />
+                      </button>
+                    )}
                     <Link href={`/admin/services/${service._id}`}>
                       <button className="p-2 text-blue-600 hover:bg-blue-50 rounded transition">
                         <Edit size={18} />

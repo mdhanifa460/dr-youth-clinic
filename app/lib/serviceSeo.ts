@@ -21,6 +21,8 @@ export interface ServiceLocationSeoLike {
 export interface ServiceLocationShapeLike {
   location: string;
   targetLocations?: string[];
+  // Set on a branch copy made from a shared service (app/lib/serviceBranches.ts).
+  copiedFrom?: unknown;
 }
 
 export interface ServiceSeoShapeLike extends ServiceLocationShapeLike {
@@ -66,6 +68,45 @@ export function isServiceAtCity(svc: ServiceLocationShapeLike, city: string): bo
   return getServiceCities(svc).includes(city);
 }
 
+/** The branch that keeps the original page: Chennai when offered there, else the first. */
+export function getPrimaryCity(svc: ServiceLocationShapeLike): string | undefined {
+  const cities = getServiceCities(svc);
+  return cities.includes('chennai') ? 'chennai' : cities[0];
+}
+
+/**
+ * The same service as it looks at ONE branch: that branch's title,
+ * description and slug become the service's own, and only its local
+ * intro/FAQ stay in `locationSeo` (other branches' entries are dropped).
+ */
+export function flattenServiceToBranch(svc: any, city: string): any {
+  const seo = getEffectiveSeo(svc, city);
+  const o = svc.locationSeo?.find((l: ServiceLocationSeoLike) => l.location === city);
+  const hasLocal = !!(o?.localIntro?.trim() || o?.localFaq?.length);
+  return {
+    ...svc,
+    location: city,
+    targetLocations: [city],
+    metaTitle: seo.metaTitle,
+    metaDescription: seo.metaDescription,
+    urlSlug: seo.urlSlug,
+    locationSeo: hasLocal
+      ? [{ location: city, isCustomized: true, localIntro: o.localIntro ?? '', localFaq: o.localFaq ?? [] }]
+      : [],
+  };
+}
+
+/** First entry per treatment name — site-wide lists must not repeat a treatment once per branch. */
+export function uniqueByName<T extends { name?: string }>(list: T[], max = Infinity): T[] {
+  const seen = new Set<string>();
+  return list.filter((s) => {
+    const key = (s.name || '').trim().toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, max);
+}
+
 /** Minimum length of a city intro to count as real, city-specific content. */
 export const MIN_LOCAL_INTRO_CHARS = 120;
 
@@ -83,12 +124,13 @@ export function getLocalContent(svc: { locationSeo?: ServiceLocationSeoLike[] },
  * A city page is indexable if it has its own written local content, or if it
  * is the service's primary city (Chennai when offered there, otherwise the
  * first city) — so a treatment is never left with no indexable page at all.
+ * A branch copy made by splitting a shared service starts with the same text,
+ * so it also needs its own local intro before it is indexable.
  * CITY_PAGE_NOINDEX=off restores indexing for every city page.
  */
 export function isCityPageIndexable(svc: ServiceLocationShapeLike & { locationSeo?: ServiceLocationSeoLike[] }, city: string): boolean {
   if (process.env.CITY_PAGE_NOINDEX === 'off') return true;
   const cities = getServiceCities(svc);
-  if (cities.length <= 1) return true;
-  const primary = cities.includes('chennai') ? 'chennai' : cities[0];
-  return city === primary || getLocalContent(svc, city).hasLocalContent;
+  if (cities.length <= 1) return !svc.copiedFrom || getLocalContent(svc, city).hasLocalContent;
+  return city === getPrimaryCity(svc) || getLocalContent(svc, city).hasLocalContent;
 }

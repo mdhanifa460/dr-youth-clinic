@@ -1,5 +1,6 @@
 'use client';
 
+import { toTelHref } from '@/app/lib/phone';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -248,7 +249,7 @@ export default function BookingSuccessClient({
         branchPhone ? (
           <a
             key="call"
-            href={`tel:${branchPhone.replace(/\s/g, '')}`}
+            href={toTelHref(branchPhone)}
             onClick={() => logEvent(booking.bookingId, 'cta_click_call', branchKey)}
             className={ctaClass('secondary')}
           >

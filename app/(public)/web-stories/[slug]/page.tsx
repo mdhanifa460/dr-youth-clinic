@@ -115,7 +115,6 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     ...(isPlaceholderStory({ title: story.title, slug: params.slug }) ? { robots: { index: false, follow: true } } : {}),
     title: pageTitle(title),
     description,
-    keywords: story.seoKeywords?.length ? story.seoKeywords : undefined,
     alternates: { canonical: `${SITE_URL}/web-stories/${params.slug}` },
     openGraph: {
       title, description,

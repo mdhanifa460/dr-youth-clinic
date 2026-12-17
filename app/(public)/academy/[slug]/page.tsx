@@ -89,7 +89,6 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   return {
     title: pageTitle(title),
     description: metaDescription(description, video.aiSummary, video.description),
-    keywords: video.keywords?.length ? video.keywords : undefined,
     alternates: { canonical: video.canonicalUrl || `${SITE_URL}/academy/${video.slug}` },
     openGraph: {
       title,

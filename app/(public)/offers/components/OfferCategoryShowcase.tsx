@@ -75,7 +75,7 @@ export default function OfferCategoryShowcase({ summaries }: { summaries: Catego
                   )}
                   <div className="flex-1" />
                   <span className="inline-flex items-center gap-1 text-secondary text-xs font-bold group-hover:text-primary transition-colors">
-                    {hasOffers ? 'View Offers' : 'Learn More'} <ArrowRight size={12} />
+                    {hasOffers ? `View ${cat} offers` : `Ask about ${cat}`} <ArrowRight size={12} />
                   </span>
                 </div>
               </Link>

@@ -271,7 +271,7 @@ export default async function DoctorDetailPage(props: { params: Promise<{ id: st
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="eyebrow">Patient Results by {doctor.name}</h2>
-                <Link href="/results" className="text-xs font-semibold text-secondary hover:underline">View all</Link>
+                <Link href="/results" className="text-xs font-semibold text-secondary hover:underline">View all patient results</Link>
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 {doctorResults.map((r: any) => (

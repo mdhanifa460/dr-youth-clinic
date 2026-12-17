@@ -417,7 +417,7 @@ export default async function LocationPage(props: { params: Promise<{ location: 
                     <div className="flex items-center justify-between gap-3 mb-3">
                       <h3 className="font-headline font-extrabold text-primary capitalize">{group.label}</h3>
                       <Link href={`/${cityKey}/services/${group.slug}`} className="text-xs font-semibold text-secondary hover:underline shrink-0">
-                        View all
+                        View all {group.label.toLowerCase()} treatments
                       </Link>
                     </div>
                     <ul className="space-y-1">
@@ -525,7 +525,7 @@ export default async function LocationPage(props: { params: Promise<{ location: 
                   Patient Results at {loc.name}
                 </h2>
                 <Link href="/results" className="text-sm font-semibold text-primary hover:text-[#3b82f6] transition flex items-center gap-1.5">
-                  View all <ChevronRight size={14} />
+                  View all patient results <ChevronRight size={14} />
                 </Link>
               </div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -674,7 +674,7 @@ export default async function LocationPage(props: { params: Promise<{ location: 
                     Book Consultation
                   </Link>
                 <a
-                  href={`tel:${phone}`}
+                  href={toTelHref(phone)}
                   className="flex items-center gap-2 justify-center text-white font-semibold text-lg hover:opacity-80 transition"
                 >
                   <Phone size={18} />

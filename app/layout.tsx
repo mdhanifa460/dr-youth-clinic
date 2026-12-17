@@ -23,10 +23,6 @@ export const metadata: Metadata = {
   description:
     "Skin, hair and laser treatments at DR Youth Clinic in Chennai, Bangalore, Coimbatore and Kochi. Book a consultation with our doctors.",
   applicationName: "DR Youth Clinic",
-  keywords: ["skin clinic", "hair treatment", "laser treatment", "aesthetic medicine"],
-  authors: [{ name: "DR Youth Clinic" }],
-  creator: "DR Youth Clinic",
-  publisher: "DR Youth Clinic",
   robots: { index: true, follow: true, nocache: false },
   openGraph: {
     type: "website",

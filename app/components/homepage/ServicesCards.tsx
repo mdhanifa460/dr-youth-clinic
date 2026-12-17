@@ -1,6 +1,6 @@
 import ImageWithFallback from '@/app/components/media/ImageWithFallback';
 import Link from 'next/link';
-import { toWhatsAppNumber } from '@/app/lib/phone';
+import { toWhatsAppNumber, toTelHref } from '@/app/lib/phone';
 import { ArrowRight, FileText, CalendarCheck, Phone, MessageCircle } from 'lucide-react';
 
 export interface ServicesCardsCategory {
@@ -68,7 +68,7 @@ export default function ServicesCards({ data, location = 'chennai', categoryCoun
   const contactHref =
     contactType === 'link' ? (contactCfg.href || '') :
     contactType === 'whatsapp' ? (contactWhatsApp ? `https://wa.me/${toWhatsAppNumber(contactWhatsApp)}` : '') :
-    (contactPhone ? `tel:${contactPhone.replace(/\s/g, '')}` : '');
+    (contactPhone ? toTelHref(contactPhone) : '');
   const contactOn = contactCfg.enabled !== false && !!contactHref;
 
   return (
@@ -114,14 +114,14 @@ export default function ServicesCards({ data, location = 'chennai', categoryCoun
               >
                 <ImageWithFallback
                   src={image?.url}
-                  alt=""
+                  alt={`${cat.label} treatments at DR Youth Clinic`}
                   fill
                   sizes="(max-width: 768px) 50vw, 25vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                   fallback={<div className={`absolute inset-0 bg-gradient-to-br ${cat.heroGrad}`} />}
                 />
                 <div className={`absolute inset-0 bg-gradient-to-t ${image?.url ? 'from-black/75 via-black/30' : 'from-black/55 via-black/10'} to-transparent`} />
-                <Link href={catHref} aria-label={`${cat.label} — explore treatments`} className="absolute inset-0 z-0" />
+                <Link href={catHref} className="absolute inset-0 z-0"><span className="sr-only">View {cat.label} treatments</span></Link>
 
                 {/* Label block (always visible) */}
                 <div className={`absolute inset-x-0 bottom-0 p-4 md:p-6 ${anyAction ? '[@media(hover:none)]:pb-14' : ''} pointer-events-none transition-opacity duration-300 [@media(hover:hover)]:group-hover:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-0`}>
@@ -130,7 +130,7 @@ export default function ServicesCards({ data, location = 'chennai', categoryCoun
                     {count > 0 ? `${count} treatment${count !== 1 ? 's' : ''}` : 'Ask our team'}
                   </p>
                   <span className="inline-flex items-center gap-1.5 text-white text-xs md:text-sm font-bold">
-                    Explore <ArrowRight size={13} />
+                    View treatments <ArrowRight size={13} />
                   </span>
                 </div>
 
@@ -162,7 +162,7 @@ export default function ServicesCards({ data, location = 'chennai', categoryCoun
                         {count > list.length && (
                           <li>
                             <Link href={catHref} className="text-[12px] font-semibold text-champagne hover:underline">
-                              View all {count} →
+                              View all {count} {cat.label} treatments →
                             </Link>
                           </li>
                         )}

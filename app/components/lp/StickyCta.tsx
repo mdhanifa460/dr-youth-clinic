@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Phone, CalendarCheck } from 'lucide-react';
 import { pushDataLayerEvent } from '@/app/lib/trackConversion';
 import { useAttributedWaText } from '@/app/lib/useBranchWhatsApp';
-import { toWhatsAppNumber } from '@/app/lib/phone';
+import { toWhatsAppNumber, toTelHref } from '@/app/lib/phone';
 
 interface StickyCtaProps {
   phone?: string;
@@ -79,7 +79,7 @@ export default function StickyCta({ phone, whatsapp, ctaText = 'Book Free Consul
 
           {phone && (
             <a
-              href={`tel:${phone.replace(/\s/g, '')}`}
+              href={toTelHref(phone)}
               onClick={() => pushDataLayerEvent('call_click', { source: 'lp_sticky_mobile' })}
               className="flex-1 flex flex-col items-center justify-center gap-0.5 py-3 bg-secondary text-white font-bold text-xs active:opacity-80 touch-manipulation"
               aria-label={`Call ${phone}`}
@@ -124,7 +124,7 @@ export default function StickyCta({ phone, whatsapp, ctaText = 'Book Free Consul
 
         {phone && (
           <a
-            href={`tel:${phone.replace(/\s/g, '')}`}
+            href={toTelHref(phone)}
             aria-label={`Call ${phone}`}
             onClick={() => pushDataLayerEvent('call_click', { source: 'lp_sticky_desktop' })}
           >

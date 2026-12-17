@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Phone } from 'lucide-react';
 import { useAttributedWaText } from '@/app/lib/useBranchWhatsApp';
-import { toWhatsAppNumber } from '@/app/lib/phone';
+import { toWhatsAppNumber, toTelHref } from '@/app/lib/phone';
 import { toHeaderLogo } from '@/app/lib/headerLogo';
 
 interface LpHeaderProps {
@@ -61,7 +61,7 @@ export default function LpHeader({ phone, whatsapp, ctaText = 'Book Free Slot', 
           {/* Phone — hidden on small mobile */}
           {phone && (
             <a
-              href={`tel:${phone.replace(/\s/g, '')}`}
+              href={toTelHref(phone)}
               className={`hidden sm:flex items-center gap-1.5 text-sm font-semibold transition-colors duration-300 ${
                 scrolled ? 'text-primary' : 'text-white/90'
               } hover:opacity-80`}

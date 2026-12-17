@@ -120,7 +120,7 @@ export default function RelatedServicesPager({
             <p className="text-gray-500 text-sm mt-1">More {catLabel.toLowerCase()} services at our {cityName} clinic</p>
           </div>
           <Link href={`/${location}/services/${catSlug}`} className="text-sm font-semibold text-primary hover:text-[#3b82f6] transition flex items-center gap-1.5">
-            View all <ChevronRight size={14} />
+            View all {catLabel.toLowerCase()} treatments <ChevronRight size={14} />
           </Link>
         </div>
 

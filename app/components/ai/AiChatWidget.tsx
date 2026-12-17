@@ -12,7 +12,7 @@ import { markdownToHtml } from '@/app/lib/blogMarkdown';
 import { trackBookingConversion, pushDataLayerEvent } from '@/app/lib/trackConversion';
 import { useBranchWhatsApp, useBranchPhone, toWaLink, useAttributedWaText } from '@/app/lib/useBranchWhatsApp';
 import { locations } from '@/app/data/locations';
-import { isValidIndianMobile, INVALID_MOBILE_MESSAGE } from '@/app/lib/phone';
+import { isValidIndianMobile, INVALID_MOBILE_MESSAGE, toTelHref } from '@/app/lib/phone';
 import { useIdempotencyKey } from '@/app/lib/useIdempotencyKey';
 import { goToBookingSuccess } from '@/app/lib/bookingSuccessRedirect';
 
@@ -675,7 +675,7 @@ function SupportPanel({ onBack, accent, whatsapp, phone, sessionId }: { onBack: 
     : null;
   // Branch number, like the WhatsApp option above; the sitewide one until known.
   const branchPhone = useBranchPhone(phone || '');
-  const callHref = branchPhone ? `tel:${branchPhone.replace(/\s/g, '')}` : null;
+  const callHref = branchPhone ? toTelHref(branchPhone) : null;
 
   const [showCallbackForm, setShowCallbackForm] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', location: getDefaultBranch() });

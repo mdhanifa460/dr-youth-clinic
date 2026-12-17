@@ -51,7 +51,7 @@ export default function DoctorsSection({ data }: { data: any }) {
   const {
     headline      = 'Meet Our Expert Doctors',
     subheadline   = 'Meet the doctors at each of our clinics, with their qualifications and areas of practice.',
-    viewAllText   = 'View all',
+    viewAllText   = 'View all doctors',
     viewAllHref   = '#',
     doctors       = [],
     _detectedCity = '',

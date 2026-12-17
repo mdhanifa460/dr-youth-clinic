@@ -9,7 +9,7 @@ import { Video } from '@/app/models/Video';
 // .populate('reviewedByDoctorId') calls below — see the note in
 // app/api/admin/results/route.ts for why this import can't be dropped.
 import '@/app/models/Doctor';
-import { getServiceCities, getEffectiveSlug } from '@/app/lib/serviceSeo';
+import { getServiceCities, getEffectiveSlug, uniqueByName } from '@/app/lib/serviceSeo';
 import BlogPageClient from './BlogPageClient';
 import { getSettings } from '@/app/models/Settings';
 
@@ -53,9 +53,9 @@ const getCachedTrendingServices = unstable_cache(
     await connectDB();
     const services = await Service.find({ status: 'active' } as any)
       .sort({ publishedAt: -1 })
-      .limit(6)
+      .limit(30)
       .lean();
-    return services.map((s: any) => {
+    return uniqueByName(services as any[], 6).map((s: any) => {
       const city = getServiceCities(s)[0] || 'chennai';
       const slug = getEffectiveSlug(s, city);
       return {

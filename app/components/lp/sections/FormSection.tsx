@@ -7,7 +7,7 @@ import { Loader, CheckCircle, Phone, Star, ShieldCheck } from 'lucide-react';
 import { useIdempotencyKey } from '@/app/lib/useIdempotencyKey';
 import { trackBookingConversion, pushDataLayerEvent } from '@/app/lib/trackConversion';
 import { trackLpMetaLead } from '@/app/lib/lpMetaPixel';
-import { isValidIndianMobile } from '@/app/lib/phone';
+import { isValidIndianMobile, toTelHref } from '@/app/lib/phone';
 import { goToBookingSuccess } from '@/app/lib/bookingSuccessRedirect';
 
 interface FormField {
@@ -342,7 +342,7 @@ export default function FormSection({
                 </p>
                 {phone && (
                   <a
-                    href={`tel:${phone.replace(/\s/g, '')}`}
+                    href={toTelHref(phone)}
                     className="flex items-center gap-1.5 text-xs font-semibold text-secondary hover:underline"
                   >
                     <Phone size={13} /> {phone}

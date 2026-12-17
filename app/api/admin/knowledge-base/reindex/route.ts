@@ -50,7 +50,7 @@ type Step = {
 };
 
 const STEPS: Step[] = [
-  { key: 'service', label: 'Treatments', sourceType: 'service', load: () => ({ model: Service, filter: {} }) },
+  { key: 'service', label: 'Treatments', sourceType: 'service', load: () => ({ model: Service, filter: { copiedFrom: null } }) },
   { key: 'doctor', label: 'Doctors', sourceType: 'doctor', load: () => ({ model: Doctor, filter: {} }) },
   { key: 'blog', label: 'Blog posts', sourceType: 'blog', load: () => ({ model: Blog, filter: {} }) },
   { key: 'location', label: 'Branches', sourceType: 'location', load: () => ({ model: LocationContent, filter: {} }) },

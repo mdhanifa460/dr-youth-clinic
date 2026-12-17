@@ -1,5 +1,6 @@
 "use client";
 
+import { toTelHref } from '@/app/lib/phone';
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Calendar, Phone } from "lucide-react";
@@ -38,7 +39,7 @@ export default function ServiceStickyDesktopCta({ ctaText, phone, hideNearId = "
   }, [hideNearId]);
 
   const visible = pastHero && !nearClose;
-  const callHref = phone ? `tel:${phone.replace(/\s/g, "")}` : null;
+  const callHref = phone ? toTelHref(phone) : null;
 
   return (
     <div

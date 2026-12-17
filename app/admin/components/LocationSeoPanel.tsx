@@ -29,6 +29,7 @@ export default function LocationSeoPanel({
   sharedDescription,
   sharedSlug,
   locationSeo,
+  needsLocalIntro = false,
   onChange,
 }: {
   cities: string[];
@@ -38,8 +39,11 @@ export default function LocationSeoPanel({
   sharedDescription: string;
   sharedSlug: string;
   locationSeo: LocationSeoOverride[];
+  // Page was copied from another branch: not in Google until the intro is written.
+  needsLocalIntro?: boolean;
   onChange: (next: LocationSeoOverride[]) => void;
 }) {
+  const single = cities.length === 1;
   const [openCity, setOpenCity] = useState<string | null>(null);
 
   const overrideFor = (city: string) => locationSeo.find((l) => l.location === city);
@@ -52,9 +56,11 @@ export default function LocationSeoPanel({
           ...locationSeo,
           {
             location: city,
-            metaTitle: sharedTitle,
-            metaDescription: sharedDescription,
-            urlSlug: sharedSlug,
+            // One branch: the fields above ARE this branch's, so don't freeze
+            // a second copy of them here that would override later edits.
+            metaTitle: single ? "" : sharedTitle,
+            metaDescription: single ? "" : sharedDescription,
+            urlSlug: single ? "" : sharedSlug,
             isCustomized: true,
             ...patch,
           },
@@ -66,29 +72,32 @@ export default function LocationSeoPanel({
     onChange(locationSeo.filter((l) => l.location !== city));
   };
 
-  if (cities.length <= 1) return null;
+  if (cities.length === 0) return null;
 
   return (
     <div className="rounded-xl border border-gray-100 overflow-hidden">
       <div className="px-5 py-4 bg-[#fafbff] border-b border-gray-100">
-        <p className="font-bold text-gray-700 text-sm">Per-City SEO</p>
+        <p className="font-bold text-gray-700 text-sm">{single ? "Local text for this branch" : "Per-City SEO"}</p>
         <p className="text-xs text-gray-400 mt-0.5">
-          This service shows at {cities.length} cities sharing the same treatment content. Each city inherits the
-          title/description/URL above by default — customize any city below to help it rank independently.
+          {single
+            ? needsLocalIntro
+              ? "This page was copied from another branch. Google will not index it until the local intro below is written (min 120 characters)."
+              : "Text that is true only for this branch helps Google treat the page as its own, not a duplicate."
+            : `This service shows at ${cities.length} cities sharing the same treatment content. Each city inherits the title/description/URL above by default — customize any city below to help it rank independently.`}
         </p>
       </div>
 
       <div className="divide-y divide-gray-50">
         {cities.map((city) => {
           const override = overrideFor(city);
-          const isOpen = openCity === city;
+          const isOpen = single || openCity === city;
           const title = override?.metaTitle || sharedTitle;
           const description = override?.metaDescription || sharedDescription;
           const slug = override?.urlSlug || sharedSlug;
 
           return (
             <div key={city}>
-              <button
+              {!single && <button
                 type="button"
                 onClick={() => setOpenCity(isOpen ? null : city)}
                 className="w-full flex items-center gap-3 px-5 py-3.5 text-left hover:bg-gray-50/60 transition"
@@ -105,10 +114,11 @@ export default function LocationSeoPanel({
                   </span>
                 )}
                 <ChevronDown size={14} className={`text-gray-400 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
-              </button>
+              </button>}
 
               {isOpen && (
                 <div className="px-5 pb-5 pt-1 space-y-4 bg-gray-50/40">
+                  {!single && <>
                   {override?.isCustomized && (
                     <button
                       type="button"
@@ -160,6 +170,7 @@ export default function LocationSeoPanel({
                       />
                     </div>
                   </div>
+                  </>}
 
                   <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3.5 space-y-3">
                     <div>
@@ -217,12 +228,12 @@ export default function LocationSeoPanel({
                     </div>
                   </div>
 
-                  <MetaSuggestions
+                  {!single && <MetaSuggestions
                     serviceName={serviceName}
                     category={category}
                     location={city}
                     onApply={(t, d) => setOverride(city, { metaTitle: t, metaDescription: d })}
-                  />
+                  />}
                 </div>
               )}
             </div>

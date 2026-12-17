@@ -50,7 +50,6 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   return {
     title,
     description,
-    keywords: course.keywords?.length ? course.keywords : undefined,
     alternates: { canonical: course.canonicalUrl || `${SITE_URL}/academy/courses/${course.slug}` },
     openGraph: {
       title,

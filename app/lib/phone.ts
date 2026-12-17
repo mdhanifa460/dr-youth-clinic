@@ -40,9 +40,14 @@ export function isValidIndianMobile(phone: string): boolean {
 }
 
 // Saved numbers often carry spaces ("99944 49535"), which make an unreliable
-// tel: link on some phones. Returns '' when there's no number to dial.
+// tel: link on some phones, and may lack the country code, so the link fails
+// from outside India. Returns '' when there's no number to dial.
 export function toTelHref(phone: string | undefined | null): string {
-  const cleaned = (phone || "").replace(/^tel:/i, "").replace(/[^\d+]/g, "");
+  let cleaned = (phone || "").replace(/^tel:/i, "").replace(/[^\d+]/g, "");
+  // Mobiles only (10 digits, 6–9 first, maybe a leading 0, or 91 without the
+  // plus): landlines and toll-free numbers are dialled exactly as saved.
+  if (/^0?[6-9]\d{9}$/.test(cleaned)) cleaned = `+91${cleaned.slice(-10)}`;
+  else if (/^91[6-9]\d{9}$/.test(cleaned)) cleaned = `+${cleaned}`;
   return cleaned ? `tel:${cleaned}` : "";
 }
 

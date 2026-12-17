@@ -11,9 +11,9 @@ export type LocationType = {
 export const locations: Record<string, LocationType> = {
   chennai: {
     name: "Chennai",
-    address: "Anna Nagar, Chennai, Tamil Nadu 600040",
+    address: "1st Floor, JP Anupam Tower, 126, D Block, Annanagar East, Chennai, Tamil Nadu 600102",
     phone: "",
-    map: "https://www.google.com/maps?q=Anna+Nagar,Chennai&output=embed",
+    map: "https://www.google.com/maps?q=JP+Anupam+Tower,Anna+Nagar+East,Chennai+600102&output=embed",
     description:
       "Our Chennai clinic in Anna Nagar is equipped with treatment rooms for skin, hair and laser care, and a team of doctors.",
     specialties: [
@@ -30,11 +30,11 @@ export const locations: Record<string, LocationType> = {
   },
   bangalore: {
     name: "Bangalore",
-    address: "Indiranagar, Bangalore, Karnataka 560038",
+    address: "1st Floor, Ave Maria 305, Nehru Road 3rd Block, HRBR Layout, Kammanahalli, Kalyan Nagar, Bengaluru, Karnataka 560084",
     phone: "",
-    map: "https://www.google.com/maps?q=Indiranagar,Bangalore&output=embed",
+    map: "https://www.google.com/maps?q=Nehru+Road,HRBR+Layout,Kalyan+Nagar,Bengaluru+560084&output=embed",
     description:
-      "Located in the heart of Bangalore's IT hub, our Indiranagar clinic offers skin, hair and laser treatments.",
+      "Our Bangalore clinic on Nehru Road, HRBR Layout, near Kammanahalli and Kalyan Nagar, offers skin, hair and laser treatments.",
     specialties: [
       "PRP Therapy",
       "Chemical Peels",
@@ -49,11 +49,11 @@ export const locations: Record<string, LocationType> = {
   },
   coimbatore: {
     name: "Coimbatore",
-    address: "RS Puram, Coimbatore, Tamil Nadu 641002",
+    address: "1st Floor, RSA Towers, Guruvayur Nagar, Thiruvalluvar Nagar, Settipalayam, Malumichampatti, Coimbatore, Tamil Nadu 641050",
     phone: "",
-    map: "https://www.google.com/maps?q=RS+Puram,Coimbatore&output=embed",
+    map: "https://www.google.com/maps?q=RSA+Towers,Malumichampatti,Coimbatore+641050&output=embed",
     description:
-      "Our Coimbatore center in RS Puram provides comprehensive skin care care to the city's growing population.",
+      "Our Coimbatore clinic at RSA Towers, Malumichampatti, offers skin, hair and laser treatments, planned with our doctors.",
     specialties: [
       "Psoriasis Treatment",
       "Eczema Management",
@@ -68,11 +68,11 @@ export const locations: Record<string, LocationType> = {
   },
   kochi: {
     name: "Kochi",
-    address: "MG Road, Kochi, Kerala 682016",
+    address: "3rd Floor, Gentleman Trade Centre, Mahakavi Vailoppilli Rd, Ponnurunni, Vyttila, Kochi, Ernakulam, Kerala 682019",
     phone: "",
-    map: "https://www.google.com/maps?q=MG+Road,Kochi&output=embed",
+    map: "https://www.google.com/maps?q=Gentleman+Trade+Centre,Vyttila,Kochi+682019&output=embed",
     description:
-      "Our Kochi clinic on MG Road provides skin care care in Kerala.",
+      "Our Kochi clinic at Gentleman Trade Centre, Ponnurunni, Vyttila, offers skin, hair and laser treatments.",
     specialties: [
       "Skin Rejuvenation",
       "Thread Lifting",

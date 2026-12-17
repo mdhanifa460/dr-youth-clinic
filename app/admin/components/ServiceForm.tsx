@@ -9,7 +9,7 @@ import SeoPreviewCard from "./SeoPreviewCard";
 import KeywordSuggestions from "./KeywordSuggestions";
 import MetaSuggestions from "./MetaSuggestions";
 import LocationSeoPanel from "./LocationSeoPanel";
-import { getServiceCities, ALL_SERVICE_CITIES } from "@/app/lib/serviceSeo";
+import { getServiceCities, flattenServiceToBranch, ALL_SERVICE_CITIES } from "@/app/lib/serviceSeo";
 import ContentBlockEditor from "./contentblocks/ContentBlockEditor";
 import LayoutEngineSectionBuilder from "./builder/LayoutEngineSectionBuilder";
 import SaveBar, { useUnsavedChanges } from "./SaveBar";
@@ -27,6 +27,7 @@ interface LocationSeoOverride {
 
 interface FormData {
   name: string;
+  urlSlug: string;
   location: string;
   targetLocations: string[];
   locationSeo: LocationSeoOverride[];
@@ -92,7 +93,18 @@ function toSlug(name: string) {
     .replace(/^-|-$/g, "");
 }
 
-export default function ServiceForm({ initialData }: { initialData?: any }) {
+export default function ServiceForm({ initialData: savedService }: { initialData?: any }) {
+  // One-branch services are edited as that branch's own page: its title,
+  // description and slug are the main fields, not an override further down.
+  const [initialData] = useState<any>(() => {
+    if (!savedService) return savedService;
+    const cities = getServiceCities(savedService);
+    return cities.length === 1 ? flattenServiceToBranch(savedService, cities[0]) : savedService;
+  });
+  // Older shared service, still shown at several branches.
+  const isLegacyShared = !!initialData && getServiceCities(initialData).length > 1;
+  // Changing the slug of a live page would break its Google listing and ads.
+  const slugLocked = initialData?.status === "active";
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -113,6 +125,7 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
             ? initialData.keywords.join(", ")
             : initialData.keywords ?? "",
           concerns: Array.isArray(initialData.concerns) ? initialData.concerns.join(", ") : "",
+          urlSlug: initialData.urlSlug ?? "",
           targetLocations: getServiceCities(initialData),
           locationSeo: (initialData.locationSeo ?? []).map((l: any) => ({
             location: l.location,
@@ -147,6 +160,7 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
         }
       : {
           name: "",
+          urlSlug: "",
           location: "",
           targetLocations: [],
           locationSeo: [],
@@ -224,7 +238,7 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
       setSlugCheck({ checking: false, available: null, suggestion: null });
       return;
     }
-    const slug = toSlug(form.name);
+    const slug = form.urlSlug || toSlug(form.name);
     const excludeId = initialData?._id || "";
     const params = new URLSearchParams({ slug, locations: form.targetLocations.join(",") });
     if (excludeId) params.set("excludeId", excludeId);
@@ -242,7 +256,7 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
         }
       })
       .catch(() => setSlugCheck({ checking: false, available: null, suggestion: null }));
-  }, [step, form.name, form.targetLocations]);
+  }, [step, form.name, form.urlSlug, form.targetLocations]);
 
   const isMultiCity = form.targetLocations.length > 1;
   const primaryLocation = form.targetLocations[0] || "";
@@ -255,7 +269,7 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
     switch (stepNum) {
       case 1:
         if (!form.name.trim()) { setError("Service name is required"); return false; }
-        if (form.targetLocations.length === 0) { setError("Select at least one location"); return false; }
+        if (form.targetLocations.length === 0) { setError("Select a branch"); return false; }
         if (!form.category) { setError("Category is required"); return false; }
         break;
       case 2: {
@@ -310,6 +324,7 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          urlSlug: toSlug(form.urlSlug) || toSlug(form.name),
           keywords: form.keywords.split(",").map((k) => k.trim()).filter(Boolean),
           concerns: form.concerns.split(",").map((k) => k.trim()).filter(Boolean),
         }),
@@ -337,7 +352,7 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
   // ── Animated success screen ──
   if (success) {
     const isActive = form.status === "active";
-    const slug = toSlug(form.name);
+    const slug = toSlug(form.urlSlug) || toSlug(form.name);
     const city = isMultiCity ? "all" : primaryLocation;
 
     return (
@@ -435,7 +450,7 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
     );
   }
 
-  const computedSlug = form.name ? toSlug(form.name) : "";
+  const computedSlug = form.urlSlug || toSlug(form.name);
   const TOTAL_STEPS = 6;
 
   return (
@@ -503,7 +518,7 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Locations *</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Branch *</label>
             <div className="flex flex-wrap gap-2">
               {ALL_SERVICE_CITIES.map((city) => {
                 const checked = form.targetLocations.includes(city);
@@ -511,14 +526,13 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
                   <button
                     key={city}
                     type="button"
+                    aria-pressed={checked}
+                    disabled={isLegacyShared}
                     onClick={() => {
-                      const next = checked
-                        ? form.targetLocations.filter((c) => c !== city)
-                        : [...form.targetLocations, city];
-                      updateForm({ targetLocations: next, location: next.length === ALL_SERVICE_CITIES.length ? "all" : next[0] || "" });
-                      seedGeoKeywords(form.name, next);
+                      updateForm({ targetLocations: [city], location: city });
+                      seedGeoKeywords(form.name, [city]);
                     }}
-                    className={`px-4 py-2 rounded-xl text-sm font-semibold border transition capitalize ${
+                    className={`disabled:cursor-not-allowed px-4 py-2 rounded-xl text-sm font-semibold border transition capitalize ${
                       checked
                         ? "bg-[#0B2560] text-white border-[#0B2560]"
                         : "bg-white text-gray-600 border-gray-200 hover:border-[#0B2560]"
@@ -528,28 +542,12 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
                   </button>
                 );
               })}
-              <button
-                type="button"
-                onClick={() => {
-                  const allSelected = form.targetLocations.length === ALL_SERVICE_CITIES.length;
-                  const next = allSelected ? [] : [...ALL_SERVICE_CITIES];
-                  updateForm({ targetLocations: next, location: allSelected ? "" : "all" });
-                  seedGeoKeywords(form.name, next);
-                }}
-                className={`px-4 py-2 rounded-xl text-sm font-semibold border transition ${
-                  form.targetLocations.length === ALL_SERVICE_CITIES.length
-                    ? "bg-[#F5A623] text-white border-[#F5A623]"
-                    : "bg-white text-gray-600 border-gray-200 hover:border-[#F5A623]"
-                }`}
-              >
-                All Locations
-              </button>
             </div>
-            {form.targetLocations.length > 1 && (
-              <p className="text-xs text-[#2A6BA8] mt-2">
-                Shown at {form.targetLocations.length} cities, sharing the same treatment content — you can give any city its own title/description/URL on the SEO step.
-              </p>
-            )}
+            <p className="text-xs text-[#2A6BA8] mt-2">
+              {isLegacyShared
+                ? `This older service is shared by ${form.targetLocations.length} branches. Use “Split by branch” on the Services list to give each branch its own page.`
+                : "Each service belongs to one branch. Create a separate service, with its own text, for every other branch that offers it."}
+            </p>
           </div>
 
           <div>
@@ -659,12 +657,23 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
           </div>
 
           <div className="bg-gray-50 rounded-xl px-4 py-3">
-            <p className="text-xs font-semibold text-gray-500 mb-1">URL Slug (auto-generated · shared default)</p>
+            <p className="text-xs font-semibold text-gray-500 mb-1">URL slug for this {isMultiCity ? "service (shared default)" : "branch"}</p>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs text-gray-400 font-mono">
-                dryouthclinic.com/{isMultiCity ? `{${form.targetLocations.join("|")}}` : (primaryLocation || "city")}/services/{form.category?.toLowerCase() || "category"}/
+                dryouthclinics.com/{isMultiCity ? `{${form.targetLocations.join("|")}}` : (primaryLocation || "city")}/services/{form.category?.toLowerCase() || "category"}/
               </span>
-              <span className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">{computedSlug || "service-name"}</span>
+              {slugLocked || isMultiCity ? (
+                <span className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">{computedSlug || "service-name"}</span>
+              ) : (
+                <input
+                  type="text"
+                  aria-label="URL slug"
+                  value={form.urlSlug}
+                  onChange={(e) => updateForm({ urlSlug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
+                  placeholder={toSlug(form.name) || "service-name"}
+                  className="min-w-0 flex-1 text-xs font-mono font-semibold text-blue-700 bg-white px-2 py-1.5 rounded border border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              )}
               {slugCheck.checking && <span className="text-xs text-gray-400">checking…</span>}
               {!slugCheck.checking && slugCheck.available === true && <span className="text-xs text-green-600 font-semibold">✓ Available</span>}
               {!slugCheck.checking && slugCheck.available === false && (
@@ -673,9 +682,15 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
                 </span>
               )}
             </div>
+            <p className="text-xs text-gray-400 mt-1">
+              {slugLocked
+                ? "Fixed while the page is live, so Google results and ad links keep working."
+                : "The city is already part of the URL, so there is no need to repeat it here."}
+            </p>
           </div>
 
           <LocationSeoPanel
+            needsLocalIntro={!!initialData?.copiedFrom}
             cities={form.targetLocations}
             serviceName={form.name}
             category={form.category}
@@ -1467,7 +1482,7 @@ export default function ServiceForm({ initialData }: { initialData?: any }) {
             <h3 className="font-bold text-[#0B2560] text-sm">Service Summary</h3>
             <div className="grid grid-cols-2 gap-2 text-sm">
               <p><span className="text-gray-500">Name:</span> <span className="font-semibold">{form.name}</span></p>
-              <p><span className="text-gray-500">Locations:</span> <span className="font-semibold capitalize">{form.targetLocations.length === 4 ? "All Locations" : form.targetLocations.join(", ") || "—"}</span></p>
+              <p><span className="text-gray-500">Branch:</span> <span className="font-semibold capitalize">{form.targetLocations.join(", ") || "—"}</span></p>
               <p><span className="text-gray-500">Price:</span> <span className="font-semibold">{form.currency} {form.price}</span></p>
               <p><span className="text-gray-500">Duration:</span> <span className="font-semibold">{form.duration} mins</span></p>
               {form.sessionsRequired && <p><span className="text-gray-500">Sessions:</span> <span className="font-semibold">{form.sessionsRequired}</span></p>}

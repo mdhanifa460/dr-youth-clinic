@@ -6,7 +6,7 @@ import { CalendarCheck } from "lucide-react";
 import Link from "next/link";
 import { useBranchPhone, useBranchWhatsApp, toWaLink, useAttributedWaText } from "@/app/lib/useBranchWhatsApp";
 import { pushDataLayerEvent } from "@/app/lib/trackConversion";
-import { toWhatsAppNumber } from "@/app/lib/phone";
+import { toWhatsAppNumber, toTelHref } from "@/app/lib/phone";
 
 interface Props {
   phone?: string;
@@ -15,7 +15,7 @@ interface Props {
 
 export default function MobileStickyBar({ phone, whatsappUrl }: Props) {
   const branchPhone = useBranchPhone(phone || "");
-  const callHref = branchPhone ? `tel:${branchPhone.replace(/\s/g, "")}` : null;
+  const callHref = branchPhone ? toTelHref(branchPhone) : null;
   // Branch-aware — a Chennai visitor tapping this (present on every public
   // page, mobile's most-tapped WhatsApp entry point) should reach the
   // Chennai desk, same as TopBar/Footer/AiChatWidget. The sitewide link/

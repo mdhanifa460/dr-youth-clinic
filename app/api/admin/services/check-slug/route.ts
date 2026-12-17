@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/app/lib/mongodb';
-import { Service } from '@/app/models/Service';
 import { requirePermission } from '@/app/lib/adminAuth';
-import { ALL_SERVICE_CITIES, getServiceCities, getEffectiveSlug } from '@/app/lib/serviceSeo';
+import { ALL_SERVICE_CITIES } from '@/app/lib/serviceSeo';
+import { getTakenSlugs, nextFreeSlug } from '@/app/lib/serviceBranches';
 
 export async function GET(req: NextRequest) {
   const denied = await requirePermission('services', 'view');
@@ -29,41 +29,13 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const cityFilter = {
-      $or: targetCities.map((c) => ({
-        $or: [
-          { targetLocations: c },
-          { targetLocations: { $exists: false }, location: { $in: [c, 'all'] } },
-        ],
-      })),
-    };
-
-    // One query for the whole candidate set — collides() used to re-run
-    // this exact same query (it never depended on candidateSlug) on every
-    // while-loop iteration just to test a different candidate slug.
-    const candidates = await Service.find({
-      status: 'active',
-      ...cityFilter,
-      ...(excludeId ? { _id: { $ne: excludeId } } : {}),
-    } as any).select('location targetLocations urlSlug locationSeo').lean() as any[];
-    const existingSlugs = new Set<string>();
-    for (const s of candidates) {
-      for (const c of targetCities) {
-        if (getServiceCities(s).includes(c)) existingSlugs.add(getEffectiveSlug(s, c));
-      }
-    }
+    const existingSlugs = await getTakenSlugs(targetCities, excludeId || undefined);
 
     if (!existingSlugs.has(slug)) {
       return NextResponse.json({ success: true, available: true });
     }
 
-    // Find a non-conflicting slug suggestion
-    let counter = 1;
-    let suggestion = `${slug}-${counter}`;
-    while (existingSlugs.has(suggestion)) {
-      counter++;
-      suggestion = `${slug}-${counter}`;
-    }
+    const suggestion = nextFreeSlug(slug, existingSlugs);
 
     return NextResponse.json({ success: true, available: false, suggestion });
   } catch {

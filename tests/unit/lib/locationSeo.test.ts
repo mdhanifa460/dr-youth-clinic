@@ -20,7 +20,7 @@ describe('buildLocationMetadata', () => {
     expect(m.keywords).toBeUndefined();
   });
 
-  it('uses the admin title, description and keywords', () => {
+  it('uses the admin title and description, and never emits meta keywords', () => {
     const m = buildLocationMetadata({
       ...base,
       seo: {
@@ -31,7 +31,7 @@ describe('buildLocationMetadata', () => {
     });
     expect(m.title).toBe('Best Skin Clinic in Chennai');
     expect(m.description).toMatch(/^Dermatologist-led/);
-    expect(m.keywords).toEqual(['skin clinic chennai']);
+    expect(m.keywords).toBeUndefined();
   });
 
   it('falls back to the default when the admin description is too short to use', () => {

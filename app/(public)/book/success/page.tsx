@@ -1,3 +1,4 @@
+import { toTelHref } from '@/app/lib/phone';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
@@ -136,7 +137,7 @@ function GenericBranchThankYou({
         <div className="flex flex-col gap-3">
           {phone && (
             <a
-              href={`tel:${phone.replace(/\s/g, '')}`}
+              href={toTelHref(phone)}
               className="inline-flex items-center justify-center gap-2 bg-primary text-white px-6 py-3 rounded-2xl font-bold text-sm hover:-translate-y-0.5 transition shadow-md"
             >
               <Phone size={15} /> Call Clinic

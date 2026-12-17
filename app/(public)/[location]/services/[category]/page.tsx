@@ -1,3 +1,4 @@
+import { toTelHref } from '@/app/lib/phone';
 import type { Metadata } from 'next';
 import { cleanCredentialWording } from '@/app/lib/patientClaims';
 import FocalImage from '@/app/components/media/FocalImage';
@@ -367,7 +368,7 @@ export default async function CategoryPage(props: PageProps) {
               <ArrowRight size={16} />
             </Link>
             <a
-              href={`tel:${branchPhone}`}
+              href={toTelHref(branchPhone)}
               className="inline-flex items-center gap-2 border border-white/25 text-white px-8 py-4 rounded-xl font-semibold hover:bg-white/10 transition"
             >
               Call {branchPhone}

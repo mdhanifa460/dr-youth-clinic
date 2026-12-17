@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import NextImage from 'next/image';
 import { Phone, CalendarCheck, CheckCircle, ShieldCheck, Loader } from 'lucide-react';
 import { CLINIC_YEARS } from '@/app/lib/patientClaims';
-import { isValidIndianMobile, INVALID_MOBILE_MESSAGE } from '@/app/lib/phone';
+import { isValidIndianMobile, INVALID_MOBILE_MESSAGE, toTelHref } from '@/app/lib/phone';
 import { useIdempotencyKey } from '@/app/lib/useIdempotencyKey';
 import { trackBookingConversion, pushDataLayerEvent } from '@/app/lib/trackConversion';
 import { trackLpMetaLead } from '@/app/lib/lpMetaPixel';
@@ -362,7 +362,7 @@ export default function HeroSection({ data, slug, consultationFree }: { data: He
                 </button>
               )}
               {phone && (
-                <a href={`tel:${phone.replace(/\s/g, '')}`}>
+                <a href={toTelHref(phone)}>
                   <button className="flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold px-7 py-4 rounded-2xl text-base backdrop-blur-sm hover:-translate-y-0.5 transition-all duration-200 w-full sm:w-auto">
                     <Phone size={17} />
                     {callNowText}

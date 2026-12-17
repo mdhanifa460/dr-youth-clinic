@@ -1,4 +1,5 @@
 "use client";
+import { toTelHref } from '@/app/lib/phone';
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -80,7 +81,7 @@ export default function Navbar({ navItems: navItemsProp, megaMenu }: { navItems?
   const siteConfig = useSiteConfig();
   const logoUrl   = toHeaderLogo(siteConfig.logoUrl || DEFAULT_LOGO_URL);
   const phone     = useBranchPhone(siteConfig.publicPhone || "1800 890 9669");
-  const phoneHref = `tel:${phone.replace(/\s+/g, "")}`;
+  const phoneHref = toTelHref(phone);
   const [active, setActive] = useState("home");
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -441,7 +442,7 @@ export default function Navbar({ navItems: navItemsProp, megaMenu }: { navItems?
                                   {cur.tagline && <p className="text-xs text-gray-500">{cur.tagline}</p>}
                                 </div>
                                 <Link href={`/${megaCity}/services/${cur.slug}`} className="text-xs font-bold text-primary hover:text-bronze whitespace-nowrap">
-                                  View all {cur.services.length} →
+                                  View all {cur.services.length} {cur.label} treatments →
                                 </Link>
                               </div>
                               <ul className="grid grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-1">

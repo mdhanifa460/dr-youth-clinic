@@ -1,5 +1,6 @@
 'use client';
 
+import { toTelHref } from '@/app/lib/phone';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -100,7 +101,7 @@ function ElementView({ el, entities, siteConfig }: any) {
       return <a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-green-500 text-white font-bold text-sm py-3 rounded-2xl shadow-lg"><MessageCircle size={15} /> {d.label || 'Chat on WhatsApp'}</a>;
     }
     case 'call_button':
-      return d.phone ? <a href={`tel:${d.phone}`} className="flex items-center justify-center gap-2 bg-white/90 text-primary font-bold text-sm py-3 rounded-2xl shadow-lg"><Phone size={14} /> Call Us</a> : null;
+      return d.phone ? <a href={toTelHref(d.phone)} className="flex items-center justify-center gap-2 bg-white/90 text-primary font-bold text-sm py-3 rounded-2xl shadow-lg"><Phone size={14} /> Call Us</a> : null;
     case 'location_card':
       return d.branch ? <div className="flex items-center gap-2 bg-white/90 rounded-2xl p-3 shadow-lg"><MapPin size={14} className="text-bronze" /><span className="text-xs font-bold text-primary capitalize">{d.branch} Clinic</span></div> : null;
     case 'countdown':

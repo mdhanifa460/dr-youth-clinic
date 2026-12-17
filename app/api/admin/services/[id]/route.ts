@@ -6,6 +6,8 @@ import { Service, computeSeoScore } from '@/app/models/Service';
 import type { IService } from '@/app/models/Service';
 import { requirePermission } from '@/app/lib/adminAuth';
 import { removeChunk } from '@/app/lib/rag/KnowledgeBase';
+import { getServiceCities, getEffectiveSlug } from '@/app/lib/serviceSeo';
+import { branchRuleError, getTakenSlugs, imagesOnlyUsedBy } from '@/app/lib/serviceBranches';
 
 export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -48,6 +50,28 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
     // treat '' as "not set"). findByIdAndUpdate is a query, not a document
     // save, so the schema-level setter for this isn't guaranteed to run here.
     if (body.painLevel === '') delete body.painLevel;
+
+    const existing = (await (Service as any).findById(params.id).select('location targetLocations urlSlug locationSeo status').lean()) as any;
+    if (!existing) return NextResponse.json({ success: false, message: 'Service not found' }, { status: 404 });
+    if (body.location !== undefined || body.targetLocations !== undefined) {
+      const branchError = branchRuleError({ ...existing, ...body }, existing);
+      if (branchError) return NextResponse.json({ success: false, message: branchError }, { status: 400 });
+    }
+    const cities = getServiceCities({ ...existing, ...body });
+    if (cities.length === 1) {
+      body.location = cities[0];
+      body.targetLocations = cities;
+      const oldSlug = getEffectiveSlug(existing, cities[0]);
+      const newSlug = getEffectiveSlug({ ...existing, ...body }, cities[0]);
+      const moved = !getServiceCities(existing).includes(cities[0]);
+      const goingLive = existing.status !== 'active' && body.status === 'active';
+      if ((newSlug !== oldSlug || moved || goingLive) && (await getTakenSlugs(cities, params.id)).has(newSlug)) {
+        return NextResponse.json(
+          { success: false, message: `The URL "${newSlug}" is already used by another ${cities[0]} service` },
+          { status: 400 }
+        );
+      }
+    }
 
     // Computed directly against the request body, not via a pre-hook — see
     // the removed-hook comment in Service.ts for why a findOneAndUpdate
@@ -112,21 +136,13 @@ export async function DELETE(req: NextRequest, props: { params: Promise<{ id: st
       );
     }
 
-    // Delete images from Cloudinary
-    if (service.heroImage?.publicId) {
-      await deleteImage(service.heroImage.publicId).catch(console.error);
-    }
-
-    if (service.beforeAfterImages) {
-      for (const pair of service.beforeAfterImages) {
-        if (pair.before?.publicId) {
-          await deleteImage(pair.before.publicId).catch(console.error);
-        }
-        if (pair.after?.publicId) {
-          await deleteImage(pair.after.publicId).catch(console.error);
-        }
-      }
-    }
+    // Delete images from Cloudinary — except ones another branch's service
+    // still shows (branch copies share the original's photos).
+    const removable = await imagesOnlyUsedBy(params.id, [
+      service.heroImage?.publicId,
+      ...(service.beforeAfterImages || []).flatMap((p) => [p.before?.publicId, p.after?.publicId]),
+    ]);
+    for (const publicId of removable) await deleteImage(publicId).catch(console.error);
 
     await (Service as any).findByIdAndDelete(params.id);
     removeChunk('service', params.id).catch(console.error);

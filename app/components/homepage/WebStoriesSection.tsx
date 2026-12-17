@@ -36,7 +36,7 @@ export default function WebStoriesSection({ data }: { data: Data }) {
             <p className="text-text-secondary text-sm mt-1.5 max-w-md">{subheadline}</p>
           </div>
           <Link href="/web-stories" className="text-sm font-semibold text-primary hover:text-[#3b82f6] transition flex items-center gap-1.5 shrink-0">
-            View all <ChevronRight size={14} />
+            View all web stories <ChevronRight size={14} />
           </Link>
         </div>
 
@@ -46,7 +46,7 @@ export default function WebStoriesSection({ data }: { data: Data }) {
               <div className="relative aspect-[9/16] rounded-2xl overflow-hidden bg-gradient-to-br from-primary to-[#1a4a8a] shadow-sm group-hover:shadow-xl group-hover:-translate-y-1 transition-all duration-300">
                 <ImageWithFallback
                   src={s.coverImage?.url}
-                  alt=""
+                  alt={s.title || 'Web story'}
                   fill
                   sizes="150px"
                   className="object-cover"

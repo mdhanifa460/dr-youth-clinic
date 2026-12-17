@@ -100,7 +100,6 @@ export async function generateMetadata(): Promise<Metadata> {
         // meant to be the complete brand tagline, not a suffixed page title.
         title: { absolute: seo.metaTitle },
         description: seo.metaDescription || undefined,
-        keywords: Array.isArray(seo.keywords) ? seo.keywords : [],
         alternates: { canonical: `${SITE_URL}/` },
         openGraph: {
           title: seo.metaTitle,
@@ -399,7 +398,9 @@ const getCachedServiceCategoryCounts = unstable_cache(
       await connectDB();
       const rows = await (Service as any).aggregate([
         { $match: { status: 'active' } },
-        { $group: { _id: '$category', count: { $sum: 1 } } },
+        // Count each treatment once, not once per branch that has its own page.
+        { $group: { _id: { category: '$category', name: { $toLower: { $trim: { input: '$name' } } } } } },
+        { $group: { _id: '$_id.category', count: { $sum: 1 } } },
       ]);
       const byDbCategory: Record<string, number> = {};
       for (const row of rows) byDbCategory[row._id] = row.count;

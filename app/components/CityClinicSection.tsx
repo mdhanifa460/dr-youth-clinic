@@ -1,3 +1,4 @@
+import { toTelHref } from '@/app/lib/phone';
 import Link from 'next/link';
 import { MapPin, Phone, Clock, Navigation } from 'lucide-react';
 
@@ -84,7 +85,7 @@ export default function CityClinicSection({
           {phone && (
             <p className="flex gap-2.5">
               <Phone size={16} className="text-bronze shrink-0 mt-0.5" />
-              <a href={`tel:${phone.replace(/\s/g, '')}`} className="hover:underline">{phone}</a>
+              <a href={toTelHref(phone)} className="hover:underline">{phone}</a>
             </p>
           )}
           {hours.length > 0 && (

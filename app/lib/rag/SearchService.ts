@@ -23,7 +23,8 @@ export async function searchServices(query: string, limit = 10) {
         text: { query, path: ['name', 'narrative', 'heroDescription', 'keywords', 'metaTitle', 'metaDescription'] },
       },
     },
-    { $match: { status: 'active' } },
+    // Branch copies repeat the original treatment — list it once.
+    { $match: { status: 'active', copiedFrom: null } },
     { $limit: limit },
     { $project: { name: 1, urlSlug: 1, category: 1, location: 1, heroDescription: 1, heroImage: 1, score: { $meta: 'searchScore' } } },
   ]);

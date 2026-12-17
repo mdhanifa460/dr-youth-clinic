@@ -15,6 +15,7 @@ import { connectDB } from "@/app/lib/mongodb";
 import { Service } from "@/app/models/Service";
 import { Doctor } from "@/app/models/Doctor";
 import { Result } from "@/app/models/Result";
+import { uniqueByName } from "@/app/lib/serviceSeo";
 import { getJourneyConfig, type IJourneyGoal } from "@/app/models/JourneyConfig";
 import type { JourneyGoalBundle } from "@/app/lib/journeyGoals";
 
@@ -35,7 +36,8 @@ export async function resolveServicesForGoal(meta: IJourneyGoal) {
   const query: Record<string, any> = { status: "active", category: meta.category };
   const nameFilter = toRegex(meta.nameFilterSource);
   if (nameFilter) query.name = { $regex: nameFilter };
-  return (Service as any).find(query).sort({ price: -1 }).limit(3).lean();
+  const services = await (Service as any).find(query).sort({ price: -1 }).limit(15).lean();
+  return uniqueByName(services as any[], 3);
 }
 
 // location is optional — omitted for the initial server render (the page
