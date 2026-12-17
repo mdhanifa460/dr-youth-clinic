@@ -177,7 +177,7 @@ export default async function ServicesHubPage(props: PageProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6">
+        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6 ${categories.length % 2 ? 'sm:[&>*:last-child]:col-span-2' : ''}`}>
           {categories.map((cat: any) => {
             const count = counts[cat.dbKey] || 0;
             const names = previews[cat.dbKey] || [];

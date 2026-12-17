@@ -27,7 +27,7 @@ export interface IService extends Document {
   // The shared service this branch copy was split from. Such a page stays
   // noindex until it has its own local intro (app/lib/serviceSeo.ts).
   copiedFrom?: mongoose.Types.ObjectId;
-  category: 'Skin' | 'Hair' | 'Laser' | 'Other';
+  category: 'Skin' | 'Hair' | 'Laser' | 'Plastic Surgery' | 'Other';
   // Patient-facing concerns this treatment addresses (e.g. 'Acne',
   // 'Pigmentation') — drives the navbar mega menu's "By Concern" group.
   concerns?: string[];
@@ -161,7 +161,7 @@ const ServiceSchema = new Schema<IService>(
     category: {
       type: String,
       required: [true, 'Category is required'],
-      enum: ['Skin', 'Hair', 'Laser', 'Other'],
+      enum: ['Skin', 'Hair', 'Laser', 'Plastic Surgery', 'Other'],
     },
 
     // SEO

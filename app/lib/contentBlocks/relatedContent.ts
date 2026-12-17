@@ -3,6 +3,8 @@
 // pages share one lookup instead of duplicating a per-entity-type switch —
 // batches by entity type to avoid N+1 queries when a content field has
 // several related-link blocks.
+import { categorySlug } from '@/app/lib/serviceCategories';
+import { doctorPath } from '@/app/lib/doctorUrl';
 import { connectDB } from "@/app/lib/mongodb";
 import { Service } from "@/app/models/Service";
 import { Doctor } from "@/app/models/Doctor";
@@ -55,7 +57,7 @@ export async function resolveRelatedLinks(blocks: ContentBlock[] | undefined): P
           const city = getServiceCities(s)[0] || "chennai";
           const slug = getEffectiveSlug(s, city);
           result[relatedLinkKey("service", String(s._id))] = {
-            href: `/${city}/services/${(s.category || "").toLowerCase()}/${slug}`,
+            href: `/${city}/services/${categorySlug(s.category)}/${slug}`,
             title: s.name,
             subtitle: s.category,
           };
@@ -65,7 +67,7 @@ export async function resolveRelatedLinks(blocks: ContentBlock[] | undefined): P
         if (!idsByType.doctor?.length) return;
         const docs = (await Doctor.find({ _id: { $in: idsByType.doctor } } as any).lean()) as any[];
         for (const d of docs) {
-          result[relatedLinkKey("doctor", String(d._id))] = { href: `/doctors/${d._id}`, title: d.name, subtitle: d.title };
+          result[relatedLinkKey("doctor", String(d._id))] = { href: doctorPath(d), title: d.name, subtitle: d.title };
         }
       })(),
       (async () => {

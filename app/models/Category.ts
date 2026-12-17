@@ -62,4 +62,9 @@ export const DEFAULT_CATEGORIES = [
     description: 'Specialised aesthetic and medical wellness procedures crafted for your unique goals.',
     heroGrad: 'from-[#052e16] via-[#064e3b] to-[#059669]', accentColor: '#059669', order: 4,
   },
+  {
+    label: 'Plastic Surgery', slug: 'plastic-surgery', dbKey: 'Plastic Surgery', icon: '🩺', tagline: 'Contour · Balance',
+    description: 'Surgical procedures for the face, breast and body, planned after a consultation with a surgeon.',
+    heroGrad: 'from-[#3b0764] via-[#6b21a8] to-[#9333ea]', accentColor: '#9333ea', order: 5,
+  },
 ];

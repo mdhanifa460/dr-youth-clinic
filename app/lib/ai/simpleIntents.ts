@@ -22,6 +22,7 @@
 // tests/unit/lib/simpleIntents.test.ts) and the async lookup that actually
 // queries real data once the gate passes. detectSimpleIntent() is the
 // single entry point route.ts calls.
+import { categorySlug } from '@/app/lib/serviceCategories';
 import { connectDB } from '@/app/lib/mongodb';
 import { Service } from '@/app/models/Service';
 import { LocationContent } from '@/app/models/LocationContent';
@@ -217,7 +218,7 @@ export async function listTreatmentsIntent(message: string, resolvedLocation: st
     const cards: SimpleIntentCard[] = services.map((s: any) => {
       const cities = getServiceCities(s);
       const city = resolvedLocation && cities.includes(resolvedLocation) ? resolvedLocation : cities[0];
-      const href = city && s.urlSlug ? `/${city}/services/${String(s.category || '').toLowerCase()}/${getEffectiveSlug(s, city)}` : undefined;
+      const href = city && s.urlSlug ? `/${city}/services/${categorySlug(s.category)}/${getEffectiveSlug(s, city)}` : undefined;
       return { type: 'service', id: String(s._id), title: s.name, subtitle: s.category, href };
     });
 

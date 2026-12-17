@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { unstable_cache } from 'next/cache';
 import { CACHE_SAFETY_NET_SECONDS } from '@/app/lib/cacheConfig';
 import FocalImage from '@/app/components/media/FocalImage';
@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Calendar, MapPin, Award, ArrowLeft, GraduationCap, Languages, Stethoscope } from 'lucide-react';
 import { connectDB } from '@/app/lib/mongodb';
 import { Doctor } from '@/app/models/Doctor';
+import { doctorPath, doctorSlug, findDoctorBySlug } from '@/app/lib/doctorUrl';
 import { HomepageSection } from '@/app/models/HomepageSection';
 import { Result, PUBLISHED_RESULT } from '@/app/models/Result';
 import { getSiteConfig } from '@/app/lib/siteConfig';
@@ -49,36 +50,48 @@ const getDoctorResults = unstable_cache(async (doctorId: string) => {
   } catch { return []; }
 }, ['doctor-results'], { revalidate: CACHE_SAFETY_NET_SECONDS, tags: ['doctors', 'results'] });
 
-const getDoctor = cache(unstable_cache(async (id: string) => {
+// `param` is the readable slug, a retired slug, or a database id (the old URL
+// format, still in Google and shared links). `redirectTo` is set for the last two.
+const getDoctor = cache(unstable_cache(async (param: string): Promise<{ doctor: any; redirectTo: string | null } | null> => {
   try {
     await connectDB();
-    const doc = await (Doctor as any).findById(id).lean();
-    if (!doc || doc.active === false) return null;
-    return JSON.parse(JSON.stringify(doc));
+    const all = (await (Doctor as any).find({ active: { $ne: false } }).sort({ order: 1, createdAt: 1 }).lean()) as any[];
+    const isId = /^[a-f0-9]{24}$/i.test(param);
+    const doc = isId ? all.find((d) => String(d._id) === param.toLowerCase()) : findDoctorBySlug(all, param);
+    if (!doc) return null;
+    const slug = doctorSlug(doc);
+    // Never redirect to a URL that shows somebody else (two unsaved doctors
+    // with the same name): keep serving the old URL instead.
+    const reachable = findDoctorBySlug(all, slug) === doc;
+    return {
+      doctor: JSON.parse(JSON.stringify(doc)),
+      redirectTo: param !== slug && reachable ? doctorPath(doc) : null,
+    };
   } catch {
     return null;
   }
-}, ['doctor-by-id'], { revalidate: CACHE_SAFETY_NET_SECONDS, tags: ['doctors'] }));
+}, ['doctor-by-slug'], { revalidate: CACHE_SAFETY_NET_SECONDS, tags: ['doctors'] }));
 
 // See getBlogStaticParams (blog/blogDetailShared.tsx): without this the page
 // is rendered fresh on every request instead of being ISR-cached.
 export async function generateStaticParams() {
   try {
     await connectDB();
-    const docs = (await Doctor.find({ active: true } as any).select('_id').lean()) as any[];
-    return docs.map((d) => ({ id: String(d._id) }));
+    const docs = (await Doctor.find({ active: true } as any).select('name slug').lean()) as any[];
+    return docs.map((d) => ({ id: doctorSlug(d) }));
   } catch { return []; }
 }
 
 export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const params = await props.params;
-  const doctor = await getDoctor(params.id);
-  if (!doctor) return { title: 'Doctor Not Found' };
+  const found = await getDoctor(params.id);
+  if (!found) return { title: 'Doctor Not Found' };
+  const { doctor } = found;
   return {
     title: pageTitle(`${doctor.name} – ${doctor.title}`),
     // Without this, the page inherits the root layout's canonical (the
     // homepage), so Google treats every doctor page as a duplicate of "/".
-    alternates: { canonical: `${(process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '')}/doctors/${params.id}` },
+    alternates: { canonical: `${(process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '')}${doctorPath(doctor)}` },
     description: metaDescription(
       doctor.bio ? cleanCredentialWording(doctor.bio) : '',
       [`Meet ${doctor.name}, ${doctor.title} at DR Youth Clinic.`, doctor.qualifications ? cleanCredentialWording(String(doctor.qualifications)) : ''].filter(Boolean).join(' '),
@@ -88,10 +101,13 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
 
 export default async function DoctorDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const [doctor, pc, siteConfig, doctorResults] = await Promise.all([
-    getDoctor(params.id), getCachedPageContent(), getSiteConfig(), getDoctorResults(params.id),
+  const found = await getDoctor(params.id);
+  if (!found) notFound();
+  if (found.redirectTo) permanentRedirect(found.redirectTo);
+  const { doctor } = found;
+  const [pc, siteConfig, doctorResults] = await Promise.all([
+    getCachedPageContent(), getSiteConfig(), getDoctorResults(String(doctor._id)),
   ]);
-  if (!doctor) notFound();
 
   const locationLabel = doctor.locations?.includes('all')
     ? 'All Clinics'
@@ -125,7 +141,7 @@ export default async function DoctorDetailPage(props: { params: Promise<{ id: st
       <PhysicianSchema
         name={doctor.name}
         jobTitle={doctor.title}
-        id={params.id}
+        slug={doctorSlug(doctor)}
         image={doctor.photo?.url}
         qualifications={doctor.qualifications}
         specializations={doctor.specializations}

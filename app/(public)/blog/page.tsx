@@ -1,3 +1,4 @@
+import { categorySlug } from '@/app/lib/serviceCategories';
 import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
 import { CACHE_SAFETY_NET_SECONDS } from '@/app/lib/cacheConfig';
@@ -64,7 +65,7 @@ const getCachedTrendingServices = unstable_cache(
         category: s.category,
         heroDescription: s.heroDescription || '',
         heroImage: s.heroImage || null,
-        href: `/${city}/services/${(s.category || '').toLowerCase()}/${slug}`,
+        href: `/${city}/services/${categorySlug(s.category)}/${slug}`,
       };
     });
   },

@@ -1,9 +1,14 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { syncKnowledgeChunk } from '@/app/lib/rag/KnowledgeBase';
+import { doctorSlug, uniqueDoctorSlug } from '@/app/lib/doctorUrl';
 import { ImageWithFocalPointSchema, type IImageWithFocalPoint } from '@/app/models/shared/imageSchema';
 
 export interface IDoctor extends Document {
   name: string;
+  // Readable page URL (/doctors/<slug>). Old values stay in previousSlugs and
+  // redirect — see app/lib/doctorUrl.ts.
+  slug?: string;
+  previousSlugs?: string[];
   title: string;
   // Doctor is the proof case for the sitewide focal-point image system —
   // photo now carries an optional focalPoint (preset or manual x/y) so
@@ -36,6 +41,8 @@ const VALID_LOCATIONS = ['all', 'chennai', 'bangalore', 'coimbatore', 'kochi'];
 const DoctorSchema = new Schema<IDoctor>(
   {
     name:            { type: String, required: [true, 'Name is required'], trim: true },
+    slug:            { type: String, lowercase: true, trim: true, index: true },
+    previousSlugs:   { type: [String], default: undefined },
     title:           { type: String, required: [true, 'Title is required'], trim: true },
     photo:           { type: ImageWithFocalPointSchema, default: () => ({ url: '', publicId: '' }) },
     qualifications:  { type: String, default: '' },
@@ -56,6 +63,13 @@ const DoctorSchema = new Schema<IDoctor>(
 // Matches the real query on every location page's doctor list:
 // { locations: { $in: [city, 'all'] }, active: true }, sorted by order.
 DoctorSchema.index({ active: 1, locations: 1 });
+
+// Covers every way a doctor is created (admin, CRM sync).
+DoctorSchema.pre('save', async function () {
+  if (this.slug || !this.name) return;
+  const others = await mongoose.model('Doctor').find({ _id: { $ne: this._id } }).select('name slug previousSlugs').lean() as any[];
+  this.slug = uniqueDoctorSlug(doctorSlug(this), others);
+});
 
 // Keeps the RAG knowledge base (KnowledgeChunk) in sync whenever a doctor is
 // created or edited — fire-and-forget + logged, never allowed to fail the

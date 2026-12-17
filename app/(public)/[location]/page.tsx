@@ -1,3 +1,4 @@
+import { doctorPath } from '@/app/lib/doctorUrl';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -80,11 +81,11 @@ async function getBranchDoctors(city: string) {
     await connectDB();
     const docs = await (Doctor as any)
       .find({ locations: { $in: [city, 'all'] }, active: true })
-      .select('name title qualifications photo')
+      .select('name slug title qualifications photo')
       .sort({ order: 1 })
       .limit(8)
       .lean();
-    return JSON.parse(JSON.stringify(docs)) as { _id: string; name: string; title: string; qualifications?: string; photo?: { url?: string } }[];
+    return JSON.parse(JSON.stringify(docs)) as { _id: string; name: string; slug?: string; title: string; qualifications?: string; photo?: { url?: string } }[];
   } catch { return []; }
 }
 
@@ -479,7 +480,7 @@ export default async function LocationPage(props: { params: Promise<{ location: 
                 {branchDoctors.map((doc) => (
                   <Link
                     key={doc._id}
-                    href={`/doctors/${doc._id}`}
+                    href={doctorPath(doc)}
                     className="min-w-0 flex items-center gap-4 bg-white rounded-2xl p-4 border border-gray-100 hover:shadow-[0_8px_28px_rgba(0,32,69,0.1)] transition"
                   >
                     {doc.photo?.url ? (

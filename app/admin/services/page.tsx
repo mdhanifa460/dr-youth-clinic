@@ -1,5 +1,6 @@
 'use client';
 
+import { looksLikePlasticSurgery } from '@/app/lib/serviceCategories';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Plus, Edit, Trash2, Loader, Search, Split } from 'lucide-react';
@@ -22,7 +23,7 @@ interface Service {
   createdAt: string;
 }
 
-const SERVICE_CATEGORIES = ['Skin', 'Hair', 'Laser', 'Other'];
+const SERVICE_CATEGORIES = ['Skin', 'Hair', 'Laser', 'Plastic Surgery', 'Other'];
 
 export default function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
@@ -69,6 +70,30 @@ export default function ServicesPage() {
       return true;
     });
   }, [services, filter, category, status, search]);
+
+  // Surgical treatments filed under another category — ticked by default, the
+  // admin unticks any that should stay.
+  const misfiled = services.filter((s) => s.category !== 'Plastic Surgery' && looksLikePlasticSurgery(s.name));
+  const [keepOut, setKeepOut] = useState<Set<string>>(new Set());
+  const [moving, setMoving] = useState(false);
+  const toMove = misfiled.filter((s) => !keepOut.has(s._id));
+  const moveToPlasticSurgery = async () => {
+    setMoving(true);
+    try {
+      const res = await fetch('/api/admin/services/move-category', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: toMove.map((s) => s._id), category: 'Plastic Surgery' }),
+      });
+      const data = await res.json();
+      if (!data.success) alert(data.message);
+      await fetchServices();
+    } catch {
+      alert('Failed to move treatments');
+    } finally {
+      setMoving(false);
+    }
+  };
 
   const sharedServices = services.filter((s) => getServiceCities(s).length > 1);
 
@@ -150,6 +175,36 @@ export default function ServicesPage() {
           >
             Split all by branch
           </button>
+        </div>
+      )}
+
+      {misfiled.length > 0 && (
+        <div className="rounded-lg border border-purple-200 bg-purple-50 px-4 py-3">
+          <p className="text-sm font-semibold text-purple-900">These look like plastic surgery but are filed under another category</p>
+          <div className="my-3 flex flex-wrap gap-x-5 gap-y-2">
+            {misfiled.map((s) => (
+              <label key={s._id} className="flex items-center gap-2 text-sm text-purple-900">
+                <input
+                  type="checkbox"
+                  checked={!keepOut.has(s._id)}
+                  onChange={() => setKeepOut((prev) => {
+                    const next = new Set(prev);
+                    if (!next.delete(s._id)) next.add(s._id);
+                    return next;
+                  })}
+                />
+                {s.name} <span className="text-purple-600">({s.category})</span>
+              </label>
+            ))}
+          </div>
+          <button
+            onClick={moveToPlasticSurgery}
+            disabled={moving || toMove.length === 0}
+            className="rounded-lg bg-purple-700 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-800 disabled:opacity-50"
+          >
+            {moving ? 'Moving…' : `Move ${toMove.length} to Plastic Surgery`}
+          </button>
+          <span className="ml-3 text-xs text-purple-800">Old page URLs redirect to the new ones.</span>
         </div>
       )}
 

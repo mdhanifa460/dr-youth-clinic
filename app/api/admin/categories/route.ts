@@ -11,7 +11,7 @@ export async function GET() {
   try {
     await connectDB();
 
-    // Auto-seed the 4 default categories if none exist
+    // Auto-seed the default categories if none exist
     const count = await Category.countDocuments({} as any);
     if (count === 0) {
       await Category.insertMany(DEFAULT_CATEGORIES as any);

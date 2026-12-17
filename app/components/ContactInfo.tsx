@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { MdLocationOn, MdPhone, MdEmail } from 'react-icons/md';
 import { resolveFooterLocation, LOCATION_COOKIE } from '@/app/lib/footerLinks';
-import { useSiteConfig } from '@/app/components/SiteConfigContext';
+import { useBranchContacts, useSiteConfig } from '@/app/components/SiteConfigContext';
 import { useLocationChangeVersion } from '@/app/lib/locationChange';
 import { fetchBranchJson } from '@/app/lib/branchFetch';
 
@@ -31,8 +31,11 @@ export default function ContactInfo({
 }) {
   const pathname = usePathname();
   const { homepageBranch } = useSiteConfig();
-  const [address, setAddress] = useState(defaultAddress || '');
-  const [phone, setPhone] = useState(defaultPhone || '');
+  const contacts = useBranchContacts();
+  // Server HTML already shows the page's own branch, not the general number.
+  const initial = contacts[resolveFooterLocation(pathname || '', '', homepageBranch)];
+  const [address, setAddress] = useState(initial?.address || defaultAddress || '');
+  const [phone, setPhone] = useState(initial?.phone || defaultPhone || '');
   const locationVersion = useLocationChangeVersion();
 
   // Branch is worked out from the cookie in the same effect that fetches it, so

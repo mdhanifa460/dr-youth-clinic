@@ -1,5 +1,6 @@
 "use client";
 
+import { categorySlug } from '@/app/lib/serviceCategories';
 import { useState } from "react";
 import { ChevronDown, RotateCcw, Pencil, Inbox } from "lucide-react";
 import MetaSuggestions from "./MetaSuggestions";
@@ -160,7 +161,7 @@ export default function LocationSeoPanel({
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1.5">URL Slug for {CITY_LABEL[city] ?? city}</label>
                     <div className="flex items-center gap-1 text-xs">
-                      <span className="text-gray-400 font-mono">/{city}/services/{category?.toLowerCase() || "category"}/</span>
+                      <span className="text-gray-400 font-mono">/{city}/services/{categorySlug(category) || "category"}/</span>
                       <input
                         type="text"
                         value={slug}

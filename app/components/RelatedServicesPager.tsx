@@ -1,5 +1,6 @@
 'use client';
 
+import { categorySlug } from '@/app/lib/serviceCategories';
 import { useState } from 'react';
 import ImageWithFallback from '@/app/components/media/ImageWithFallback';
 import Link from 'next/link';
@@ -36,7 +37,7 @@ function ServiceCard({ r, location, showPriceOnCards, arrows }: {
   arrows?: { onPrev: () => void; onNext: () => void; prevDisabled: boolean; nextDisabled: boolean };
 }) {
   return (
-    <Link href={`/${location}/services/${r.category.toLowerCase()}/${r.effectiveSlug || r.urlSlug}`} className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg border border-gray-100 transition-all hover:-translate-y-1 block">
+    <Link href={`/${location}/services/${categorySlug(r.category)}/${r.effectiveSlug || r.urlSlug}`} className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg border border-gray-100 transition-all hover:-translate-y-1 block">
       <div className="relative h-44 overflow-hidden">
         <ImageWithFallback
           src={r.heroImage?.url}

@@ -220,7 +220,7 @@ const getCachedDoctors = unstable_cache(
         : { active: true };
       const docs = await Doctor.find(filter as any)
         .sort({ order: 1, createdAt: -1 })
-        .select('name title role photo qualifications experience locations linkedIn')
+        .select('name slug title role photo qualifications experience locations linkedIn')
         .lean();
       return JSON.parse(JSON.stringify(docs));
     } catch {

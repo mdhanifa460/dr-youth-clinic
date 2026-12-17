@@ -1,3 +1,4 @@
+import { toDoctorSlug, uniqueDoctorSlug } from '@/app/lib/doctorUrl';
 import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/app/lib/mongodb';
@@ -24,6 +25,11 @@ export async function POST(req: NextRequest) {
   try {
     await connectDB();
     const body = await req.json();
+    body.slug = toDoctorSlug(body.slug) || undefined;
+    if (body.slug) {
+      const others = (await Doctor.find({} as any).select('name slug previousSlugs').lean()) as any[];
+      body.slug = uniqueDoctorSlug(body.slug, others);
+    }
     const doctor = await Doctor.create(body);
     revalidateTag('doctors');
     return NextResponse.json({ success: true, data: doctor }, { status: 201 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { categorySlug } from '@/app/lib/serviceCategories';
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Plus, Trash2 } from "lucide-react";
@@ -434,7 +435,7 @@ export default function ServiceForm({ initialData: savedService }: { initialData
           </p>
           {isActive && slug && city && (
             <p className="anim-sub text-xs text-gray-400 mb-4 font-mono">
-              /{city === "all" ? "chennai" : city}/services/{form.category?.toLowerCase() || "category"}/{slug}
+              /{city === "all" ? "chennai" : city}/services/{categorySlug(form.category) || "category"}/{slug}
               {city === "all" && <span className="not-italic"> &nbsp;(and every other city)</span>}
             </p>
           )}
@@ -557,6 +558,7 @@ export default function ServiceForm({ initialData: savedService }: { initialData
               <option value="Skin">Skin</option>
               <option value="Hair">Hair</option>
               <option value="Laser">Laser</option>
+              <option value="Plastic Surgery">Plastic Surgery</option>
               <option value="Other">Other</option>
             </select>
           </div>
@@ -660,7 +662,7 @@ export default function ServiceForm({ initialData: savedService }: { initialData
             <p className="text-xs font-semibold text-gray-500 mb-1">URL slug for this {isMultiCity ? "service (shared default)" : "branch"}</p>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs text-gray-400 font-mono">
-                dryouthclinics.com/{isMultiCity ? `{${form.targetLocations.join("|")}}` : (primaryLocation || "city")}/services/{form.category?.toLowerCase() || "category"}/
+                dryouthclinics.com/{isMultiCity ? `{${form.targetLocations.join("|")}}` : (primaryLocation || "city")}/services/{categorySlug(form.category) || "category"}/
               </span>
               {slugLocked || isMultiCity ? (
                 <span className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">{computedSlug || "service-name"}</span>
@@ -1492,7 +1494,7 @@ export default function ServiceForm({ initialData: savedService }: { initialData
             </div>
             {computedSlug && (
               <p className="text-xs text-gray-400 font-mono pt-1 border-t border-blue-50">
-                URL: /{isMultiCity ? "{every selected city}" : primaryLocation}/services/{form.category?.toLowerCase() || "category"}/{computedSlug}
+                URL: /{isMultiCity ? "{every selected city}" : primaryLocation}/services/{categorySlug(form.category) || "category"}/{computedSlug}
               </p>
             )}
           </div>

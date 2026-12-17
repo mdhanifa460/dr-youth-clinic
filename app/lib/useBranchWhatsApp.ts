@@ -15,6 +15,7 @@ import { parseUtmCookie, UTM_LAST_COOKIE, UTM_FIRST_COOKIE } from '@/app/lib/utm
 import { appendWaRef, type WaAttributionPayload } from '@/app/lib/whatsappAttribution';
 import { useLocationChangeVersion } from '@/app/lib/locationChange';
 import { fetchBranchJson } from '@/app/lib/branchFetch';
+import { useBranchContacts } from '@/app/components/SiteConfigContext';
 
 const CITY_SLUGS = Object.keys(locations);
 
@@ -107,26 +108,34 @@ function detectBranch(pathname: string, explicitLocation?: string): string {
 }
 
 // Phone counterpart of useBranchWhatsApp below: same detection, so a visitor's
-// call and WhatsApp buttons can't point at different branches.
+// call and WhatsApp buttons can't point at different branches. On a city page
+// the branch's number is there from the first render (server HTML included);
+// `fallback` is only for visitors with no known branch.
 export function useBranchPhone(fallback: string): string {
   const pathname = usePathname();
-  const [number, setNumber] = useState(fallback);
+  const contacts = useBranchContacts();
+  const [detected, setDetected] = useState('');
+  const [fetched, setFetched] = useState({ branch: '', phone: '' });
   const locationVersion = useLocationChangeVersion();
 
   useEffect(() => {
     const location = detectBranch(pathname);
-    if (!location) return;
+    setDetected(location);
+    // The fetch is for pages outside the public layout (no contacts given).
+    if (!location || contacts[location]?.phone) return;
 
     let cancelled = false;
     fetchBranchJson(`/api/branch-contact?location=${location}`)
       .then((data) => {
-        if (!cancelled && data.success && data.data.phone) setNumber(data.data.phone);
+        if (!cancelled && data.success && data.data.phone) setFetched({ branch: location, phone: data.data.phone });
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [pathname, locationVersion]);
+  }, [pathname, locationVersion, contacts]);
 
-  return number;
+  const pathCity = (pathname?.split('/')[1] || '').toLowerCase();
+  const branch = CITY_SLUGS.includes(pathCity) ? pathCity : detected;
+  return contacts[branch]?.phone || (branch && fetched.branch === branch ? fetched.phone : '') || fallback;
 }
 
 export function useBranchWhatsApp(fallback: string, explicitLocation?: string): string {

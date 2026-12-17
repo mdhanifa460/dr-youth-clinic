@@ -1,3 +1,4 @@
+import { categorySlug } from '@/app/lib/serviceCategories';
 import { toTelHref } from '@/app/lib/phone';
 import type { Metadata } from 'next';
 import { cleanCredentialWording } from '@/app/lib/patientClaims';
@@ -132,7 +133,7 @@ export default async function CategoryPage(props: PageProps) {
   if (!meta) {
     const svc = await findServiceBySlug(params.location, params.category);
     if (svc) {
-      redirect(`/${params.location}/services/${svc.category.toLowerCase()}/${svc.urlSlug}`);
+      redirect(`/${params.location}/services/${categorySlug(svc.category)}/${svc.urlSlug}`);
     }
     notFound();
   }

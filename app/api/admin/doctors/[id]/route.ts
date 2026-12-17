@@ -1,3 +1,4 @@
+import { nextDoctorSlugs } from '@/app/lib/doctorUrl';
 import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/app/lib/mongodb';
@@ -29,6 +30,12 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
   try {
     await connectDB();
     const body = await req.json();
+    const existing = await (Doctor as any).findById(params.id).select('name slug previousSlugs').lean();
+    if (!existing) return NextResponse.json({ success: false, message: 'Not found' }, { status: 404 });
+    const others = await (Doctor as any).find({ _id: { $ne: params.id } }).select('name slug previousSlugs').lean();
+    const slugs = nextDoctorSlugs(existing, body.slug, others);
+    if ('error' in slugs) return NextResponse.json({ success: false, message: slugs.error }, { status: 400 });
+    Object.assign(body, slugs);
     const doctor = await (Doctor as any).findByIdAndUpdate(params.id, body, { returnDocument: 'after', runValidators: true });
     if (!doctor) return NextResponse.json({ success: false, message: 'Not found' }, { status: 404 });
     revalidateTag('doctors');

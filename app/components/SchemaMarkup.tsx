@@ -271,7 +271,7 @@ export function VideoObjectSchema({ title, description, slug, thumbnailUrl, uplo
 interface PhysicianProps {
   name: string;
   jobTitle: string;
-  id: string;
+  slug: string;
   image?: string;
   qualifications?: string;
   specializations?: string[];
@@ -291,7 +291,7 @@ const MEDICAL_SPECIALTY_MAP: Record<string, string> = {
   plastic: 'PlasticSurgery', 'cosmetic surgery': 'PlasticSurgery',
 };
 
-export function PhysicianSchema({ name, jobTitle, id, image, qualifications, specializations, bio, locations }: PhysicianProps) {
+export function PhysicianSchema({ name, jobTitle, slug, image, qualifications, specializations, bio, locations }: PhysicianProps) {
   const medicalSpecialty = Array.from(
     new Set(
       (specializations || [])
@@ -305,7 +305,7 @@ export function PhysicianSchema({ name, jobTitle, id, image, qualifications, spe
     "@type": "Physician",
     name,
     jobTitle,
-    url: `${SITE_URL}/doctors/${id}`,
+    url: `${SITE_URL}/doctors/${slug}`,
     ...(image ? { image } : {}),
     ...(bio ? { description: bio } : {}),
     ...(qualifications ? { honorificSuffix: qualifications } : {}),

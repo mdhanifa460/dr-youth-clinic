@@ -1,3 +1,4 @@
+import { categorySlug } from '@/app/lib/serviceCategories';
 import { createHash } from 'crypto';
 import { connectDB } from '@/app/lib/mongodb';
 import { KnowledgeChunk, IKnowledgeChunk } from '@/app/models/KnowledgeChunk';
@@ -34,7 +35,7 @@ export function buildServiceChunk(doc: any): ChunkInput {
   const cities = getServiceCities(doc);
   const city = cities[0];
   const url = city && doc.urlSlug
-    ? `/${city}/services/${String(doc.category || '').toLowerCase()}/${getEffectiveSlug(doc, city)}`
+    ? `/${city}/services/${categorySlug(doc.category)}/${getEffectiveSlug(doc, city)}`
     : undefined;
 
   return {

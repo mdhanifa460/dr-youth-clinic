@@ -98,7 +98,7 @@ export default function ServicesCards({ data, location = 'chennai', categoryCoun
             Contact) sits above it as real links, so nothing is a link
             nested inside a link. Hover-capable devices get the slide-up
             panel; touch devices get the compact action row instead. */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
+        <div className={`grid grid-cols-2 gap-4 md:gap-6 mb-6 md:mb-8 ${categories.length === 5 ? 'md:grid-cols-6 lg:grid-cols-5 max-md:[&>*:last-child]:col-span-2 md:max-lg:[&>*]:col-span-2 md:max-lg:[&>*:nth-child(n+4)]:col-span-3' : 'md:grid-cols-4'}`}>
           {categories.map((cat) => {
             const count = categoryCounts[cat.slug] ?? 0;
             const image = categoryImages[cat.slug];

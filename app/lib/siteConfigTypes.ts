@@ -1,3 +1,6 @@
+/** Each branch's own address and phone, keyed by city slug. */
+export type BranchContacts = Record<string, { address: string; phone: string }>;
+
 export interface SiteConfig {
   consultationFree: boolean;
   /** "Book Free Consultation" or "Book Consultation" */

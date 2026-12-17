@@ -1,5 +1,6 @@
 'use client';
 
+import { doctorPath } from '@/app/lib/doctorUrl';
 import { toTelHref } from '@/app/lib/phone';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
@@ -53,7 +54,7 @@ function ElementView({ el, entities, siteConfig }: any) {
       const doc = entities.doctors?.find((x: any) => x._id === d.doctorId);
       if (!doc) return null;
       return (
-        <Link href={`/doctors/${doc._id}`} className="flex items-center gap-3 bg-white/95 backdrop-blur rounded-2xl p-3 shadow-lg">
+        <Link href={doctorPath(doc)} className="flex items-center gap-3 bg-white/95 backdrop-blur rounded-2xl p-3 shadow-lg">
           <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 overflow-hidden">
             {doc.photo?.url ? <img src={doc.photo.url} alt={doc.name} className="w-full h-full object-cover" /> : <Stethoscope size={16} className="text-primary" />}
           </div>

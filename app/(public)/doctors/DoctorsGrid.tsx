@@ -1,5 +1,6 @@
 'use client';
 
+import { doctorPath } from '@/app/lib/doctorUrl';
 import { useState } from 'react';
 import FocalImage from '@/app/components/media/FocalImage';
 import Link from 'next/link';
@@ -82,7 +83,7 @@ function DoctorCard({ doc }: { doc: any }) {
         {/* CTAs */}
         <div className="flex gap-2 mt-auto pt-1">
           <Link
-            href={`/doctors/${doc._id}`}
+            href={doctorPath(doc)}
             className="flex-1 flex items-center justify-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-bold py-2.5 rounded-xl transition"
           >
             View Profile <ChevronRight size={12} />

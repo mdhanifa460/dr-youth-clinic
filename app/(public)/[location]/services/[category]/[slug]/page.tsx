@@ -1,3 +1,5 @@
+import { categorySlug } from '@/app/lib/serviceCategories';
+import { doctorPath } from '@/app/lib/doctorUrl';
 import { toTelHref } from '@/app/lib/phone';
 import { cache } from 'react';
 import { cleanCredentialWording, scrubTreatmentClaims } from '@/app/lib/patientClaims';
@@ -5,7 +7,7 @@ import { unstable_cache } from 'next/cache';
 import { CACHE_SAFETY_NET_SECONDS } from '@/app/lib/cacheConfig';
 import FocalImage from '@/app/components/media/FocalImage';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
   CheckCircle, Clock, IndianRupee, ChevronRight, Phone, Calendar,
@@ -230,7 +232,7 @@ export async function generateStaticParams() {
     return services.flatMap((s) =>
       getServiceCities(s).map((location) => ({
         location,
-        category: s.category.toLowerCase(),
+        category: categorySlug(s.category),
         slug: getEffectiveSlug(s, location),
       }))
     );
@@ -347,7 +349,9 @@ export default async function ServiceDetailPage(props: PageProps) {
   const svc = await getService(params.location, params.slug);
   if (!svc) notFound();
 
-  if (svc.category.toLowerCase() !== catSlug) notFound();
+  // Refiled under another category: send the old URL to the new one.
+  const ownCatSlug = categorySlug(svc.category);
+  if (ownCatSlug !== catSlug) permanentRedirect(`/${params.location}/services/${ownCatSlug}/${params.slug}`);
 
   const [related, doctors, reviews, otherLocations, siteConfig, referencedDoctors, relatedLinks, referencedVideos, serviceBanners, documentedResults, clinicInfo] = await Promise.all([
     getRelatedServices(params.location, svc.category, params.slug),
@@ -1010,7 +1014,7 @@ export default async function ServiceDetailPage(props: PageProps) {
               </div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {doctors.map((doc: any) => (
-                  <Link key={String(doc._id)} href={`/doctors/${doc._id}`} className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-start gap-4 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                  <Link key={String(doc._id)} href={doctorPath(doc)} className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-start gap-4 hover:shadow-lg hover:-translate-y-0.5 transition-all">
                     <div className="w-16 h-16 shrink-0">
                       {doc.photo?.url ? (
                         <FocalImage image={doc.photo} aspectRatio="1/1" sizes="64px" alt={doc.name} className="rounded-2xl" />

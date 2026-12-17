@@ -1,3 +1,4 @@
+import { ensureCategory } from '@/app/lib/ensureCategory';
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 import { connectDB } from '@/app/lib/mongodb';
@@ -78,6 +79,7 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
     // hook silently failed to persist this under this Mongoose version.
     body.seoScore = computeSeoScore(body);
 
+    await ensureCategory(body.category);
     const service: IService | null = await (Service as any).findByIdAndUpdate(
       params.id,
       body,

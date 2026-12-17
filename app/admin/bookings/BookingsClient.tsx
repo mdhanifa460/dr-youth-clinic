@@ -367,7 +367,7 @@ function getChannelStory(booking: Booking): { icon: string; headline: string; no
   return { icon: "📌", headline: source ? cap(source) : "Source unclear" };
 }
 
-const SERVICES    = ["Skin", "Hair", "Laser", "Other"];
+const SERVICES    = ["Skin", "Hair", "Laser", "Plastic Surgery", "Other"];
 const LOCATIONS   = ["Chennai", "Bangalore", "Kochi", "Coimbatore"];
 const PIPELINE_STATUSES: BookingStatus[] = ["new","contacted","follow_up","confirmed","arrived","completed"];
 const ALL_STATUSES: BookingStatus[] = ["new","contacted","follow_up","confirmed","arrived","completed","no_show","cancelled"];

@@ -1,5 +1,6 @@
 'use client';
 
+import { doctorPath, doctorSlug, toDoctorSlug } from '@/app/lib/doctorUrl';
 import { useState } from 'react';
 import { Save, Trash2, ExternalLink, Loader, CheckCircle } from 'lucide-react';
 import ImageUpload from '@/app/admin/components/ImageUpload';
@@ -109,7 +110,7 @@ export default function DoctorForm({
             {doctor ? `Editing: ${doctor.name}` : 'New Doctor'}
           </h2>
           {doctor?._id && (
-            <a href={`/doctors/${doctor._id}`} target="_blank" rel="noopener noreferrer"
+            <a href={doctorPath(doctor)} target="_blank" rel="noopener noreferrer"
               className="text-[10px] text-[#2A6BA8] hover:underline flex items-center gap-1 mt-0.5">
               View profile on site <ExternalLink size={9} />
             </a>
@@ -154,6 +155,18 @@ export default function DoctorForm({
             <input required value={form.title} onChange={(e) => set('title', e.target.value)}
               placeholder="Senior Dermatologist" className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm" />
           </div>
+        </div>
+
+        {/* Page URL */}
+        <div>
+          <label htmlFor="doctor-slug" className="block text-xs font-semibold text-gray-600 mb-1">Page URL</label>
+          <div className="flex items-center gap-1">
+            <span className="text-xs text-gray-400 font-mono">/doctors/</span>
+            <input id="doctor-slug" value={form.slug || ''} onChange={(e) => set('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
+              placeholder={(doctor ? doctorSlug(doctor) : toDoctorSlug(form.name)) || 'dr-name'}
+              className="min-w-0 flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm font-mono" />
+          </div>
+          <p className="text-[10px] text-gray-400 mt-1">Leave empty to use the one shown. If you change it, the old URL redirects to the new one.</p>
         </div>
 
         {/* Qualifications */}

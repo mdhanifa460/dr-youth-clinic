@@ -17,6 +17,7 @@ import { getSettings } from "@/app/models/Settings";
 import { HOMEPAGE_DEFAULTS } from "@/app/lib/homepageDefaults";
 import { scrubClaims } from "@/app/lib/patientClaims";
 import { getSiteConfig } from "@/app/lib/siteConfig";
+import { getBranchContacts } from "@/app/lib/branchContacts";
 import { SiteConfigProvider } from "@/app/components/SiteConfigContext";
 import { getAnalyticsConfig } from "@/app/lib/analyticsConfig";
 
@@ -92,12 +93,13 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [{ topbar, footer }, siteConfig, aiConfig, navItems, analytics] = await Promise.all([
+  const [{ topbar, footer }, siteConfig, aiConfig, navItems, analytics, branchContacts] = await Promise.all([
     getLayoutSections(),
     getSiteConfig(),
     getCachedAiConfig(),
     getCachedNavItems(),
     getCachedAnalyticsConfig(),
+    getBranchContacts(),
   ]);
 
   const whatsappLink = topbar.data?.socialLinks?.find(
@@ -105,7 +107,7 @@ export default async function PublicLayout({
   )?.url;
 
   return (
-    <SiteConfigProvider initial={siteConfig}>
+    <SiteConfigProvider initial={siteConfig} branchContacts={branchContacts}>
       {/* <link>/<meta> rendered anywhere in the tree get hoisted into <head>
           by Next.js — see app/layout.tsx's comment for why these moved out
           of the root layout instead of staying gated behind an isAdminPage

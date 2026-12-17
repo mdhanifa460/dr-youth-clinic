@@ -1,3 +1,5 @@
+import { categorySlug } from '@/app/lib/serviceCategories';
+import { doctorPath } from '@/app/lib/doctorUrl';
 import { connectDB } from '@/app/lib/mongodb';
 import { Service } from '@/app/models/Service';
 import { Doctor } from '@/app/models/Doctor';
@@ -36,7 +38,7 @@ export interface SiteUrlEntry {
 
 const LOCATIONS = ['chennai', 'bangalore', 'kochi', 'coimbatore'] as const;
 // 'other' (Specialist Care) is a real, linked category page too.
-const SERVICE_CATEGORIES = ['skin', 'hair', 'laser', 'other'] as const;
+const SERVICE_CATEGORIES = ['skin', 'hair', 'laser', 'plastic-surgery', 'other'] as const;
 
 // Exported (not just used internally) so app/sitemap.ts's error fallback
 // can render every static route even if the DB-querying part of
@@ -86,7 +88,7 @@ export async function getSiteUrlInventory(): Promise<SiteUrlEntry[]> {
       .select('name urlSlug location targetLocations category updatedAt locationSeo')
       .lean() as Promise<any[]>,
     Doctor.find({ active: true } as any)
-      .select('_id name updatedAt')
+      .select('_id name slug updatedAt')
       .lean() as Promise<any[]>,
     Blog.find({ active: true } as any)
       .select('slug title updatedAt targetLocations canonicalUrl metaTitle metaDescription excerpt locationSeo')
@@ -122,10 +124,10 @@ export async function getSiteUrlInventory(): Promise<SiteUrlEntry[]> {
     const cities: string[] = Array.isArray(s.targetLocations)
       ? s.targetLocations
       : s.location === 'all' ? [...LOCATIONS] : s.location ? [s.location] : [];
-    for (const city of cities) filledCategoryPaths.add(`/${city}/services/${String(s.category).toLowerCase()}`);
+    for (const city of cities) filledCategoryPaths.add(`/${city}/services/${categorySlug(s.category)}`);
   }
   const statics = staticRoutes().map((e) => {
-    const emptyCategory = e.category !== undefined && /^\/[a-z]+\/services\/[a-z]+$/.test(e.path) && !filledCategoryPaths.has(e.path);
+    const emptyCategory = e.category !== undefined && /^\/[a-z]+\/services\/[a-z-]+$/.test(e.path) && !filledCategoryPaths.has(e.path);
     return hiddenPaths.has(e.path) || emptyCategory ? { ...e, excludeFromSitemap: true } : e;
   });
 
@@ -140,18 +142,18 @@ export async function getSiteUrlInventory(): Promise<SiteUrlEntry[]> {
     .flatMap((s) => {
       const cities = getServiceCities(s);
       return cities.map((city): SiteUrlEntry => ({
-        path: `/${city}/services/${s.category.toLowerCase()}/${getEffectiveSlug(s, city)}`,
+        path: `/${city}/services/${categorySlug(s.category)}/${getEffectiveSlug(s, city)}`,
         excludeFromSitemap: !isCityPageIndexable(s, city),
         lastModified: s.updatedAt ? new Date(s.updatedAt) : undefined,
         changeFrequency: 'weekly',
         priority: 0.8,
-        category: s.category.toLowerCase(),
+        category: categorySlug(s.category),
         label: s.name,
       }));
     });
 
   const doctorUrls: SiteUrlEntry[] = doctors.map((d) => ({
-    path: `/doctors/${d._id}`,
+    path: doctorPath(d),
     lastModified: d.updatedAt ? new Date(d.updatedAt) : undefined,
     changeFrequency: 'monthly',
     priority: 0.6,

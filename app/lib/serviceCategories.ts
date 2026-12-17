@@ -22,8 +22,22 @@ export const CATEGORY_MAP: Record<string, string> = {
   skin: 'Skin',
   hair: 'Hair',
   laser: 'Laser',
+  'plastic-surgery': 'Plastic Surgery',
   other: 'Other',
 };
+
+/** URL part for a `Service.category` value: "Plastic Surgery" -> "plastic-surgery". */
+export function categorySlug(category: string | undefined | null): string {
+  return (category || '').trim().toLowerCase().replace(/\s+/g, '-');
+}
+
+// Treatments that are surgery by name. "Enlargement"/"correction" alone are
+// left out on purpose: those pages describe non-surgical treatments.
+const SURGICAL_NAME = /blepharoplasty|rhinoplasty|liposuction|tummy tuck|abdominoplasty|gynecomastia|face ?lift|breast (augmentation|reduction|lift)|butt reduction|ear ?lobe|lipoma/i;
+
+export function looksLikePlasticSurgery(name: string): boolean {
+  return SURGICAL_NAME.test(name);
+}
 
 export interface CategoryMeta {
   label: string;
@@ -77,6 +91,19 @@ export const CATEGORY_META: Record<string, CategoryMeta> = {
     pillText: 'text-[#93c5fd]',
     badgeBg: 'bg-[#1e3a8a]',
     badgeText: 'text-[#93c5fd]',
+  },
+  'plastic-surgery': {
+    label: 'Plastic Surgery',
+    tagline: 'Contour · Balance',
+    description:
+      'Surgical procedures for the face, breast and body, planned after a consultation with a surgeon.',
+    icon: '🩺',
+    heroGrad: 'from-[#3b0764] via-[#6b21a8] to-[#9333ea]',
+    accentText: 'text-[#d8b4fe]',
+    pillBg: 'bg-[#d8b4fe]/20',
+    pillText: 'text-[#d8b4fe]',
+    badgeBg: 'bg-[#3b0764]',
+    badgeText: 'text-[#d8b4fe]',
   },
   other: {
     label: 'Specialist Care',

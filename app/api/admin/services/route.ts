@@ -1,3 +1,4 @@
+import { ensureCategory } from '@/app/lib/ensureCategory';
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 import { Service } from '@/app/models/Service';
@@ -96,6 +97,7 @@ export async function POST(req: NextRequest) {
     const baseSlug = toSlug(body.urlSlug) || toSlug(body.name);
     if (baseSlug) service.urlSlug = nextFreeSlug(baseSlug, await getTakenSlugs([branch]));
 
+    await ensureCategory(body.category);
     await service.save();
     // Without this, a newly-created service wouldn't reach the public
     // service-detail page's cached candidate list (see getServiceCandidates

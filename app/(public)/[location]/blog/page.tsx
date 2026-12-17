@@ -6,6 +6,7 @@
 // the existing isServiceAtCity helper); videos have no location field on
 // the Video model at all, so they stay unfiltered/shared — not inventing
 // new architecture for a field that doesn't exist.
+import { categorySlug } from '@/app/lib/serviceCategories';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { unstable_cache } from 'next/cache';
@@ -79,7 +80,7 @@ const getCachedTrendingServices = unstable_cache(
           category: s.category,
           heroDescription: s.heroDescription || '',
           heroImage: s.heroImage || null,
-          href: `/${location}/services/${(s.category || '').toLowerCase()}/${slug}`,
+          href: `/${location}/services/${categorySlug(s.category)}/${slug}`,
         };
       });
   },

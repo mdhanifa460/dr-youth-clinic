@@ -1,3 +1,4 @@
+import { categorySlug } from '@/app/lib/serviceCategories';
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -100,7 +101,7 @@ function serviceHref(svc: any) {
   const cities = getServiceCities(svc);
   const city = cities[0];
   if (!city) return null;
-  return `/${city}/services/${String(svc.category).toLowerCase()}/${getEffectiveSlug(svc, city)}`;
+  return `/${city}/services/${categorySlug(svc.category)}/${getEffectiveSlug(svc, city)}`;
 }
 
 export default async function ResultDetailPage(props: { params: Promise<{ slug: string }> }) {
