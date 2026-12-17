@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
 import { CACHE_SAFETY_NET_SECONDS } from '@/app/lib/cacheConfig';
 import { getSiteConfig } from '@/app/lib/siteConfig';
+import { consultationWording } from '@/app/lib/consultationWording';
 import { connectDB } from '@/app/lib/mongodb';
 import { Doctor } from '@/app/models/Doctor';
 import { Review, PUBLIC_REVIEW_FIELDS } from '@/app/models/Review';
@@ -117,13 +118,15 @@ async function getGeneralFaqs() {
 }
 
 export default async function AboutPage() {
-  const [sections, { consultationCta, showBeforeAfterOnPublic }, doctors, testimonialsData, faqs] = await Promise.all([
+  const [savedSections, { consultationCta, consultationFree, showBeforeAfterOnPublic }, doctors, testimonialsData, savedFaqs] = await Promise.all([
     getCachedAboutSections(),
     getSiteConfig(),
     getFeaturedDoctors(),
     getTestimonialsData(),
     getGeneralFaqs(),
   ]);
+  const sections = consultationWording(savedSections, consultationFree);
+  const faqs = consultationWording(savedFaqs, consultationFree);
 
   return (
     <div>

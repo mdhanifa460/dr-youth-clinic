@@ -5,6 +5,7 @@ import { connectDB } from '@/app/lib/mongodb';
 import { HomepageSection } from '@/app/models/HomepageSection';
 import { FAQSchema } from '@/app/components/SchemaMarkup';
 import { scrubClaims } from '@/app/lib/patientClaims';
+import { consultationWording } from '@/app/lib/consultationWording';
 import FAQPageClient from './FAQPageClient';
 import { getSiteConfig } from '@/app/lib/siteConfig';
 import { STATIC_FAQS } from '@/app/lib/rag/staticFaqs';
@@ -80,7 +81,7 @@ export default async function FAQPage() {
     const items = [...newItems, ...cat.items].map((item) =>
       item.question === 'Do you offer a free consultation?'
         ? { ...item, question: consultationQuestion, answer: consultationAnswer }
-        : item
+        : consultationWording(item, siteConfig.consultationFree)
     );
     return { ...cat, items };
   });

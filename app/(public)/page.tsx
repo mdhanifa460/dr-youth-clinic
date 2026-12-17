@@ -20,6 +20,7 @@ import '@/app/models/StoryType';
 import { Faq } from '@/app/models/Faq';
 import { getSettings } from '@/app/models/Settings';
 import { getSiteConfig } from '@/app/lib/siteConfig';
+import { consultationWording } from '@/app/lib/consultationWording';
 import { getCachedCategories } from '@/app/lib/getCachedCategories';
 import { PageSeo } from '@/app/models/PageSeo';
 import { LocationContent } from '@/app/models/LocationContent';
@@ -496,7 +497,8 @@ const SECTION_COMPONENTS: Record<string, React.ComponentType<{ data: any }>> = {
 };
 
 export default async function Home() {
-  const { sectionData, sectionOrder } = await getCachedSections();
+  const [{ sectionData: savedSections, sectionOrder }, { showBeforeAfterOnPublic, consultationFree }] = await Promise.all([getCachedSections(), getSiteConfig()]);
+  const sectionData: typeof savedSections = consultationWording(savedSections, consultationFree);
   const publicSectionOrder = sortPublicSections(sectionOrder);
 
   const testimonialsConfig = publicSectionOrder.find((s) => s.key === 'testimonials' && s.visible);
@@ -514,7 +516,6 @@ export default async function Home() {
   // start` that wrapping the calls in try/catch is not sufficient — by
   // the time either is called, Next.js has already committed to static
   // output). Both already have a safe "no signal" fallback below.
-  const { showBeforeAfterOnPublic } = await getSiteConfig();
   const rawCity = '';
   const detectedCity = rawCity ? decodeURIComponent(rawCity) : '';
 
@@ -540,7 +541,7 @@ export default async function Home() {
     getCachedResultPairs(),
     getCachedAchievements(),
     getCachedStories(),
-    getCachedHomepageFaqs(),
+    getCachedHomepageFaqs().then((faqs) => consultationWording(faqs, consultationFree)),
     getCachedTestimonialsRotateMs(),
     Promise.resolve(settingsDoc),
     getCachedCategories(),

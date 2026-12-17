@@ -142,7 +142,7 @@ const LandingPageSchema = new Schema<ILandingPage>(
     sections: [SectionSchema],
     form: {
       fields: [FormFieldSchema],
-      submitText: { type: String, default: 'Book Free Consultation' },
+      submitText: { type: String, default: 'Book Consultation' },
       successMessage: { type: String, default: "Thank you! We'll call you within 2 hours." },
       whatsappNotify: { type: Boolean, default: false },
     },

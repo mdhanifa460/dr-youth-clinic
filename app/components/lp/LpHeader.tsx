@@ -14,7 +14,7 @@ interface LpHeaderProps {
   logoUrl?: string;
 }
 
-export default function LpHeader({ phone, whatsapp, ctaText = 'Book Free Slot', logoUrl }: LpHeaderProps) {
+export default function LpHeader({ phone, whatsapp, ctaText = 'Book a Slot', logoUrl }: LpHeaderProps) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function LpHeader({ phone, whatsapp, ctaText = 'Book Free Slot', 
     document.getElementById('lp-form')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const waMessage = useAttributedWaText("Hi, I'd like to book a free consultation");
+  const waMessage = useAttributedWaText("Hi, I'd like to book a consultation");
   const waLink = whatsapp
     ? `https://wa.me/${toWhatsAppNumber(whatsapp)}?text=${encodeURIComponent(waMessage)}`
     : null;

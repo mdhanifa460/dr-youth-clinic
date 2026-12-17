@@ -17,6 +17,7 @@ import { getSettings } from "@/app/models/Settings";
 import { HOMEPAGE_DEFAULTS } from "@/app/lib/homepageDefaults";
 import { scrubClaims } from "@/app/lib/patientClaims";
 import { getSiteConfig } from "@/app/lib/siteConfig";
+import { consultationWording } from "@/app/lib/consultationWording";
 import { getBranchContacts } from "@/app/lib/branchContacts";
 import { SiteConfigProvider } from "@/app/components/SiteConfigContext";
 import { getAnalyticsConfig } from "@/app/lib/analyticsConfig";
@@ -93,7 +94,7 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [{ topbar, footer }, siteConfig, aiConfig, navItems, analytics, branchContacts] = await Promise.all([
+  const [savedLayout, siteConfig, aiConfig, navItems, analytics, branchContacts] = await Promise.all([
     getLayoutSections(),
     getSiteConfig(),
     getCachedAiConfig(),
@@ -101,6 +102,8 @@ export default async function PublicLayout({
     getCachedAnalyticsConfig(),
     getBranchContacts(),
   ]);
+
+  const { topbar, footer } = consultationWording(savedLayout, siteConfig.consultationFree);
 
   const whatsappLink = topbar.data?.socialLinks?.find(
     (s: any) => s.platform === "whatsapp"

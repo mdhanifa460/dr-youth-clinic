@@ -8,13 +8,14 @@ import Link from 'next/link';
 import { Calendar, MapPin, Award, ArrowLeft, GraduationCap, Languages, Stethoscope } from 'lucide-react';
 import { connectDB } from '@/app/lib/mongodb';
 import { Doctor } from '@/app/models/Doctor';
-import { doctorPath, doctorSlug, findDoctorBySlug } from '@/app/lib/doctorUrl';
+import { doctorPath, doctorSlug, findDoctorBySlug, withDoctorName } from '@/app/lib/doctorUrl';
 import { HomepageSection } from '@/app/models/HomepageSection';
 import { Result, PUBLISHED_RESULT } from '@/app/models/Result';
 import { getSiteConfig } from '@/app/lib/siteConfig';
 import SliderCard from '@/app/components/SliderCard';
 import { PhysicianSchema } from '@/app/components/SchemaMarkup';
 import { cleanCredentialWording } from '@/app/lib/patientClaims';
+import { consultationWording } from '@/app/lib/consultationWording';
 import { renderZoneSections } from '@/app/components/layoutEngine/renderZoneSections';
 import InterestTracker from '@/app/components/InterestTracker';
 import { resolveInterestCategory } from '@/app/lib/personalization';
@@ -105,7 +106,7 @@ export default async function DoctorDetailPage(props: { params: Promise<{ id: st
   if (!found) notFound();
   if (found.redirectTo) permanentRedirect(found.redirectTo);
   const { doctor } = found;
-  const [pc, siteConfig, doctorResults] = await Promise.all([
+  const [savedText, siteConfig, doctorResults] = await Promise.all([
     getCachedPageContent(), getSiteConfig(), getDoctorResults(String(doctor._id)),
   ]);
 
@@ -113,18 +114,16 @@ export default async function DoctorDetailPage(props: { params: Promise<{ id: st
     ? 'All Clinics'
     : doctor.locations?.map((l: string) => LOCATION_LABELS[l] || l).join(', ') || '';
 
-  const firstName = doctor.name?.split(' ').find((w: string) => w.toLowerCase() !== 'dr') || doctor.name?.split(' ')[0] || '';
-
   // Admin-editable copy for this page, with the current hardcoded text as fallback defaults
+  const pc = consultationWording(savedText, siteConfig.consultationFree);
   const freeWord = siteConfig.consultationFree ? 'free ' : '';
   const sidebarHeading  = pc.detailSidebarHeading || 'Book a Consultation';
-  const sidebarBodyTpl  = pc.detailSidebarBody    || `Schedule a ${freeWord}initial consultation with {firstName} — zero commitment, just an honest expert assessment.`;
+  const sidebarBodyTpl  = pc.detailSidebarBody    || `Schedule ${freeWord ? 'a free' : 'an'} initial consultation with {firstName} — zero commitment, just an honest expert assessment.`;
   const ctaHeadingTpl   = pc.detailCtaHeading      || 'Consult {firstName} Today';
-  const ctaBody         = pc.detailCtaBody         || `Book a ${freeWord}initial consultation — get an expert opinion on your skin, hair or aesthetic concerns.`;
+  const ctaBody         = pc.detailCtaBody         || `Book ${freeWord ? 'a free' : 'an'} initial consultation — get an expert opinion on your skin, hair or aesthetic concerns.`;
 
-  const withFirstName = (tpl: string) => tpl.replace(/\{firstName\}/g, firstName);
-  const sidebarBody = withFirstName(sidebarBodyTpl);
-  const ctaHeading  = withFirstName(ctaHeadingTpl);
+  const sidebarBody = withDoctorName(sidebarBodyTpl, doctor.name);
+  const ctaHeading  = withDoctorName(ctaHeadingTpl, doctor.name);
 
   // Content Layout Engine — additive main/sidebar zones, opt-in per doctor
   // via `layoutEngineEnabled`. Bio, qualifications, results, and the booking

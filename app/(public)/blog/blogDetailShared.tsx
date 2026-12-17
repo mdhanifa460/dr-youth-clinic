@@ -27,6 +27,7 @@ import ArticleSidebar, { MobileArticleToc } from './[slug]/ArticleSidebar';
 import TrustSection from './[slug]/TrustSection';
 import ArticleCtaBand from './[slug]/ArticleCtaBand';
 import { getSiteConfig } from '@/app/lib/siteConfig';
+import { consultationWording } from '@/app/lib/consultationWording';
 import BlockRenderer from '@/app/components/contentblocks/BlockRenderer';
 import { extractHeadingsFromBlocks } from '@/app/lib/contentBlocks/types';
 import { resolveRelatedLinks, resolveReferencedDoctors, resolveReferencedVideos } from '@/app/lib/contentBlocks/relatedContent';
@@ -110,9 +111,9 @@ const getReviewingDoctor = unstable_cache(async (doctorId?: string) => {
 // just applied to a route that also needs to keep its original
 // location-less URL working (see blogSeo.ts's header comment for why).
 export async function generateBlogDetailMetadata(slug: string, location?: string): Promise<Metadata> {
-  const post = await getPost(slug);
-  if (!post) return { title: 'Post Not Found' };
   const siteConfig = await getSiteConfig();
+  const post = consultationWording(await getPost(slug), siteConfig.consultationFree);
+  if (!post) return { title: 'Post Not Found' };
   const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || '';
   const seo = location ? getEffectiveBlogSeo(post, location) : {
     metaTitle: post.metaTitle || post.title,
@@ -165,7 +166,7 @@ export async function generateBlogDetailMetadata(slug: string, location?: string
 // let every post become reachable under every city's URL regardless of
 // what was configured).
 export async function renderBlogDetailPage(slug: string, location?: string) {
-  const post = await getPost(slug);
+  const post = consultationWording(await getPost(slug), (await getSiteConfig()).consultationFree);
   if (!post) notFound();
   if (location && !isBlogAtCity(post, location)) notFound();
 

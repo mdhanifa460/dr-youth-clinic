@@ -1,6 +1,8 @@
 import { callGeminiText } from '@/app/lib/ai/gemini';
 import { embedQuery } from './EmbeddingService';
 import { vectorSearchKnowledgeBase } from './VectorSearchService';
+import { getSiteConfig } from '@/app/lib/siteConfig';
+import { consultationWording, paidConsultationAnswer, PAID_CONSULTATION_PROMPT } from '@/app/lib/consultationWording';
 import { findBestPredefinedMatch, FaqLike } from './predefinedFaqMatch';
 
 // Calibrated live against the real KB and gemini-embedding-001: unrelated
@@ -17,7 +19,11 @@ export type RagAnswer =
 // Predefined lookup first (no AI call at all) -> Atlas Vector Search fallback
 // -> Gemini generation grounded ONLY in the retrieved knowledge-base context.
 export async function answerFaqQuestion(question: string, allFaqs: FaqLike[]): Promise<RagAnswer> {
-  const predefined = findBestPredefinedMatch(question, allFaqs);
+  const { consultationFree } = await getSiteConfig();
+  const paid = paidConsultationAnswer(question, consultationFree);
+  if (paid) return { type: 'predefined', answer: paid, matchedQuestion: 'Are consultations free?' };
+
+  const predefined = findBestPredefinedMatch(question, consultationWording(allFaqs, consultationFree));
   if (predefined) {
     return { type: 'predefined', answer: predefined.answer, matchedQuestion: predefined.question };
   }
@@ -29,9 +35,9 @@ export async function answerFaqQuestion(question: string, allFaqs: FaqLike[]): P
     return { type: 'no-answer' };
   }
 
-  const context = hits
+  const context = consultationWording(hits
     .map((h) => `[${h.sourceType}] ${h.title}\n${h.text}`)
-    .join('\n\n---\n\n');
+    .join('\n\n---\n\n'), consultationFree);
 
   const answer = await callGeminiText(question, {
     system:
@@ -39,6 +45,7 @@ export async function answerFaqQuestion(question: string, allFaqs: FaqLike[]): P
       "If the context doesn't cover the question, say you don't have that information " +
       "and suggest booking a consultation. Keep the answer concise and factual — do not " +
       "invent prices, medical claims, or availability not present in the context.\n\n" +
+      (consultationFree ? '' : `${PAID_CONSULTATION_PROMPT}\n\n`) +
       `Context:\n${context}`,
     maxTokens: 500,
   });

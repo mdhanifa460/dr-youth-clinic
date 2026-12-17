@@ -37,7 +37,7 @@ export default function CtaSection({
     whatsapp,
     badges = defaultBadges,
   } = data;
-  const waMessage = useAttributedWaText("Hi, I'd like to book a free consultation");
+  const waMessage = useAttributedWaText("Hi, I'd like to book a consultation");
 
   return (
     <section className="bg-gradient-to-br from-primary to-[#1e407a] py-14 md:py-20 relative overflow-hidden">

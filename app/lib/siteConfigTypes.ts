@@ -69,10 +69,10 @@ export interface SiteConfig {
 }
 
 export const SITE_CONFIG_DEFAULTS: SiteConfig = {
-  consultationFree: true,
-  consultationCta: 'Book Free Consultation',
-  consultationBadge: 'Free Consult',
-  consultationSub: 'Free · No Commitment',
+  consultationFree: false,
+  consultationCta: 'Book Consultation',
+  consultationBadge: 'Consultation',
+  consultationSub: 'No Commitment',
   skinQuizFree: true,
   skinQuizNav: '✨ Free Clinical Intake',
   skinQuizLabel: 'Free Clinical Intake',

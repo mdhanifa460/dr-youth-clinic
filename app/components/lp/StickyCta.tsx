@@ -18,7 +18,7 @@ const WA_ICON = (
   </svg>
 );
 
-export default function StickyCta({ phone, whatsapp, ctaText = 'Book Free Consultation' }: StickyCtaProps) {
+export default function StickyCta({ phone, whatsapp, ctaText = 'Book Consultation' }: StickyCtaProps) {
   const [formVisible, setFormVisible] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -26,7 +26,7 @@ export default function StickyCta({ phone, whatsapp, ctaText = 'Book Free Consul
   // here is the highest-value place to preserve marketing attribution —
   // see useBranchWhatsApp.ts's useAttributedWaText for what/why (and why
   // it's a hook, not a plain function call, in a render body).
-  const waMessage = useAttributedWaText("Hi, I'd like to book a free consultation");
+  const waMessage = useAttributedWaText("Hi, I'd like to book a consultation");
   const waLink = whatsapp
     ? `https://wa.me/${toWhatsAppNumber(whatsapp)}?text=${encodeURIComponent(waMessage)}`
     : null;
@@ -71,7 +71,7 @@ export default function StickyCta({ phone, whatsapp, ctaText = 'Book Free Consul
           <button
             onClick={scrollToForm}
             className="flex-1 flex flex-col items-center justify-center gap-0.5 py-3 bg-primary text-white font-bold text-xs active:opacity-80 touch-manipulation"
-            aria-label="Book free consultation"
+            aria-label="Book consultation"
           >
             <CalendarCheck size={18} aria-hidden="true" />
             <span>{ctaText}</span>
@@ -116,7 +116,7 @@ export default function StickyCta({ phone, whatsapp, ctaText = 'Book Free Consul
         <button
           onClick={scrollToForm}
           className="flex items-center gap-2 bg-primary text-white font-bold text-sm px-4 py-3 rounded-l-2xl shadow-2xl hover:bg-[#1a3a7a] hover:-translate-x-1 transition-all duration-200"
-          aria-label="Book free consultation"
+          aria-label="Book consultation"
         >
           <CalendarCheck size={17} aria-hidden="true" />
           <span className="whitespace-nowrap">{ctaText}</span>

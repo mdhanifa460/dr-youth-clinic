@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { connectDB } from '@/app/lib/mongodb';
 import { LandingPage } from '@/app/models/LandingPage';
 import { getSiteConfig } from '@/app/lib/siteConfig';
+import { consultationWording } from '@/app/lib/consultationWording';
 import { getAnalyticsConfig } from '@/app/lib/analyticsConfig';
 import LpRenderer from '@/app/components/lp/LpRenderer';
 import { scrubClaims } from '@/app/lib/patientClaims';
@@ -41,16 +42,16 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     const lp = await getLP(params.slug, isPreview);
     if (!lp) return { title: 'Not Found' };
 
-    const seo = lp.seo ?? {};
+    const { seo, title } = consultationWording({ seo: lp.seo ?? {}, title: lp.title }, (await getSiteConfig()).consultationFree);
     return {
-      title: seo.title || lp.title || 'DR Youth Clinic',
+      title: seo.title || title || 'DR Youth Clinic',
       description: seo.description || 'Expert skin, hair, and laser treatments at DR Youth Clinic.',
       keywords: seo.keywords || undefined,
       openGraph: seo.ogImage
         ? {
-            title: seo.title || lp.title,
+            title: seo.title || title,
             description: seo.description,
-            images: [{ url: seo.ogImage, width: 1200, height: 630, alt: seo.title || lp.title }],
+            images: [{ url: seo.ogImage, width: 1200, height: 630, alt: seo.title || title }],
           }
         : undefined,
       alternates: { canonical: `${SITE_URL}/lp/${params.slug}` },
@@ -99,7 +100,7 @@ export default async function LandingPagePublic(props: Props) {
   // Exception: the page's own Meta Pixel. GTM's container doesn't know about
   // a per-campaign pixel, so it must load here or its dataset gets nothing.
   const lpPixelScript = buildLpMetaPixelScript(lp.tracking?.metaPixelId, { gtmActive: analytics.gtmActive });
-  const heroSection = lp.sections?.find((s: any) => s.type === 'hero');
+  const heroSection = consultationWording(lp.sections, siteConfig.consultationFree)?.find((s: any) => s.type === 'hero');
   const heroData = heroSection?.data ?? {};
   const locationSection = lp.sections?.find((s: any) => s.type === 'location');
   const locationData = locationSection?.data ?? {};
@@ -107,7 +108,7 @@ export default async function LandingPagePublic(props: Props) {
   const pageWhatsapp = heroData.whatsapp || siteConfig.publicWhatsApp;
   let phone = pagePhone;
   let whatsapp = pageWhatsapp;
-  let sections: any[] = lp.sections ?? [];
+  let sections: any[] = consultationWording(lp.sections ?? [], siteConfig.consultationFree);
 
   // "Use visitor's branch numbers" (admin toggle): generic pages with no
   // campaign tracking number show the visitor's branch Call/WhatsApp instead,
@@ -225,7 +226,7 @@ export default async function LandingPagePublic(props: Props) {
 
         <LpRenderer
           sections={scrubClaims(sections)}
-          form={lp.form ?? {
+          form={consultationWording(lp.form, siteConfig.consultationFree) ?? {
             fields: [],
             submitText: siteConfig.consultationCta,
             successMessage: "Thank you! We'll call you within 2 hours.",

@@ -121,7 +121,7 @@ export const CONTENT_BLOCK_TYPES: ContentBlockTypeDef[] = [
   { type: "image", label: "Image", icon: "🖼️", defaultData: { url: "", publicId: "", alt: "", caption: "" } },
   { type: "quote", label: "Quote", icon: "❝", defaultData: { text: "", attribution: "" } },
   { type: "callout", label: "Callout", icon: "⚠️", defaultData: { variant: "info", text: "" } },
-  { type: "cta", label: "Button / CTA", icon: "🔘", defaultData: { label: "Book Free Consultation", href: "/book" } },
+  { type: "cta", label: "Button / CTA", icon: "🔘", defaultData: { label: "Book Consultation", href: "/book" } },
   { type: "divider", label: "Divider", icon: "―", defaultData: {} },
 
   // Reference blocks — Service-only, no data of their own (see file header).

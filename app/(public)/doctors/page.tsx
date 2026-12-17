@@ -8,6 +8,7 @@ import { Doctor } from '@/app/models/Doctor';
 import { HomepageSection } from '@/app/models/HomepageSection';
 import DoctorsGrid from './DoctorsGrid';
 import { getSiteConfig } from '@/app/lib/siteConfig';
+import { consultationWording } from '@/app/lib/consultationWording';
 import { hasUnsupportedClaim, mentionsPatientCount, scrubDoctorBios } from '@/app/lib/patientClaims';
 
 export const revalidate = 300;
@@ -44,7 +45,8 @@ async function getAllDoctors() {
 }
 
 export default async function DoctorsPage() {
-  const [doctors, pc, siteConfig] = await Promise.all([getAllDoctors(), getCachedPageContent(), getSiteConfig()]);
+  const [doctors, savedText, siteConfig] = await Promise.all([getAllDoctors(), getCachedPageContent(), getSiteConfig()]);
+  const pc = consultationWording(savedText, siteConfig.consultationFree);
 
   const avgExp = doctors.length
     ? Math.round(doctors.reduce((s: number, d: any) => s + (d.experience || 0), 0) / doctors.length)
@@ -66,7 +68,7 @@ export default async function DoctorsPage() {
   const gridHeading   = (!mentionsPatientCount(pc.gridHeading) && pc.gridHeading) || 'Our Doctors';
   const gridSubheading = pc.gridSubheading || 'Filter by clinic location below';
   const ctaHeading    = pc.ctaHeading    || 'Consult a Doctor';
-  const ctaBody       = pc.ctaBody       || `Book a ${siteConfig.consultationFree ? 'free ' : ''}initial consultation — zero commitment, just an honest assessment of your concerns.`;
+  const ctaBody       = pc.ctaBody       || `Book ${siteConfig.consultationFree ? 'a free' : 'an'} initial consultation — zero commitment, just an honest assessment of your concerns.`;
 
   // Split heading at last space for gold highlight on last word
   const headingWords = heroHeading.trim().split(' ');

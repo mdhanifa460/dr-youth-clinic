@@ -234,7 +234,7 @@ export default function FAQPageClient({
                 {assistantResult.type === 'no-answer' && (
                   <div className="border border-gray-200 rounded-2xl p-5 bg-gray-50">
                     <p className="text-sm text-gray-600 leading-relaxed">
-                      We don&apos;t have a specific answer for that yet. Book a free consultation and our doctors will help directly.
+                      We don&apos;t have a specific answer for that yet. Book a {consultationFree ? 'free ' : ''}consultation and our doctors will help directly.
                     </p>
                     <Link href="/book" className="mt-3 inline-flex items-center gap-1.5 text-secondary text-xs font-semibold hover:text-primary transition">
                       Book a consultation →

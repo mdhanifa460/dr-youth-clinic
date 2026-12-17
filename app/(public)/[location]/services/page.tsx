@@ -161,7 +161,7 @@ export default async function ServicesHubPage(props: PageProps) {
             href="/book"
             className="hidden md:inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-secondary transition"
           >
-            Free first consultation <ArrowRight size={14} />
+            {siteConfig.consultationFree ? 'Free first consultation' : siteConfig.consultationCta} <ArrowRight size={14} />
           </Link>
         </div>
       </div>

@@ -15,8 +15,8 @@ const PAGE_FIELDS = [
 
 const DETAIL_PAGE_FIELDS = [
   { key: 'detailSidebarHeading', label: 'Sidebar Heading',      hint: 'Sticky booking card on doctor detail page', rows: 1 },
-  { key: 'detailSidebarBody',    label: 'Sidebar Body',         hint: 'Use {firstName} to insert the doctor\'s first name', rows: 2 },
-  { key: 'detailCtaHeading',     label: 'Bottom CTA Heading',   hint: 'Use {firstName} to insert the doctor\'s first name', rows: 1 },
+  { key: 'detailSidebarBody',    label: 'Sidebar Body',         hint: 'Use {firstName} to insert the doctor\'s name, e.g. Dr. Murali', rows: 2 },
+  { key: 'detailCtaHeading',     label: 'Bottom CTA Heading',   hint: 'Use {firstName} to insert the doctor\'s name, e.g. Dr. Murali', rows: 1 },
   { key: 'detailCtaBody',        label: 'Bottom CTA Body',      hint: 'Paragraph in the CTA strip on doctor detail page', rows: 2 },
 ];
 
@@ -26,11 +26,11 @@ const PAGE_DEFAULTS: Record<string, string> = {
   gridHeading:    'Our Doctors',
   gridSubheading: 'Filter by clinic location below',
   ctaHeading:     'Consult a Specialist Today',
-  ctaBody:        'Book a free initial consultation — zero commitment, just an honest assessment of your concerns.',
+  ctaBody:        'Book an initial consultation — zero commitment, just an honest assessment of your concerns.',
   detailSidebarHeading: 'Book a Consultation',
-  detailSidebarBody:    'Schedule a free initial consultation with {firstName} — zero commitment, just an honest expert assessment.',
+  detailSidebarBody:    'Schedule an initial consultation with {firstName} — zero commitment, just an honest expert assessment.',
   detailCtaHeading:     'Consult {firstName} Today',
-  detailCtaBody:        'Book a free initial consultation — get an expert opinion on your skin, hair or aesthetic concerns.',
+  detailCtaBody:        'Book an initial consultation — get an expert opinion on your skin, hair or aesthetic concerns.',
 };
 
 function PageContentPanel() {

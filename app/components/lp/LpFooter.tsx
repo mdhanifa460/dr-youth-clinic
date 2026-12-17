@@ -14,7 +14,7 @@ interface LpFooterProps {
 }
 
 export default function LpFooter({ phone, whatsapp, city, branches, logoUrl }: LpFooterProps) {
-  const waMessage = useAttributedWaText("Hi, I'd like to book a free consultation");
+  const waMessage = useAttributedWaText("Hi, I'd like to book a consultation");
   const waLink = whatsapp
     ? `https://wa.me/${toWhatsAppNumber(whatsapp)}?text=${encodeURIComponent(waMessage)}`
     : null;

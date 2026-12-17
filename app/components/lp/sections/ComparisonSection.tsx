@@ -103,7 +103,7 @@ export default function ComparisonSection({ data, consultationFree }: { data: Co
           {/* Footer CTA */}
           <div className="px-5 py-6 bg-gradient-to-r from-primary/5 to-secondary/5 border-t border-gray-100 text-center">
             <p className="text-sm text-gray-500 mb-4">
-              Experience the DR Youth difference — <span className="font-semibold text-primary">first consultation is always free.</span>
+              Experience the DR Youth difference — <span className="font-semibold text-primary">{consultationFree ? 'first consultation is always free.' : 'every plan starts with a doctor consultation.'}</span>
             </p>
             <button
               onClick={() => document.getElementById('lp-form')?.scrollIntoView({ behavior: 'smooth' })}

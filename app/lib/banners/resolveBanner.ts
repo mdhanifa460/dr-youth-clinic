@@ -1,3 +1,5 @@
+import { consultationWording } from "@/app/lib/consultationWording";
+import { getSiteConfig } from "@/app/lib/siteConfig";
 import { connectDB } from "@/app/lib/mongodb";
 import { Banner } from "@/app/models/Banner";
 import type { BannerDoc } from "@/app/lib/banners/types";
@@ -188,7 +190,7 @@ export async function resolveBanner(slot: BannerSlot): Promise<BannerDoc[]> {
     const now = new Date();
     const eligible = candidates.filter((b: any) => matchesSchedule(b, now) && matchesSmartRules(b.smartRules, now));
 
-    return eligible as BannerDoc[];
+    return consultationWording(eligible, (await getSiteConfig()).consultationFree) as BannerDoc[];
   } catch {
     // Never let a banner-resolution failure break the page it's decorating
     // — fall back to the existing hardcoded hero exactly as if no banner
@@ -225,7 +227,7 @@ export async function resolveSpotlight(slot: SpotlightSlot): Promise<BannerDoc |
       matchesSmartRules(b.smartRules, now) &&
       !spotlightPublishError(b)
     );
-    return live ? (JSON.parse(JSON.stringify(live)) as BannerDoc) : null;
+    return live ? consultationWording(JSON.parse(JSON.stringify(live)) as BannerDoc, (await getSiteConfig()).consultationFree) : null;
   } catch {
     return null;
   }

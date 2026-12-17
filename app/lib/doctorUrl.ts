@@ -54,3 +54,16 @@ export function nextDoctorSlugs(
   const previousSlugs = Array.from(new Set([...(existing.previousSlugs || []), current])).filter((s) => s !== slug);
   return { slug, previousSlugs };
 }
+
+/** "Dr. V. Govindaswamy" -> "Govindaswamy": the first name part that isn't a title or initial. */
+export function doctorFirstName(name: string | undefined | null): string {
+  const words = (name || '').replace(/^\s*dr(?:\.|\s)\s*/i, '').split(/\s+/).filter(Boolean);
+  const first = words.find((w) => w.replace(/\./g, '').length > 1) || words[0] || '';
+  return first.replace(/[.,]+$/, '');
+}
+
+/** Fills {firstName} in Admin text as "Dr. Murali", without doubling a typed "Dr.". */
+export function withDoctorName(template: string, name: string | undefined | null): string {
+  const shown = `${/^\s*dr(?:\.|\s)/i.test(name || '') ? 'Dr. ' : ''}${doctorFirstName(name)}`;
+  return template.replace(/(?:\bdr\.?\s*)?\{firstName\}/gi, () => shown);
+}

@@ -24,6 +24,7 @@ import SwipeTray from '@/app/components/SwipeTray';
 import { withCityInTitle } from '@/app/lib/blogSeo';
 import { locations } from '@/app/data/locations';
 import { getSiteConfig } from '@/app/lib/siteConfig';
+import { consultationWording } from '@/app/lib/consultationWording';
 import { getSettings } from '@/app/models/Settings';
 import BlockRenderer from '@/app/components/contentblocks/BlockRenderer';
 import { blocksToPlainText, hasVisibleBlockType } from '@/app/lib/contentBlocks/types';
@@ -103,7 +104,8 @@ const getCachedServiceCandidates = unstable_cache(
 );
 
 const getServiceCandidates = cache(async (location: string) => {
-  return scrubTreatmentClaims((await getCachedServiceCandidates(location.toLowerCase())) as any[]);
+  const [services, { consultationFree }] = await Promise.all([getCachedServiceCandidates(location.toLowerCase()), getSiteConfig()]);
+  return consultationWording(scrubTreatmentClaims(services as any[]), consultationFree);
 });
 
 async function getService(location: string, slug: string) {

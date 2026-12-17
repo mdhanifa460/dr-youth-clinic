@@ -5,6 +5,7 @@ import { Faq } from '@/app/models/Faq';
 import { getSettings } from '@/app/models/Settings';
 import { embedQuery } from '@/app/lib/rag/EmbeddingService';
 import { vectorSearchKnowledgeBase } from '@/app/lib/rag/VectorSearchService';
+import { consultationWording, paidConsultationAnswer, PAID_CONSULTATION_PROMPT } from '@/app/lib/consultationWording';
 import { findBestPredefinedMatch } from '@/app/lib/rag/predefinedFaqMatch';
 import { CLINICAL_AI_GUARDRAILS } from '@/app/lib/ai/clinicalGuardrails';
 import { generateChatStream, isConfiguredProviderReady } from '@/app/lib/ai';
@@ -83,6 +84,7 @@ export async function POST(req: NextRequest) {
 
   await connectDB();
   const settings = await getSettings();
+  const consultationFree = settings.freeLabels?.consultationFree ?? true;
   const aiConfig = settings.ai;
 
   if (!aiConfig?.enabled) {
@@ -131,7 +133,10 @@ export async function POST(req: NextRequest) {
         .select('question answer')
         .limit(300)
         .lean();
-      const predefined = findBestPredefinedMatch(message, activeFaqs);
+      const paid = paidConsultationAnswer(message, consultationFree);
+      const predefined = paid
+        ? { answer: paid }
+        : findBestPredefinedMatch(message, consultationWording(JSON.parse(JSON.stringify(activeFaqs)) as { question: string; answer: string }[], consultationFree));
       if (predefined) {
         const assistantCreatedAt = new Date();
         conversation.messages.push({
@@ -216,9 +221,9 @@ export async function POST(req: NextRequest) {
     // admin_note documents are internal-only (e.g. staff SOPs) — never let them
     // leak into a patient-facing answer just because they scored well semantically.
     const hits = rawHits.filter((h: any) => !(h.sourceType === 'document' && h.category === 'admin_note'));
-    contextBlock = hits
+    contextBlock = consultationWording(hits
       .map((h: any) => `[${h.sourceType}] ${h.title}\n${String(h.text || '').slice(0, 500)}${h.url ? `\n(link: ${h.url})` : ''}`)
-      .join('\n\n---\n\n');
+      .join('\n\n---\n\n'), consultationFree);
 
     if (aiConfig.enableRecommendations) {
       const matchedRecRule = matchRule(aiConfig.recommendationRules, message);
@@ -300,6 +305,7 @@ export async function POST(req: NextRequest) {
   const systemPrompt = [
     CLINICAL_AI_GUARDRAILS,
     aiConfig.systemPrompt,
+    consultationFree ? '' : PAID_CONSULTATION_PROMPT,
     contextBlock ? `Context from the clinic's knowledge base (ground your answer in this; if the answer isn't here, say you're not certain and suggest booking a consultation):\n\n${contextBlock}` : '',
     availabilityBlock ? `Real clinic availability for ${resolvedLocation}, already resolved to today's actual date — use this directly, do not ask the patient what today's date is or which day they mean by "today"/"tomorrow", that's already given below. This is branch-level open hours and configured slot times, not a specific doctor's personal schedule — never claim a named doctor personally has a given slot free:\n\n${availabilityBlock}` : '',
     contextBlock && aiConfig.enableRecommendations && aiConfig.recommendationPrompt ? aiConfig.recommendationPrompt : '',

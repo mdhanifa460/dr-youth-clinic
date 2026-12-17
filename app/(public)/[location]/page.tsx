@@ -29,6 +29,7 @@ import BannerCarousel from '@/app/components/banners/BannerCarousel';
 import BannerRenderer from '@/app/components/banners/BannerRenderer';
 import HomepageOfferSplash from '@/app/components/banners/HomepageOfferSplash';
 import { getSiteConfig } from '@/app/lib/siteConfig';
+import { consultationWording } from '@/app/lib/consultationWording';
 import { getSettings } from '@/app/models/Settings';
 import { renderZoneSections } from '@/app/components/layoutEngine/renderZoneSections';
 import { pseudoPageId } from '@/app/lib/layoutEngine/pseudoPageId';
@@ -188,7 +189,7 @@ export default async function LocationPage(props: { params: Promise<{ location: 
     ? locationBanners.filter((b: any) => String(b._id) !== String(splashBanner._id))
     : locationBanners;
 
-  const hero = resolveLocationHero(content?.hero, cityKey, loc.name);
+  const hero = consultationWording(resolveLocationHero(content?.hero, cityKey, loc.name), siteConfig.consultationFree);
   const heroOnImage = hero.style === 'image';
   const otherCities = Object.entries(locations).filter(([k]) => k !== cityKey);
   // Real admin-entered addresses (Admin → Locations); locations.ts only has
@@ -199,7 +200,7 @@ export default async function LocationPage(props: { params: Promise<{ location: 
   const hasGallery = (content?.galleryImages?.length ?? 0)    > 0;
 
   // DB clinicInfo takes priority over static locations.ts data
-  const ci          = content?.clinicInfo;
+  const ci          = consultationWording(content?.clinicInfo, siteConfig.consultationFree);
   const address     = ci?.address     || loc.address;
   const phone       = ci?.phone       || loc.phone;
   const telHref     = toTelHref(phone);
