@@ -54,7 +54,6 @@ export default function Sidebar({ step }: { step: number }) {
         <p className="text-xs font-semibold text-white/70 uppercase tracking-widest mb-4">Why DR Youth?</p>
         <ul className="space-y-3">
           {[
-            'Free initial consultation — zero commitment',
             `Clinic experience of ${yearsExperience} years in skin and hair care`,
             'Doctor consultation before any procedure',
             'A personalised plan, with no obligation',
