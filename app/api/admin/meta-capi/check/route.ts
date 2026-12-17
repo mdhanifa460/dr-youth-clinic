@@ -18,13 +18,14 @@ export async function GET(req: NextRequest) {
     // Names only, never values: shows a near-miss such as a stray space,
     // lower case, or a variable saved for another environment.
     const similarNames = Object.keys(process.env)
-      .filter((k) => /meta|capi/i.test(k))
+      .filter((k) => /meta|capi|token|pixel|fb|facebook|conversion|\d{10,}/i.test(k))
       .map((k) => JSON.stringify(k));
     return NextResponse.json({
       success: false,
       tokenFound: false,
       expectedName: `META_CAPI_TOKEN_${pixel}`,
       similarNames,
+      envVarCount: Object.keys(process.env).length,
       vercelEnv: process.env.VERCEL_ENV || 'unknown',
       commit: (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7),
       message: `META_CAPI_TOKEN_${pixel} is not set on this deployment. Add it in Vercel (Production) and redeploy.`,
