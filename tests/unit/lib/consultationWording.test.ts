@@ -17,6 +17,10 @@ describe('removeFreeConsultation', () => {
     ['Consultations are free of charge.', 'Consultations are with a doctor.'],
     ['Book a consultation at no cost today', 'Book a consultation today'],
     ['A free expert consultation and a free consultation', 'An expert consultation and a consultation'],
+    ['Free skin analysis', 'Skin analysis'],
+    ['Get a free hair and scalp assessment', 'Get a hair and scalp assessment'],
+    ['Book your FREE skin check-up', 'Book your skin check-up'],
+    ['A free scalp diagnosis', 'A scalp diagnosis'],
   ])('%s', (input, expected) => {
     expect(removeFreeConsultation(input)).toBe(expected);
     expect(removeFreeConsultation(expected)).toBe(expected);
@@ -30,6 +34,8 @@ describe('removeFreeConsultation', () => {
     'Feel free to consult our doctors.',
     'Precise fractional laser for smooth, scar-free skin.',
     'A consultation is free-flowing.',
+    'Free Skin Analysis Camps',
+    'Analysis of scar-free skin.',
   ])('leaves "%s"', (text) => expect(removeFreeConsultation(text)).toBe(text));
 });
 

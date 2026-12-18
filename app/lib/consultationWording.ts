@@ -1,8 +1,9 @@
 // Text saved in Admin can promise a free consultation even while Settings →
 // Free Label Controls says consultations are paid. Pages run saved text through
 // here so the promise disappears everywhere, including in anything typed later.
+// The same goes for a free skin or hair analysis, assessment or check-up.
 // Free community camps are a different thing and stay.
-const FREE = /\b(?:(?:absolutely|completely|totally|100%)\s+)?(?:free|complimentary|no[-\s]cost|zero[-\s]cost)\s+(?=((?:(?:of|initial|first|expert|doctor|online|skin|hair|video|in-clinic|personalised|personalized|one-on-one|1-on-1)\s+)*(?:consultations?|consults?|slots?)\b)(?!\s+camps?\b|s?\s+to\s+underserved))/gi;
+const FREE = /\b(?:(?:absolutely|completely|totally|100%)\s+)?(?:free|complimentary|no[-\s]cost|zero[-\s]cost)\s+(?=((?:(?:of|initial|first|expert|doctor|online|skin|hair|scalp|and|video|in-clinic|personalised|personalized|one-on-one|1-on-1)\s+)*(?:consultations?|consults?|slots?|analys[ie]s|assessments?|evaluations?|check-?ups?|diagnos[ie]s)\b)(?!\s+camps?\b|s?\s+to\s+underserved))/gi;
 const IS_FREE = /\b(consultations?\s+)(?:is|are)\s+(?:(?:always|absolutely|completely|totally)\s+)?(?:free(?:\s+of\s+(?:cost|charge))?|complimentary)(?![-\w])/gi;
 const AT_NO_COST = /\b(consultations?)\s*(?:,|—|–|-)?\s*(?:free\s+of\s+(?:cost|charge)|(?:at|for)\s+(?:no|zero)\s+cost|for\s+free)\b/gi;
 
@@ -18,7 +19,9 @@ export function removeFreeConsultation(text: string): string {
     .replace(FREE, (m, _next, at: number, all: string) => {
       const next = all[at + m.length];
       // "Free consultation included" -> "Consultation included"
-      return /[A-Z]/.test(m[0]) && /[a-z]/.test(next) ? `\u0000` : '';
+      // Only at the start of a sentence: "Book your FREE skin check-up" keeps "skin".
+      const startsSentence = /(?:^|[.!?:]\s+|\n\s*)$/.test(all.slice(0, at));
+      return startsSentence && /[A-Z]/.test(m[0]) && /[a-z]/.test(next) ? `\u0000` : '';
     })
     .replace(/\u0000(.)/g, (_m, c: string) => c.toUpperCase())
     .replace(IS_FREE, (_m, noun: string) => `${noun}${/s\s+$/i.test(noun) ? 'are' : 'is'} with a doctor`)
