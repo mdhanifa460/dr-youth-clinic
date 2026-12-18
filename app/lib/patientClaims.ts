@@ -52,7 +52,7 @@ export function withClinicYearsText(text: string | undefined): string | undefine
 // on file, and the qualifications listed for the clinic's doctors don't include a
 // dermatology degree. If that changes, narrow the patterns rather than re-adding copy.
 const UNSUPPORTED_CLAIM =
-  /\b(?:US\s+)?FDA\b|\bNABH\b|\bIADVL\b|\bISO\s*(?:9001|certified|compliant)|\bbest\s+(?:aesthetic|skin|hair|derm|clinic|doctor|cosmetic)|(?:#|\bno\.?\s*)1\b|\bnumber one\b|\bcontentment\b|\bpainless\b|\bguarantee[ds]?\b|\bproven\b|\bthousands of\b|\btrusted by thousands\b|\b(?:lasting|long-lasting|permanent)\s+results\b|\breal\s+results\b|\bflawless\b|\bzero\s+downtime\b|\blimited[-\s]time\b|\bup to \d+\s*%|\b\d[\d,.]*\s*k\+?\s*(?:successful|procedures|subscribers)/i;
+  /\b(?:US\s+)?FDA\b|\bNABH\b|\bIADVL\b|\bISO\s*(?:9001|certified|compliant)|\bbest\s+(?:aesthetic|skin|hair|derm|clinic|doctor|cosmetic)|(?:#|\bno\.?\s*)1\b|\bnumber one\b|\bcontentment\b|\b(?:global|international|world)\s+safety\s+(?:regulations?|standards?|norms|protocols?)\b|\bpainless\b|\bguarantee[ds]?\b|\bproven\b|\bthousands of\b|\btrusted by thousands\b|\b(?:lasting|long-lasting|permanent)\s+results\b|\breal\s+results\b|\bflawless\b|\bzero\s+downtime\b|\blimited[-\s]time\b|\bup to \d+\s*%|\b\d[\d,.]*\s*k\+?\s*(?:successful|procedures|subscribers)/i;
 
 export function hasUnsupportedClaim(text: string | undefined | null): boolean {
   const withoutDisclaimers = (text ?? '').replace(/\b(?:no|not|never|cannot|can't)\b[^.]{0,40}\bguarantee[ds]?\b/gi, '');

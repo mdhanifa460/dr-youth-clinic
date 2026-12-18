@@ -75,13 +75,13 @@ describe('withLiveStats', () => {
 
 describe('hasUnsupportedClaim', () => {
   it('catches regulatory, accreditation, superlative and outcome claims', () => {
-    for (const text of ['US FDA Endorsed Equipment', 'NABH Compliant', 'IADVL Member', 'ISO Certified', 'the best aesthetic clinic in India', 'Virtually painless', 'Clinically proven', 'natural, lasting results', 'Save up to 50%', 'Limited-time deals', '10k+ Successful Procedures', '10K+ subscribers']) {
+    for (const text of ['US FDA Endorsed Equipment', 'NABH Compliant', 'IADVL Member', 'ISO Certified', 'the best aesthetic clinic in India', 'Virtually painless', 'Clinically proven', 'natural, lasting results', 'Save up to 50%', 'Limited-time deals', '10k+ Successful Procedures', '10K+ subscribers', 'Global Safety  Regulations', 'International safety standards']) {
       expect(hasUnsupportedClaim(text), text).toBe(true);
     }
   });
 
   it('leaves ordinary copy and honest disclaimers alone', () => {
-    for (const text of ['Your best self', 'Results vary and no outcome is guaranteed', 'Personalised treatment plans', 'Skin and hair care']) {
+    for (const text of ['Your best self', 'Results vary and no outcome is guaranteed', 'Personalised treatment plans', 'Skin and hair care', 'Strict hygiene and safety protocols']) {
       expect(hasUnsupportedClaim(text), text).toBe(false);
     }
   });
