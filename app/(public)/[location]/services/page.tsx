@@ -119,6 +119,7 @@ export default async function ServicesHubPage(props: PageProps) {
             <h1 className="text-5xl md:text-[64px] font-headline font-extrabold leading-[1.05] mb-6 tracking-tight">
               {siteConfig.servicesHubHeadline}<br />
               <span className="text-bronze">{siteConfig.servicesHubHeadlineAccent}</span>
+              <span className="block mt-4 text-2xl md:text-3xl leading-snug tracking-normal">Skin, hair and laser treatments in {loc.name}</span>
             </h1>
             <p className="text-[17px] text-white/65 max-w-lg leading-relaxed mb-10">
               {heroDescription}

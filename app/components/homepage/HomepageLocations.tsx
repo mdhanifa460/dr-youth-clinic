@@ -51,7 +51,7 @@ function getOpenStatus(hours: { day: string; hours: string }[]): { isOpen: boole
       const open  = toM(+m[1], +m[2], m[3]);
       const close = toM(+m[4], +m[5], m[6]);
       if (mins >= open && mins < close) return { isOpen: true,  text: 'Open Now' };
-      if (mins < open)                  return { isOpen: false, text: 'Opens Soon' };
+      if (mins < open)                  return { isOpen: false, text: `Opens at ${+m[1]}:${m[2]} ${m[3].toUpperCase()}` };
       return { isOpen: false, text: 'Closed' };
     }
   } catch {}

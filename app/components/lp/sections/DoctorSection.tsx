@@ -16,6 +16,10 @@ interface DoctorData {
   ctaText?: string;
 }
 
+export function isPlaceholderDoctor(name: string | undefined): boolean {
+  return !name?.trim() || /^dr\.?\s*(?:name|expert)$/i.test(name.trim());
+}
+
 export default function DoctorSection({
   data,
   formAnchorId = 'lp-form',
@@ -25,9 +29,9 @@ export default function DoctorSection({
 }) {
   const {
     photo,
-    name = 'Dr. Expert',
+    name = '',
     qualification = '',
-    experience = '20 Years',
+    experience = '',
     bio = '',
     location,
     specialties,
@@ -36,13 +40,8 @@ export default function DoctorSection({
     ctaText,
   } = data;
 
-  const bullets =
-    achievements && achievements.length
-      ? achievements
-      : [`${experience} Experience`, 'Expert in Hair Restoration', '5000+ Successful Treatments'];
-
-  const testimonial =
-    quote || 'PRP therapy is a breakthrough in natural hair restoration — safe, effective, and completely non-surgical.';
+  // Only what was entered for this doctor: no invented figures or quotes.
+  const bullets = achievements?.filter((a) => a?.trim()) ?? [];
 
   const shortName = name.split(' ').slice(0, 2).join(' ');
 
@@ -54,6 +53,9 @@ export default function DoctorSection({
       transition: { duration: 0.5, delay: i * 0.1, ease: 'easeOut' as const },
     }),
   };
+
+  // The template's "Dr. Name" was never replaced with a real doctor.
+  if (isPlaceholderDoctor(name)) return null;
 
   return (
     <section className="bg-primary py-14 md:py-20 relative overflow-hidden">
@@ -86,9 +88,11 @@ export default function DoctorSection({
                 </div>
               )}
               {/* credential ribbon */}
-              <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-champagne text-primary text-xs font-extrabold px-5 py-2 rounded-full shadow-lg whitespace-nowrap">
-                {experience} Experience
-              </div>
+              {experience && (
+                <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-champagne text-primary text-xs font-extrabold px-5 py-2 rounded-full shadow-lg whitespace-nowrap">
+                  {experience} Experience
+                </div>
+              )}
             </div>
             {/* signature watermark */}
             <p className="mt-9 text-white/40 text-xl font-signature italic" style={{ fontFamily: 'cursive' }}>
@@ -188,7 +192,7 @@ export default function DoctorSection({
               ))}
             </motion.ul>
 
-            <motion.div
+            {quote?.trim() && <motion.div
               custom={5}
               variants={rightItem}
               initial="hidden"
@@ -197,9 +201,9 @@ export default function DoctorSection({
               className="mt-6 bg-champagne/15 border border-champagne/30 rounded-2xl p-5"
             >
               <Quote size={20} className="text-bronze mb-2" />
-              <p className="text-white/90 italic text-sm md:text-base leading-relaxed">{testimonial}</p>
+              <p className="text-white/90 italic text-sm md:text-base leading-relaxed">{quote}</p>
               <p className="text-bronze text-xs font-bold mt-2.5">— {name}</p>
-            </motion.div>
+            </motion.div>}
 
             <motion.button
               custom={6}

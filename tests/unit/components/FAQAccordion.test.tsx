@@ -28,20 +28,26 @@ describe('FAQAccordion', () => {
 
   it('shows first answer open by default', () => {
     render(<FAQAccordion data={mockData} />);
-    expect(screen.getByText('Yes, it is safe when performed by a certified dermatologist.')).toBeInTheDocument();
+    expect(screen.getByText('Yes, it is safe when performed by a certified dermatologist.')).toBeVisible();
   });
 
   it('opens another question when clicked', () => {
     render(<FAQAccordion data={mockData} />);
     fireEvent.click(screen.getByText('How many sessions do I need?'));
-    expect(screen.getByText('Typically 6-8 sessions for laser hair removal.')).toBeInTheDocument();
+    expect(screen.getByText('Typically 6-8 sessions for laser hair removal.')).toBeVisible();
+  });
+
+  it('keeps closed answers in the page, hidden, so Google can read them', () => {
+    render(<FAQAccordion data={mockData} />);
+    expect(screen.getByText('Yes, 0% EMI on select cards.')).toBeInTheDocument();
+    expect(screen.getByText('Yes, 0% EMI on select cards.')).not.toBeVisible();
   });
 
   it('closes open question when clicked again', () => {
     render(<FAQAccordion data={mockData} />);
     const firstQuestion = screen.getByText('Is laser treatment safe?');
     fireEvent.click(firstQuestion);
-    expect(screen.queryByText('Yes, it is safe when performed by a certified dermatologist.')).not.toBeInTheDocument();
+    expect(screen.getByText('Yes, it is safe when performed by a certified dermatologist.')).not.toBeVisible();
   });
 
   it('renders view all link pointing to /faqs', () => {

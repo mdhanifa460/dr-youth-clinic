@@ -443,6 +443,7 @@ export async function renderBlogDetailPage(slug: string, location?: string) {
           consultationFree={siteConfig.consultationFree}
           consultationCta={siteConfig.consultationCta}
           publicWhatsApp={siteConfig.publicWhatsApp}
+          location={location}
         />
       </div>
     </>

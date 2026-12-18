@@ -288,40 +288,27 @@ export default function HeroSection({ data, slug, consultationFree }: { data: He
         <div className="grid lg:grid-cols-[3fr_2fr] gap-10 lg:gap-12 items-center">
           {/* ── Left column ── */}
           <div>
-            <motion.div
-              custom={0}
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, margin: '-80px' }}
-              className="inline-flex items-center gap-2 bg-champagne/20 border border-champagne/40 text-bronze text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-5 backdrop-blur-sm"
+            {/* Not animated: the headline is what visitors wait for, and fading it in
+                after the scripts load made the page feel seconds slower on phones. */}
+            <div
+              className="inline-flex items-center gap-2 bg-champagne/20 border border-champagne/40 text-champagne text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-5 backdrop-blur-sm"
             >
               <span className="w-2 h-2 rounded-full bg-champagne inline-block" />
               {badge}
-            </motion.div>
+            </div>
 
-            <motion.h1
-              custom={1}
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, margin: '-80px' }}
+            <h1
               className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold text-white leading-[1.1]"
             >
               {headline}{' '}
-              <span className="text-bronze">{headlineAccent}</span>
-            </motion.h1>
+              <span className="text-champagne">{headlineAccent}</span>
+            </h1>
 
-            <motion.p
-              custom={2}
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, margin: '-80px' }}
+            <p
               className="mt-5 text-base md:text-lg text-white/80 leading-relaxed max-w-xl"
             >
               {description}
-            </motion.p>
+            </p>
 
             <motion.div
               custom={3}
@@ -429,6 +416,8 @@ export default function HeroSection({ data, slug, consultationFree }: { data: He
                         value={form.name}
                         onChange={(e) => set('name', e.target.value)}
                         placeholder={namePlaceholder}
+                        aria-label="Full name"
+                        autoComplete="name"
                         required
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                       />
@@ -438,6 +427,8 @@ export default function HeroSection({ data, slug, consultationFree }: { data: He
                         onChange={(e) => set('phone', e.target.value)}
                         onBlur={sendPartial}
                         placeholder={phonePlaceholder}
+                        aria-label="Mobile number"
+                        autoComplete="tel"
                         required
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                       />
@@ -455,11 +446,14 @@ export default function HeroSection({ data, slug, consultationFree }: { data: He
                         onChange={(e) => set('email', e.target.value)}
                         onBlur={sendPartial}
                         placeholder={emailPlaceholder}
+                        aria-label="Email address"
+                        autoComplete="email"
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                       />
                       <select
                         value={form.concern}
                         onChange={(e) => set('concern', e.target.value)}
+                        aria-label="Your concern"
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                       >
                         <option value="">{concernPlaceholder}</option>

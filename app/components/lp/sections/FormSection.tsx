@@ -271,13 +271,14 @@ export default function FormSection({
                   const fullWidth = field.type === 'textarea' || field.type === 'select' || field.type === 'email';
                   return (
                     <div key={field.id} className={fullWidth ? 'sm:col-span-2' : ''}>
-                      <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">
+                      <label htmlFor={`lp-field-${field.id}`} className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">
                         {field.label}
                         {field.required && <span className="text-red-500 ml-0.5">*</span>}
                       </label>
 
                       {field.type === 'textarea' ? (
                         <textarea
+                          id={`lp-field-${field.id}`}
                           value={form[field.id] || ''}
                           onChange={(e) => set(field.id, e.target.value)}
                           placeholder={field.placeholder}
@@ -287,6 +288,7 @@ export default function FormSection({
                         />
                       ) : field.type === 'select' ? (
                         <select
+                          id={`lp-field-${field.id}`}
                           value={form[field.id] || ''}
                           onChange={(e) => set(field.id, e.target.value)}
                           required={field.required}
@@ -300,6 +302,7 @@ export default function FormSection({
                       ) : (
                         <input
                           type={field.type}
+                          id={`lp-field-${field.id}`}
                           value={form[field.id] || ''}
                           onChange={(e) => set(field.id, e.target.value)}
                           onBlur={sendPartial}

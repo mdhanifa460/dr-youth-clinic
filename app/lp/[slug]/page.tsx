@@ -3,7 +3,9 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { connectDB } from '@/app/lib/mongodb';
 import { LandingPage } from '@/app/models/LandingPage';
+import { pageTitle } from '@/app/lib/seoText';
 import { getSiteConfig } from '@/app/lib/siteConfig';
+import ContactClickTracker from '@/app/components/ContactClickTracker';
 import { consultationWording } from '@/app/lib/consultationWording';
 import { getAnalyticsConfig } from '@/app/lib/analyticsConfig';
 import LpRenderer from '@/app/components/lp/LpRenderer';
@@ -44,7 +46,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
     const { seo, title } = consultationWording({ seo: lp.seo ?? {}, title: lp.title }, (await getSiteConfig()).consultationFree);
     return {
-      title: seo.title || title || 'DR Youth Clinic',
+      title: pageTitle(seo.title || title),
       description: seo.description || 'Expert skin, hair, and laser treatments at DR Youth Clinic.',
       keywords: seo.keywords || undefined,
       openGraph: seo.ogImage
@@ -174,6 +176,7 @@ export default async function LandingPagePublic(props: Props) {
       )}
 
       <HomepageOfferSplash banner={splashBanner} page="landing" />
+      {!isPreview && <ContactClickTracker branch={locationData.city} />}
 
       {/* Site-wide GTM (skip in preview — admin previews aren't real visits) */}
       {!isPreview && <GtmScript analytics={analytics} />}

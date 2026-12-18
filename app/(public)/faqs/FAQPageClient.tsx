@@ -329,6 +329,7 @@ export default function FAQPageClient({
                         >
                           <button
                             className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+                            aria-expanded={isOpen}
                             onClick={() => toggle(id)}
                           >
                             <span className="font-semibold text-primary text-sm leading-snug flex-1 pr-2">
@@ -342,8 +343,8 @@ export default function FAQPageClient({
                               {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                             </span>
                           </button>
-                          {isOpen && (
-                            <div className="px-5 pb-5">
+                          {/* Always in the HTML, so Google can read every answer. */}
+                            <div hidden={!isOpen} className="px-5 pb-5">
                               <div className="border-t border-gray-100 pt-4">
                                 <p className="text-gray-600 text-sm leading-relaxed">{item.answer}</p>
                                 <Link
@@ -354,7 +355,6 @@ export default function FAQPageClient({
                                 </Link>
                               </div>
                             </div>
-                          )}
                         </div>
                       );
                     })}

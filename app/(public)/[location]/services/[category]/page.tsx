@@ -200,7 +200,7 @@ export default async function CategoryPage(props: PageProps) {
               <span className="text-5xl md:text-6xl">{meta.icon}</span>
               <div>
                 <h1 className="text-4xl md:text-5xl font-headline font-extrabold leading-tight tracking-tight">
-                  {meta.label}
+                  {meta.label} in {city}
                 </h1>
                 {services.length > 0 && (
                   <span

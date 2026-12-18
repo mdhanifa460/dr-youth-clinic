@@ -32,7 +32,6 @@ const ICON_MAP: Record<string, typeof Users> = {
 
 const DEFAULT_STATS: StatItem[] = [
   { icon: 'clock', value: '9+', label: 'Years Experience' },
-  { icon: 'stethoscope', value: '10+', label: 'Expert Doctors' },
 ];
 
 function AnimatedNumber({ raw, start }: { raw: string; start: boolean }) {
@@ -77,7 +76,6 @@ export default function TrustBarSection({ data }: { data: TrustBarData }) {
       { icon: 'clock', value: data.years || '9+', label: 'Years Experience' },
       { icon: 'activity', value: '50,000+', label: 'Treatments Done' },
       { icon: 'star', value: `${data.googleRating || data.rating || '4.9'}/5`, label: 'Google Rating' },
-      { icon: 'stethoscope', value: '10+', label: 'Expert Doctors' },
     ];
   }
   if (!stats.length) stats = DEFAULT_STATS;

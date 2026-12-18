@@ -60,21 +60,15 @@ export const PREDEFINED_EVENTS: PredefinedEventDef[] = [
     name: "whatsapp_click",
     category: "engagement",
     description: "Visitor tapped a WhatsApp contact CTA.",
-    params: ["source"],
-    sources: [
-      "app/components/MobileStickyBar.tsx",
-      "app/components/lp/StickyCta.tsx",
-    ],
+    params: ["source", "page_path", "branch", "location"],
+    sources: ["app/components/ContactClickTracker.tsx"],
   },
   {
     name: "call_click",
     category: "engagement",
     description: "Visitor tapped a phone/call CTA.",
-    params: ["source"],
-    sources: [
-      "app/components/MobileStickyBar.tsx",
-      "app/components/lp/StickyCta.tsx",
-    ],
+    params: ["source", "page_path", "branch", "location"],
+    sources: ["app/components/ContactClickTracker.tsx"],
   },
   {
     name: "migration_session",

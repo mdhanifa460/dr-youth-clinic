@@ -91,6 +91,13 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   };
 }
 
+// Several results share a short title ("Lip Filler"), so the heading says what
+// the page is and where.
+function resultHeading(title: string, city: string | null) {
+  const what = /before|after|result|transformation/i.test(title) ? title : `${title}: Before & After`;
+  return city && !title.toLowerCase().includes(city.toLowerCase()) ? `${what} in ${city}` : what;
+}
+
 function branchName(branch?: string) {
   if (!branch || branch === 'all') return null;
   return locations[branch]?.name ?? branch;
@@ -161,7 +168,7 @@ export default async function ResultDetailPage(props: { params: Promise<{ slug: 
               </span>
             )}
             <h1 className="text-3xl md:text-5xl font-headline font-extrabold leading-tight tracking-tight mb-3">
-              {result.title}
+              {resultHeading(result.title, branchName(result.branch))}
             </h1>
             {result.description && (
               <p className="text-white/70 text-base md:text-lg max-w-2xl leading-relaxed mb-6">{result.description}</p>

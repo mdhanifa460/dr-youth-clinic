@@ -108,12 +108,12 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const description = metaDescription(
     story.seoDescription, story.description,
     slideText ? `${story.title}: ${slideText}` : '',
-    `${story.title} — a web story from DR Youth Clinic.`,
+    `${story.title} explained in a short web story from DR Youth Clinic, with clinics in Chennai, Bangalore, Coimbatore and Kochi.`,
   );
   const image = story.coverImage?.url;
   return {
     ...(isPlaceholderStory({ title: story.title, slug: params.slug }) ? { robots: { index: false, follow: true } } : {}),
-    title: pageTitle(title),
+    title: pageTitle(title.trim().length < 15 ? `${title.trim()} – Web Story` : title),
     description,
     alternates: { canonical: `${SITE_URL}/web-stories/${params.slug}` },
     openGraph: {

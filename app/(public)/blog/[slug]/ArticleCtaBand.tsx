@@ -1,18 +1,23 @@
 'use client';
 
 import Link from 'next/link';
-import { Sparkles, Calendar, MessageCircle } from 'lucide-react';
+import { Sparkles, Calendar, MessageCircle, MapPin } from 'lucide-react';
+import { locations } from '@/app/data/locations';
 import { useBranchWhatsApp, toWaLink } from '@/app/lib/useBranchWhatsApp';
 
 export default function ArticleCtaBand({
   consultationFree,
   consultationCta,
   publicWhatsApp,
+  location,
 }: {
   consultationFree: boolean;
   consultationCta: string;
   publicWhatsApp?: string;
+  /** Set on a city's copy of the post: link that clinic only. */
+  location?: string;
 }) {
+  const clinics = location && locations[location] ? [[location, locations[location]] as const] : Object.entries(locations);
   // Branch-aware — /blog isn't location-scoped, resolves from pathname/
   // cookie detection only, same as MobileStickyBar/TopBar/Footer.
   const branchWhatsApp = useBranchWhatsApp(publicWhatsApp || '');
@@ -30,7 +35,7 @@ export default function ArticleCtaBand({
           <Link href="/skin-quiz" className="inline-flex items-center gap-2 bg-white/10 text-white border border-white/20 px-6 py-3.5 rounded-2xl font-semibold text-sm hover:bg-white/20 transition">
             <Sparkles size={15} /> Start Clinical Intake
           </Link>
-          <Link href="/book" className="inline-flex items-center gap-2 bg-champagne text-primary px-6 py-3.5 rounded-2xl font-extrabold text-sm hover:-translate-y-0.5 transition shadow-lg">
+          <Link href={location ? `/book?location=${location}` : '/book'} className="inline-flex items-center gap-2 bg-champagne text-primary px-6 py-3.5 rounded-2xl font-extrabold text-sm hover:-translate-y-0.5 transition shadow-lg">
             <Calendar size={15} /> {consultationCta}
           </Link>
           {waHref && (
@@ -39,6 +44,13 @@ export default function ArticleCtaBand({
             </a>
           )}
         </div>
+        <nav aria-label="Our clinics" className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          {clinics.map(([key, clinic]) => (
+            <Link key={key} href={`/${key}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-white/80 underline-offset-4 hover:text-white hover:underline">
+              <MapPin size={14} aria-hidden="true" /> {clinic.name} clinic
+            </Link>
+          ))}
+        </nav>
       </div>
     </section>
   );

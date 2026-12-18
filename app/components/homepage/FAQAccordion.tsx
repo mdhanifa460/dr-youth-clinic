@@ -37,6 +37,7 @@ export default function FAQAccordion({ data }: { data: any }) {
             >
               <button
                 className="min-h-14 w-full flex items-center justify-between px-4 sm:px-5 py-4 text-left"
+                aria-expanded={open === i}
                 onClick={() => setOpen(open === i ? null : i)}
               >
                 <span className="font-semibold text-primary text-sm pr-4">{faq.question}</span>
@@ -44,11 +45,10 @@ export default function FAQAccordion({ data }: { data: any }) {
                   +
                 </span>
               </button>
-              {open === i && (
-                <div className="px-5 pb-5">
-                  <p className="text-gray-600 text-sm leading-relaxed">{faq.answer}</p>
-                </div>
-              )}
+              {/* Always in the HTML, so Google can read every answer. */}
+              <div hidden={open !== i} className="px-5 pb-5">
+                <p className="text-gray-600 text-sm leading-relaxed">{faq.answer}</p>
+              </div>
             </div>
           ))}
         </div>

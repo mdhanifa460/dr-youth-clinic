@@ -48,7 +48,7 @@ const SECTION_DEFAULTS: Record<string, any> = {
   process: {
     headline: 'Your Treatment Journey',
     steps: [
-      { number: 1, title: 'Consultation', description: 'Free skin analysis' },
+      { number: 1, title: 'Consultation', description: 'Skin and hair assessment' },
       { number: 2, title: 'Treatment Plan', description: 'Customised protocol' },
       { number: 3, title: 'Treatment', description: 'Expert-administered' },
       { number: 4, title: 'Results', description: 'Visible improvement' },
@@ -56,10 +56,10 @@ const SECTION_DEFAULTS: Record<string, any> = {
   },
   doctor: {
     photo: '',
-    name: 'Dr. Name',
-    qualification: 'MBBS, MD Dermatology',
-    experience: '15 Years',
-    bio: 'Expert dermatologist.',
+    name: '',
+    qualification: '',
+    experience: '',
+    bio: '',
     specialties: ['Skin', 'Hair', 'Laser'],
   },
   reviews: { headline: 'What Our Patients Say', reviews: [] },
