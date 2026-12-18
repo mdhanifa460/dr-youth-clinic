@@ -75,7 +75,7 @@ describe('withLiveStats', () => {
 
 describe('hasUnsupportedClaim', () => {
   it('catches regulatory, accreditation, superlative and outcome claims', () => {
-    for (const text of ['US FDA Endorsed Equipment', 'NABH Compliant', 'IADVL Member', 'ISO Certified', 'the best aesthetic clinic in India', 'Virtually painless', 'Clinically proven', 'natural, lasting results', 'Save up to 50%', 'Limited-time deals', '10k+ Successful Procedures', '10K+ subscribers', 'Global Safety  Regulations', 'International safety standards']) {
+    for (const text of ['US FDA Endorsed Equipment', 'NABH Compliant', 'IADVL Member', 'ISO Certified', 'the best aesthetic clinic in India', 'Virtually painless', 'Clinically proven', 'natural, lasting results', 'Save up to 50%', 'Limited-time deals', '10k+ Successful Procedures', '10K+ subscribers', 'Global Safety  Regulations', 'International safety standards', 'our clinics blend world class technology', 'World-class care', 'a space that puts you instantly at ease']) {
       expect(hasUnsupportedClaim(text), text).toBe(true);
     }
   });
@@ -128,5 +128,15 @@ describe('scrubClaims', () => {
       ctaHref: '/best-aesthetic-clinic',
       image: { url: 'https://example.com/fda.jpg' },
     });
+  });
+});
+
+describe('homepage hero slide', () => {
+  it('drops only the description making the claim, so the hero falls back to its default', () => {
+    const hero = { slides: [{ badge: 'Designed for Your Comfort', headline: 'Skin & Hair Clinic in', highlightText: 'Chennai', description: 'Clean, modern, and thoughtfully designed, our clinics blend world class technology with a space that puts you instantly at ease.', ctaPrimary: { text: 'Book Consultation', href: '/book' } }] };
+    const [slide] = scrubClaims(hero).slides as Record<string, unknown>[];
+    expect(slide.description).toBeUndefined();
+    expect(slide.headline).toBe('Skin & Hair Clinic in');
+    expect(slide.badge).toBe('Designed for Your Comfort');
   });
 });
