@@ -1,8 +1,11 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  // Public pages only. Admin screens get their own utilities from
+  // tailwind.admin.config.js (app/admin/admin-utilities.css), so visitors
+  // no longer download about 38 KB of Admin-only styles.
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
-    "./app/components/**/*.{js,ts,jsx,tsx}",
+    "!./app/admin/**",
   ],
   theme: {
     extend: {

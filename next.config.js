@@ -5,6 +5,9 @@ const nextConfig = {
   // adds hundreds of KB to the server bundle unnecessarily.
   serverExternalPackages: ['mongoose', 'cloudinary'],
   experimental: {
+    // CSS goes inside each page instead of a separate file, so the first paint
+    // no longer waits for a second download on slow phones.
+    inlineCss: true,
     // Admin pages are always dynamic — never serve stale segments from the
     // client-side router cache. Public pages still get the 300s default.
     staleTimes: {

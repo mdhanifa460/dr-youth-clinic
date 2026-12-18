@@ -1,3 +1,4 @@
+import "./admin-utilities.css";
 import "./admin-theme.css";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";

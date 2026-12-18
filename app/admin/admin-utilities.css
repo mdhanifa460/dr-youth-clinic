@@ -1,0 +1,4 @@
+/* Tailwind utilities for the Admin screens. The public stylesheet
+   (app/globals.css + tailwind.config.js) leaves Admin-only classes out. */
+@config "../../tailwind.admin.config.js";
+@tailwind utilities;
