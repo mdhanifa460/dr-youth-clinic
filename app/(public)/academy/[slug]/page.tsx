@@ -10,7 +10,7 @@ import { Video } from '@/app/models/Video';
 import '@/app/models/Doctor';
 import '@/app/models/Service';
 import VideoPlayer from './VideoPlayer';
-import { VideoObjectSchema } from '@/app/components/SchemaMarkup';
+import { BreadcrumbSchema, VideoObjectSchema } from '@/app/components/SchemaMarkup';
 import { pageTitle, metaDescription } from '@/app/lib/seoText';
 
 export const revalidate = 300;
@@ -115,20 +115,30 @@ export default async function VideoDetailPage(props: PageProps) {
     ? await getJourneyVideos(video.journeyKey)
     : await getCategoryVideos(video.category, String(video._id));
   const isJourney = Boolean(video.journeyKey) && related.length > 1;
+  // Google needs a thumbnail for video results; YouTube always has one, so a video
+  // saved without its own still gets structured data.
+  const videoThumb = video.thumbnail?.url || (video.platform !== 'instagram' && video.youtubeId ? `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg` : '');
 
   return (
     <div className="bg-canvas min-h-screen pb-24 lg:pb-16">
-      {video.thumbnail?.url && (
+      {videoThumb && (
         <VideoObjectSchema
           title={video.title}
           description={video.metaDescription || video.aiSummary || video.title}
           slug={video.slug}
-          thumbnailUrl={video.thumbnail.url}
+          thumbnailUrl={videoThumb}
           uploadDate={new Date(video.createdAt).toISOString()}
           duration={video.duration}
           embedUrl={video.platform === 'instagram' ? (video.instagramUrl || '') : `https://www.youtube.com/embed/${video.youtubeId}`}
         />
       )}
+      <BreadcrumbSchema
+        items={[
+          { name: 'Home', url: SITE_URL },
+          { name: 'Video Academy', url: `${SITE_URL}/academy` },
+          { name: video.title, url: `${SITE_URL}/academy/${video.slug}` },
+        ]}
+      />
       {/* Breadcrumb */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-2">
         <nav className="flex items-center gap-1.5 text-xs text-gray-500">
