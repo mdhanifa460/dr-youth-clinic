@@ -74,10 +74,10 @@ const getLayoutSections = unstable_cache(
       const byKey = Object.fromEntries(sections.map((s) => [s.sectionKey, s]));
       return {
         topbar: {
-          data: scrubClaims(byKey.topbar?.data ?? HOMEPAGE_DEFAULTS.topbar.data),
+          data: byKey.topbar?.data ?? HOMEPAGE_DEFAULTS.topbar.data,
           visible: byKey.topbar?.visible ?? true,
         },
-        footer: scrubClaims(byKey.footer?.data ?? HOMEPAGE_DEFAULTS.footer.data),
+        footer: byKey.footer?.data ?? HOMEPAGE_DEFAULTS.footer.data,
       };
     } catch {
       return {
@@ -104,7 +104,8 @@ export default async function PublicLayout({
     getBranchContacts(),
   ]);
 
-  const { topbar, footer } = consultationWording(savedLayout, siteConfig.consultationFree);
+  // Filtered after the cache, so claim filter changes apply as soon as they deploy.
+  const { topbar, footer } = consultationWording({ ...savedLayout, topbar: { ...savedLayout.topbar, data: scrubClaims(savedLayout.topbar.data) }, footer: scrubClaims(savedLayout.footer) }, siteConfig.consultationFree);
 
   const whatsappLink = topbar.data?.socialLinks?.find(
     (s: any) => s.platform === "whatsapp"

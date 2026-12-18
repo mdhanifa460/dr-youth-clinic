@@ -173,7 +173,7 @@ const getCachedSections = unstable_cache(
         sectionData: Object.fromEntries(
           raw.map((s) => [
             s.sectionKey,
-            scrubClaims(normalizeLegacyImageUrls({ ...s.data, visible: s.visible })),
+            normalizeLegacyImageUrls({ ...s.data, visible: s.visible }),
           ])
         ),
         sectionOrder: raw
@@ -498,7 +498,9 @@ const SECTION_COMPONENTS: Record<string, React.ComponentType<{ data: any }>> = {
 
 export default async function Home() {
   const [{ sectionData: savedSections, sectionOrder }, { showBeforeAfterOnPublic, consultationFree }] = await Promise.all([getCachedSections(), getSiteConfig()]);
-  const sectionData: typeof savedSections = consultationWording(savedSections, consultationFree);
+  // Claims are filtered after the cache, so a filter change applies on the next deploy
+  // instead of waiting for a cache entry an older deployment saved.
+  const sectionData: typeof savedSections = consultationWording(scrubClaims(savedSections), consultationFree);
   const publicSectionOrder = sortPublicSections(sectionOrder);
 
   const testimonialsConfig = publicSectionOrder.find((s) => s.key === 'testimonials' && s.visible);

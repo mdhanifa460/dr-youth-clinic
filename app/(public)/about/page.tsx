@@ -43,7 +43,7 @@ const getCachedAboutSections = unstable_cache(
       await connectDB();
       const s = await HomepageSection.findOne({ sectionKey: 'about_page' } as any).lean() as any;
       const sections = s?.data?.sections;
-      return Array.isArray(sections) && sections.length ? scrubClaims(sections) : makeDefaultAboutSections();
+      return Array.isArray(sections) && sections.length ? sections : makeDefaultAboutSections();
     } catch {
       return makeDefaultAboutSections();
     }
@@ -119,7 +119,7 @@ async function getGeneralFaqs() {
 
 export default async function AboutPage() {
   const [savedSections, { consultationCta, consultationFree, showBeforeAfterOnPublic }, doctors, testimonialsData, savedFaqs] = await Promise.all([
-    getCachedAboutSections(),
+    getCachedAboutSections().then((s) => scrubClaims(s)),  // after the cache, so filter changes apply on deploy
     getSiteConfig(),
     getFeaturedDoctors(),
     getTestimonialsData(),

@@ -47,7 +47,8 @@ const summaryOf = (s: any): string => {
  */
 export async function getExploreCatalogue(): Promise<ExploreCatalogue | null> {
   try {
-    return await getCachedCatalogue();
+    // Claims are filtered after the cache, so filter changes apply as soon as they deploy.
+    return scrubClaims(await getCachedCatalogue());
   } catch {
     return null;
   }
@@ -93,7 +94,7 @@ const getCachedCatalogue = unstable_cache(
         slugByCity,
       });
     }
-    return scrubClaims({
+    return ({
       categories: (categories as any[]).map((c) => ({ slug: c.slug as string, label: c.label as string })),
       treatments,
     });
