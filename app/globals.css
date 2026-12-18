@@ -1039,3 +1039,11 @@ p {
   z-index: -1;
   background: linear-gradient(180deg, color-mix(in srgb, var(--sp-bg2) 72%, transparent), color-mix(in srgb, var(--sp-bg3) 88%, transparent));
 }
+
+/* Homepage sections below the first screen: skip layout and paint until they
+   near the viewport. "auto" remembers each section's real height once shown,
+   so the scrollbar settles. See deferLayoutClass in app/(public)/page.tsx. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

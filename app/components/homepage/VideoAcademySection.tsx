@@ -55,6 +55,8 @@ export default function VideoAcademySection({ data }: { data: Data }) {
                 <img
                   src={featured.thumbnail.url}
                   alt={featured.title}
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               ) : (
@@ -107,7 +109,7 @@ export default function VideoAcademySection({ data }: { data: Data }) {
             >
               <div className="relative aspect-video bg-gray-100">
                 {v.thumbnail?.url ? (
-                  <img src={v.thumbnail.url} alt={v.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <img src={v.thumbnail.url} alt={v.title} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary" />
                 )}

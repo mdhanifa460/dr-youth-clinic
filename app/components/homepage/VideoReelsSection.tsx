@@ -27,8 +27,10 @@ import { toInstagramEmbedUrl } from '@/app/lib/instagramEmbed';
 // rather than silently substituting the site's existing fonts, which
 // would be a restyle. next/font self-hosts these at build time — no
 // runtime Google Fonts request, no CLS.
-const sora = Sora({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--wl-font-sora' });
-const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['500', '600'], variable: '--wl-font-mono' });
+// Not preloaded: this section sits near the bottom of the page, and preloading
+// these fonts made them compete with the stylesheet that gates the first paint.
+const sora = Sora({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--wl-font-sora', display: 'swap', preload: false });
+const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['500', '600'], variable: '--wl-font-mono', display: 'swap', preload: false });
 
 // ─────────────────────────────────────────────────────────────────────────
 // Data model — swap SAMPLE_WATCH_MEDIA for real data later; every other

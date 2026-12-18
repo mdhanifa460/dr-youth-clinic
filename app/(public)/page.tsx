@@ -149,6 +149,16 @@ function sortPublicSections(sections: SectionOrderItem[]) {
   return [...sections].sort((a, b) => a.order - b.order);
 }
 
+// Sections below the first screen skip layout and paint until they near the
+// viewport (.cv-auto in globals.css). On a slow phone the first layout of the
+// whole 14,000 px page took about 0.4 s before anything showed. Sections with
+// full-screen pop-ups stay out: containment would trap a position: fixed modal
+// inside the section.
+const DEFER_LAYOUT_SKIP = new Set(['hero', 'doctors', 'testimonials']);
+function deferLayoutClass(key: string, index: number): string | undefined {
+  return index >= 2 && !DEFER_LAYOUT_SKIP.has(key) ? 'cv-auto' : undefined;
+}
+
 const DEFAULT_SECTIONS = {
   sectionData: Object.fromEntries(
     Object.entries(HOMEPAGE_DEFAULTS).map(([k, v]) => [k, v.data])
@@ -646,7 +656,7 @@ export default async function Home() {
       {publicSectionOrder
         // trust_timeline shows live monthly patient counts; before_after and testimonials are patient endorsements.
         .filter((s) => s.visible && s.key !== 'trust_timeline' && (showBeforeAfterOnPublic || (s.key !== 'before_after' && s.key !== 'testimonials')))
-        .map((s) => {
+        .map((s, i) => {
           // Matching Banner(s) (admin-configured, scheduled/targeted) take
           // over the hero slot when any exist — as a carousel when there's
           // more than one — otherwise the existing HomepageSection-driven
@@ -663,7 +673,7 @@ export default async function Home() {
           // generic {data} every other section component takes.
           if (s.key === 'services') {
             return (
-              <div key={s.key}>
+              <div key={s.key} className={deferLayoutClass(s.key, i)}>
                 <ServicesCards data={enriched[s.key]} location={resolvedLocation} categoryCounts={serviceCategoryCounts} categories={serviceCategories as any} quickServices={quickServices as any} contactPhone={settings.contact?.publicPhone || ''} contactWhatsApp={settings.contact?.publicWhatsApp || ''} />
               </div>
             );
@@ -671,7 +681,7 @@ export default async function Home() {
           const Component = SECTION_COMPONENTS[s.key];
           if (!Component) return null;
           return (
-            <div key={s.key}>
+            <div key={s.key} className={deferLayoutClass(s.key, i)}>
               <Component data={enriched[s.key]} />
             </div>
           );
