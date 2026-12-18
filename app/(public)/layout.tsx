@@ -39,12 +39,28 @@ const getCachedAiConfig = unstable_cache(
     try {
       await connectDB();
       const settings = await getSettings();
-      return settings.ai ?? null;
+      const ai = settings.ai;
+      if (!ai) return null;
+      // Only what the chat widget reads. The rest (system and recommendation
+      // prompts, model, temperature, routing rules) is server-side only and
+      // was being sent to every visitor in the page source.
+      return {
+        enabled: ai.enabled,
+        greeting: ai.greeting,
+        welcomeMessage: ai.welcomeMessage,
+        theme: ai.theme,
+        suggestedQuestions: ai.suggestedQuestions,
+        suggestedQuestionsByBranch: ai.suggestedQuestionsByBranch,
+        quickActions: ai.quickActions,
+        enableBooking: ai.enableBooking,
+        enableWhatsappHandoff: ai.enableWhatsappHandoff,
+        greetingRules: ai.greetingRules,
+      };
     } catch {
       return null;
     }
   },
-  ["public-ai-config"],
+  ["public-ai-config-v2"],
   { revalidate: CACHE_SAFETY_NET_SECONDS, tags: ["settings"] }
 );
 

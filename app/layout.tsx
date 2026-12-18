@@ -9,7 +9,10 @@ import CacheGuard from "@/app/components/CacheGuard";
 // time (no third-party request, no render-blocking Google Fonts link) and
 // exposes them under the exact same CSS variable names those files already
 // reference, so no other file needs to change.
-const bodyFont = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+// Inter is not preloaded: text shows at once in a size-matched fallback (display:
+// swap), and on a slow phone the 50 KB preload competed with the stylesheet that
+// gates the first paint. Manrope stays preloaded for the main heading.
+const bodyFont = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap", preload: false });
 const headlineFont = Manrope({ subsets: ["latin"], variable: "--font-headline", display: "swap" });
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '');
