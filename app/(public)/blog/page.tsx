@@ -38,11 +38,14 @@ const getCachedPosts = unstable_cache(
     const posts = await Blog.find({ active: true } as any)
       .sort({ featured: -1, publishedAt: -1 })
       .limit(200) // admin-authored content, not user-generated — a generous cap, not a real pagination limit (BlogPageClient paginates this list client-side)
+      // Card fields only: the list never shows the article body, and sending it
+      // put about 217 KB of article text into the page's HTML.
+      .select('title slug excerpt category tags coverImage readTime publishedAt featured reviewedByDoctorId targetLocations')
       .populate('reviewedByDoctorId', 'name title photo')
       .lean();
     return JSON.parse(JSON.stringify(posts));
   },
-  ['blog-posts'],
+  ['blog-posts-v2'],
   { revalidate: CACHE_SAFETY_NET_SECONDS, tags: ['blog'] }
 );
 async function getPosts() {

@@ -1060,7 +1060,19 @@ export default async function ServiceDetailPage(props: PageProps) {
         {/* ── RELATED TREATMENTS ── */}
         {related.length > 0 && (
           <RelatedServicesPager
-            related={related.map((r: any) => ({ ...r, effectiveSlug: getEffectiveSlug(r, params.location.toLowerCase()) }))}
+            // Only the card fields: whole service records (descriptions, FAQs, meta
+            // text) made this list about 210 KB of the page's HTML.
+            related={related.map((r: any) => ({
+              _id: String(r._id),
+              name: r.name,
+              category: r.category,
+              location: r.location,
+              urlSlug: r.urlSlug,
+              effectiveSlug: getEffectiveSlug(r, params.location.toLowerCase()),
+              price: r.price,
+              duration: r.duration,
+              heroImage: r.heroImage?.url ? { url: r.heroImage.url } : undefined,
+            }))}
             pageSize={siteConfig.relatedServicesCount}
             catLabel={catLabel}
             cityName={cityName}

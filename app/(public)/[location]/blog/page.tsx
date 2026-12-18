@@ -51,11 +51,14 @@ const getCachedLocationPosts = unstable_cache(
     const posts = await Blog.find({ active: true, targetLocations: location } as any)
       .sort({ featured: -1, publishedAt: -1 })
       .limit(200)
+      // Card fields only: the list never shows the article body, and sending it
+      // put about 217 KB of article text into the page's HTML.
+      .select('title slug excerpt category tags coverImage readTime publishedAt featured reviewedByDoctorId targetLocations')
       .populate('reviewedByDoctorId', 'name title photo')
       .lean();
     return JSON.parse(JSON.stringify(posts));
   },
-  ['blog-posts-by-location'],
+  ['blog-posts-by-location-v2'],
   { revalidate: CACHE_SAFETY_NET_SECONDS, tags: ['blog'] }
 );
 async function getPosts(location: string) {
