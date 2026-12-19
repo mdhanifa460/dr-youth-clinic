@@ -4,6 +4,7 @@ import { Fragment, useEffect, useState, useCallback } from "react";
 import { EXPORT_ALLOWED_ROLES, canAccess, type AdminRole } from "@/app/lib/permissions";
 import ConvertToAppointmentModal from "@/app/admin/components/ConvertToAppointmentModal";
 import ExportModal from "@/app/admin/components/LeadExportModal";
+import WeeklySummary from "./WeeklySummary";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -382,6 +383,13 @@ export default function LeadsClient({
       {/* Leads tab */}
       {activeTab === "leads" && (
         <>
+          <WeeklySummary
+            onShowLeads={(f) => {
+              setFilters({ ...EMPTY_FILTERS, ...f });
+              setPage(1);
+            }}
+          />
+
           {/* Filter panel */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
