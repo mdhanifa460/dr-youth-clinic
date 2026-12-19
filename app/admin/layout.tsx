@@ -82,7 +82,8 @@ function AccessDenied({ module }: { module: string }) {
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = (await headers()).get("x-pathname") ?? "";
-  const isLoginPage = pathname === "/admin/login";
+  const isLoginPage =
+    pathname === "/admin/login" || pathname === "/admin/forgot-password" || pathname === "/admin/reset-password";
 
   if (isLoginPage) {
     return <>{children}</>;

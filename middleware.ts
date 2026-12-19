@@ -257,7 +257,12 @@ export async function middleware(req: NextRequest) {
         : new NextResponse("Not found", { status: 404 });
     }
 
-    if (pathname === "/admin/login" || pathname === "/api/admin/login" || pathname === "/api/admin/login/verify") {
+    if (
+      pathname === "/admin/login" || pathname === "/api/admin/login" || pathname === "/api/admin/login/verify" ||
+      // Forgot password: reached while logged out by definition.
+      pathname === "/admin/forgot-password" || pathname === "/admin/reset-password" ||
+      pathname === "/api/admin/password-reset/request" || pathname === "/api/admin/password-reset/confirm"
+    ) {
       return withPathname(req);
     }
 
