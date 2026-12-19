@@ -11,16 +11,24 @@ const partner = (id: string, extra: Record<string, unknown> = {}) => ({
 
 describe("Partner Finder page", () => {
   const calls: { url: string; body?: any }[] = [];
+  let searchCount = 0;
+  let usage = { used: 10, limit: 300 };
   beforeEach(() => {
     calls.length = 0;
+    searchCount = 0;
+    usage = { used: 10, limit: 300 };
     vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
       const body = init?.body ? JSON.parse(String(init.body)) : undefined;
       calls.push({ url, body });
       const json = (o: unknown) => ({ json: async () => o });
       if (url === "/api/admin/partner-finder") {
-        return json({ success: true, configured: true, canEdit: true, usage: { used: 10, limit: 300 }, branches: PARTNER_BRANCHES, categories: PARTNER_CATEGORIES, countOptions: LEAD_COUNT_OPTIONS, pipeline: { found: 2 } });
+        return json({ success: true, configured: true, canEdit: true, usage, branches: PARTNER_BRANCHES, categories: PARTNER_CATEGORIES, countOptions: LEAD_COUNT_OPTIONS, pipeline: { found: 2 } });
       }
-      if (url.endsWith("/search")) return json({ success: true, partners: [partner("glow"), partner("bloom", { website: "", saved: { id: "s1", status: "contacted" } })], requests: 3, skippedClosed: 1, usage: { used: 13, limit: 300 } });
+      if (url.endsWith("/search")) {
+        const cached = !body.fresh && searchCount++ > 0;
+        return json({ success: true, partners: [partner("glow"), partner("bloom", { website: "", saved: { id: "s1", status: "contacted" } })], requests: cached ? 0 : 3, skippedClosed: 1, cachedAt: cached ? "2026-12-19T06:00:00Z" : null, usage: { used: 13, limit: 300 } });
+      }
+      if (url.endsWith("/opener")) return json({ success: true, text: body.fresh ? "Second draft" : "First draft" });
       if (url.endsWith("/enrich")) return json({ success: true, results: [{ placeId: "glow", reachable: true, emails: ["hello@glow.in"], instagram: "https://instagram.com/glow", facebook: "" }] });
       if (url.endsWith("/prospects")) return json({ success: true, prospect: { id: "new1", status: "found" } });
       return json({ success: false });
@@ -31,10 +39,12 @@ describe("Partner Finder page", () => {
   it("searches, checks websites, then saves a partner", async () => {
     render(<PartnerFinderClient />);
     await screen.findByText("Partner Finder");
-    expect(screen.getByText(/Google requests this month/).textContent).toContain("10");
+    expect(screen.getByText(/This month:/).textContent).toContain("10 of your 300-request cap");
+    expect(screen.getByText(/Uses up to/).textContent).toContain("Uses up to 4 Google requests"); // 20 results, 1 type
 
     fireEvent.click(screen.getByText("Wedding planners & venues"));
     fireEvent.click(screen.getByText("30"));
+    expect(screen.getByText(/Uses up to/).textContent).toContain("Uses up to 6 Google requests"); // ceil(3.75) + 2
     fireEvent.click(screen.getByText("⚡ Find partners"));
 
     await screen.findByText("Studio glow");
@@ -51,6 +61,39 @@ describe("Partner Finder page", () => {
     await screen.findByText("Saved · Found");
     const save = calls.find((c) => c.url.endsWith("/prospects"))!;
     expect(save.body).toMatchObject({ placeId: "glow", branch: "chennai", emails: ["hello@glow.in"] });
+  });
+
+  it("a repeated search shows reused results, and Search again asks Google", async () => {
+    render(<PartnerFinderClient />);
+    fireEvent.click(await screen.findByText("⚡ Find partners"));
+    await screen.findByText("Studio glow");
+    expect(screen.queryByText(/Reused results/)).toBeNull();
+
+    fireEvent.click(screen.getByText("⚡ Find partners"));
+    await screen.findByText(/Reused results from .* no Google requests used/);
+
+    fireEvent.click(screen.getByText("Search again for newest results"));
+    await waitFor(() => expect(calls.filter((c) => c.url.endsWith("/search")).at(-1)?.body.fresh).toBe(true));
+    await waitFor(() => expect(screen.queryByText(/Reused results/)).toBeNull());
+  });
+
+  it("the first draft is reused; Draft again asks for a new one", async () => {
+    render(<PartnerFinderClient />);
+    fireEvent.click(await screen.findByText("⚡ Find partners"));
+    await screen.findByText("Studio glow");
+    fireEvent.click(screen.getAllByText("Write a first message →").at(0)!);
+    fireEvent.click(screen.getByText("✍️ Draft WhatsApp message"));
+    await screen.findByDisplayValue("First draft");
+    expect(calls.filter((c) => c.url.endsWith("/opener")).at(-1)?.body.fresh).toBe(false);
+    fireEvent.click(screen.getByText("↻ Draft WhatsApp again"));
+    await screen.findByDisplayValue("Second draft");
+    expect(calls.filter((c) => c.url.endsWith("/opener")).at(-1)?.body.fresh).toBe(true);
+  });
+
+  it("warns at 80% of the monthly cap", async () => {
+    usage = { used: 250, limit: 300 };
+    render(<PartnerFinderClient />);
+    await screen.findByText(/250 of this month's 300 Google requests are used/);
   });
 
   it("switching branch resets the areas to that branch", async () => {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PartnerBranch, PartnerCategory, PartnerStatus } from "@/app/lib/partnerFinder/catalog";
 import { PARTNER_STATUSES, PARTNER_STATUS_LABELS } from "@/app/lib/partnerFinder/catalog";
 import { partnersToCsv } from "@/app/lib/partnerFinder/csv";
+import { GOOGLE_FREE_MONTHLY_REQUESTS, PARTNER_SEARCH_CACHE_DAYS, maxRequestsFor, usageLevel } from "@/app/lib/partnerFinder/cost";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -106,6 +107,9 @@ function OpenerPanel({ partner, category, branch, whatsapp, email }: {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState<"" | "whatsapp" | "email">("");
   const [note, setNote] = useState("");
+  // A channel drafted once is "Draft again" next time, which asks the AI for
+  // a new version; the first click reuses a saved draft at no AI cost.
+  const [drafted, setDrafted] = useState<{ whatsapp?: boolean; email?: boolean }>({});
 
   const draft = async (channel: "whatsapp" | "email") => {
     setBusy(channel);
@@ -114,11 +118,12 @@ function OpenerPanel({ partner, category, branch, whatsapp, email }: {
       const res = await fetch("/api/admin/partner-finder/opener", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ branch: branch?.slug, categoryKey: partner.categoryKey, name: partner.name, area: partner.area, channel }),
+        body: JSON.stringify({ branch: branch?.slug, categoryKey: partner.categoryKey, name: partner.name, area: partner.area, channel, fresh: Boolean(drafted[channel]) }),
       });
       const json = await res.json();
       if (!json.success) throw new Error(json.message);
       setText(json.text);
+      setDrafted((d) => ({ ...d, [channel]: true }));
     } catch {
       setText(templateOpener(partner, category, branch));
       setNote("AI unavailable — showing a template instead.");
@@ -134,10 +139,10 @@ function OpenerPanel({ partner, category, branch, whatsapp, email }: {
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         <button onClick={() => draft("whatsapp")} disabled={!!busy} className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50">
-          {busy === "whatsapp" ? "Writing…" : "✍️ Draft WhatsApp message"}
+          {busy === "whatsapp" ? "Writing…" : drafted.whatsapp ? "↻ Draft WhatsApp again" : "✍️ Draft WhatsApp message"}
         </button>
         <button onClick={() => draft("email")} disabled={!!busy} className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50">
-          {busy === "email" ? "Writing…" : "✉️ Draft email"}
+          {busy === "email" ? "Writing…" : drafted.email ? "↻ Draft email again" : "✉️ Draft email"}
         </button>
       </div>
       {text && (
@@ -413,6 +418,7 @@ export default function PartnerFinderClient() {
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [results, setResults] = useState<FoundPartner[]>([]);
   const [searchNote, setSearchNote] = useState("");
+  const [cachedAt, setCachedAt] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [onlyMobile, setOnlyMobile] = useState(false);
   const cancelled = useRef(false);
@@ -433,11 +439,13 @@ export default function PartnerFinderClient() {
   const currentBranch = config?.branches.find((b) => b.slug === branch);
   const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-  const run = async () => {
+  // fresh = "Search again": skip results saved in the last 7 days.
+  const run = async (fresh = false) => {
     if (!config || !currentBranch) return;
     cancelled.current = false;
     setError("");
     setSearchNote("");
+    setCachedAt(null);
     setResults([]);
     setPhase("searching");
     let found: FoundPartner[] = [];
@@ -445,14 +453,20 @@ export default function PartnerFinderClient() {
       const res = await fetch("/api/admin/partner-finder/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ branch, areas, categories: cats, count }),
+        body: JSON.stringify({ branch, areas, categories: cats, count, ...(fresh ? { fresh: true } : {}) }),
       });
       const json = await res.json();
       if (!json.success) throw new Error(json.message || "Search failed");
       found = json.partners;
       setResults(found);
+      setCachedAt(json.cachedAt ?? null);
       setConfig((c) => (c ? { ...c, usage: json.usage } : c));
-      setSearchNote(`${found.length} businesses found using ${json.requests} Google request${json.requests === 1 ? "" : "s"}${json.skippedClosed ? `; ${json.skippedClosed} closed ones left out` : ""}.`);
+      const closed = json.skippedClosed ? `; ${json.skippedClosed} closed ones left out` : "";
+      setSearchNote(
+        json.cachedAt
+          ? `${found.length} businesses${closed}.`
+          : `${found.length} businesses found using ${json.requests} Google request${json.requests === 1 ? "" : "s"}${closed}.`
+      );
     } catch (e: any) {
       setError(e.message);
       setPhase("idle");
@@ -508,6 +522,8 @@ export default function PartnerFinderClient() {
   const pipelineTotal = Object.values(config.pipeline).reduce((s, n) => s + (n ?? 0), 0);
   const busy = phase === "searching" || phase === "checking";
   const usageLeft = config.usage.limit - config.usage.used;
+  const level = usageLevel(config.usage.used, config.usage.limit);
+  const estimate = maxRequestsFor(count, cats.length, usageLeft);
 
   return (
     <div className="space-y-6">
@@ -577,18 +593,33 @@ export default function PartnerFinderClient() {
                 </div>
               </div>
 
+              {level !== "ok" && (
+                <p className={`text-sm rounded-lg px-4 py-2 border ${level === "blocked" ? "text-red-800 bg-red-50 border-red-200" : "text-amber-800 bg-amber-50 border-amber-200"}`}>
+                  {level === "blocked"
+                    ? `This month's limit of ${config.usage.limit} Google requests is used up. New searches are paused until next month; searches from the last ${PARTNER_SEARCH_CACHE_DAYS} days still open for free.`
+                    : `${config.usage.used} of this month's ${config.usage.limit} Google requests are used. Prefer repeating recent searches (free) and smaller result counts.`}
+                </p>
+              )}
+
               <div className="flex flex-wrap items-center gap-4">
                 <button
-                  onClick={run}
-                  disabled={busy || !config.configured || cats.length === 0 || usageLeft <= 0}
+                  onClick={() => run()}
+                  disabled={busy || !config.configured || cats.length === 0}
                   className="px-6 py-3 rounded-xl text-white font-semibold disabled:opacity-40"
                   style={{ background: NAVY }}
                 >
                   {phase === "searching" ? "Searching Google…" : "⚡ Find partners"}
                 </button>
-                <p className="text-xs text-gray-500">
-                  Google requests this month: <strong>{config.usage.used}</strong> of {config.usage.limit}. A search uses about 2–15.
-                </p>
+                <div className="text-xs text-gray-500 space-y-0.5">
+                  <p>
+                    {cats.length === 0
+                      ? "Pick at least one partner type."
+                      : <>Uses up to <strong>{estimate}</strong> Google request{estimate === 1 ? "" : "s"}, or none if this exact search ran in the last {PARTNER_SEARCH_CACHE_DAYS} days.</>}
+                  </p>
+                  <p>
+                    This month: <strong>{config.usage.used}</strong> of your {config.usage.limit}-request cap. Google gives {GOOGLE_FREE_MONTHLY_REQUESTS.toLocaleString("en-IN")} free a month.
+                  </p>
+                </div>
               </div>
             </section>
           )}
@@ -609,6 +640,21 @@ export default function PartnerFinderClient() {
 
           {results.length > 0 && (
             <>
+              {cachedAt && (
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-blue-900 bg-blue-50 border border-blue-100 rounded-xl px-4 py-2.5">
+                  <span>
+                    ♻️ Reused results from {new Date(cachedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} — no Google requests used.
+                  </span>
+                  <button
+                    onClick={() => run(true)}
+                    disabled={busy || usageLeft <= 0}
+                    className="font-semibold underline disabled:opacity-40"
+                    title={`Ask Google again: uses up to ${estimate} request${estimate === 1 ? "" : "s"}`}
+                  >
+                    Search again for newest results
+                  </button>
+                </div>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-gray-600">{searchNote} Sorted by distance from the clinic.</p>
                 <div className="flex items-center gap-3">

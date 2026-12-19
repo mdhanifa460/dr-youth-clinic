@@ -38,7 +38,14 @@ export async function POST(req: NextRequest) {
   ].join("\n");
 
   try {
-    const text = await generateText(prompt, { maxTokens: 400 });
+    // Same business + channel within 7 days → the first draft again, no AI
+    // cost. "Draft again" sends fresh: true for a new version.
+    const text = await generateText(
+      prompt,
+      body.fresh === true
+        ? { maxTokens: 400 }
+        : { maxTokens: 400, cacheKey: "partner-opener", cacheTtlSeconds: 7 * 24 * 60 * 60 }
+    );
     return NextResponse.json({ success: true, text: text.trim() });
   } catch (e) {
     return NextResponse.json({ success: false, message: (e as Error).message || "AI is unavailable" }, { status: 502 });
