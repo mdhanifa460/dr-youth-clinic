@@ -17,6 +17,7 @@ const MODULE_MAP: [string, AdminModule][] = [
   ["/admin/doctor-availability", "bookings"],
   ["/admin/bookings",            "bookings"],
   ["/admin/leads",               "leads"],
+  ["/admin/partner-finder",      "leads"],
   ["/admin/services",      "services"],
   ["/admin/doctors",       "doctors"],
   ["/admin/homepage",      "homepage"],
