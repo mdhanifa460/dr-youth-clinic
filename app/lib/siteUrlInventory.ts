@@ -85,7 +85,10 @@ export async function getSiteUrlInventory(): Promise<SiteUrlEntry[]> {
 
   const [services, doctors, blogPosts, landingPages, stories, results, videos, courses, noindexCities] = await Promise.all([
     Service.find({ status: 'active' } as any)
-      .select('name urlSlug location targetLocations category updatedAt locationSeo')
+      // copiedFrom is read by isCityPageIndexable: without it a copied, not yet
+      // rewritten city page counted as an original and was listed while its page
+      // said noindex.
+      .select('name urlSlug location targetLocations category updatedAt locationSeo copiedFrom')
       .lean() as Promise<any[]>,
     Doctor.find({ active: true } as any)
       .select('_id name slug updatedAt')
