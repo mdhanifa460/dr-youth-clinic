@@ -111,6 +111,13 @@ describe("findPartners", () => {
     await expect(searchTextPage("gym in Chennai", chennai, "k", undefined, fetchImpl)).rejects.toThrow(/Places API \(New\) is not enabled/);
     await expect(searchTextPage("gym in Chennai", chennai, "k", undefined, fetchImpl)).rejects.toBeInstanceOf(PlacesApiError);
   });
+
+  it("passes on Google's own reason", async () => {
+    const billing = vi.fn(async () => new Response(JSON.stringify({ error: { code: 403, message: "This API method requires billing to be enabled.", status: "PERMISSION_DENIED", details: [{ reason: "BILLING_DISABLED" }] } }), { status: 403 })) as any;
+    await expect(searchTextPage("gym in Chennai", chennai, "k", undefined, billing)).rejects.toThrow(/Billing is not enabled.*Google says: BILLING_DISABLED: This API method requires billing/);
+    const denied = vi.fn(async () => new Response(JSON.stringify({ error: { code: 403, message: "The caller does not have permission", status: "PERMISSION_DENIED" } }), { status: 403 })) as any;
+    await expect(searchTextPage("gym in Chennai", chennai, "k", undefined, denied)).rejects.toThrow(/refused the API key\. .*Google says: The caller does not have permission/);
+  });
 });
 
 describe("website check", () => {

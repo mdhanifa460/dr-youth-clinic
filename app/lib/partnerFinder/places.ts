@@ -132,13 +132,30 @@ export class PlacesApiError extends Error {
 
 type FetchLike = typeof fetch;
 
-function explain(status: number, body: string): string {
-  if (status === 403 && /not been used|disabled|SERVICE_DISABLED/i.test(body)) {
-    return "Places API (New) is not enabled for this Google Cloud key. Enable \"Places API (New)\" in Google Cloud Console → APIs & Services.";
+// Google's own reason (e.g. BILLING_DISABLED, API_KEY_SERVICE_BLOCKED) is
+// appended so whoever fixes the key in Google Cloud knows what to change.
+function googleReason(body: string): string {
+  try {
+    const err = JSON.parse(body)?.error;
+    const reason = (err?.details ?? []).map((d: { reason?: string }) => d?.reason).find(Boolean);
+    const msg = [reason, err?.message].filter(Boolean).join(": ");
+    return msg ? ` Google says: ${String(msg).slice(0, 300)}` : "";
+  } catch {
+    return "";
   }
-  if (status === 403 || status === 401) return "Google refused the API key. Check GOOGLE_PLACES_API_KEY and its API restrictions.";
-  if (status === 429) return "Google's Places quota is used up for now. Try again later or raise the quota in Google Cloud.";
-  return `Google Places returned HTTP ${status}.`;
+}
+
+function explain(status: number, body: string): string {
+  const why = googleReason(body);
+  if (/BILLING_DISABLED|requires billing/i.test(body)) {
+    return `Billing is not enabled on the Google Cloud project that owns this key. Link a billing account in Google Cloud → Billing.${why}`;
+  }
+  if (status === 403 && /not been used|SERVICE_DISABLED/i.test(body)) {
+    return `Places API (New) is not enabled for this Google Cloud key. Enable "Places API (New)" in Google Cloud Console → APIs & Services.${why}`;
+  }
+  if (status === 403 || status === 401) return `Google refused the API key. Check GOOGLE_PLACES_API_KEY and its API restrictions.${why}`;
+  if (status === 429) return `Google's Places quota is used up for now. Try again later or raise the quota in Google Cloud.${why}`;
+  return `Google Places returned HTTP ${status}.${why}`;
 }
 
 export async function searchTextPage(
