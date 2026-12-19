@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PartnerBranch, PartnerCategory, PartnerStatus } from "@/app/lib/partnerFinder/catalog";
 import { PARTNER_STATUSES, PARTNER_STATUS_LABELS } from "@/app/lib/partnerFinder/catalog";
 import { partnersToCsv } from "@/app/lib/partnerFinder/csv";
+import SetupTab from "./SetupTab";
 import { GOOGLE_FREE_MONTHLY_REQUESTS, PARTNER_SEARCH_CACHE_DAYS, maxRequestsFor, usageLevel } from "@/app/lib/partnerFinder/cost";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -14,6 +15,9 @@ type Config = {
   usage: { used: number; limit: number };
   branches: PartnerBranch[];
   categories: PartnerCategory[];
+  /** Turned-off ones too, for labelling saved partners. */
+  allBranches?: PartnerBranch[];
+  allCategories?: PartnerCategory[];
   countOptions: number[];
   pipeline: Partial<Record<PartnerStatus, number>>;
 };
@@ -258,6 +262,8 @@ function PartnerCard({ p, category, branch, canEdit, onSave }: {
 // ─── Saved partners (pipeline) ────────────────────────────────────────────────
 
 function SavedTab({ config }: { config: Config }) {
+  const allBranches = config.allBranches ?? config.branches;
+  const allCategories = config.allCategories ?? config.categories;
   const [rows, setRows] = useState<SavedPartner[]>([]);
   const [branch, setBranch] = useState("");
   const [status, setStatus] = useState("");
@@ -305,7 +311,7 @@ function SavedTab({ config }: { config: Config }) {
 
   const exportRows = () =>
     downloadCsv(`partners-${new Date().toISOString().slice(0, 10)}.csv`, partnersToCsv(rows.map((r) => ({
-      name: r.name, branch: r.branch, category: config.categories.find((c) => c.key === r.categoryKey)?.label ?? "", area: r.area,
+      name: r.name, branch: r.branch, category: allCategories.find((c) => c.key === r.categoryKey)?.label ?? "", area: r.area,
       status: PARTNER_STATUS_LABELS[r.status], owner: r.owner, notes: r.notes, ...r.details,
     }))));
 
@@ -316,7 +322,7 @@ function SavedTab({ config }: { config: Config }) {
           <span className="block">Branch</span>
           <select value={branch} onChange={(e) => setBranch(e.target.value)} className="border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800">
             <option value="">All my branches</option>
-            {config.branches.map((b) => <option key={b.slug} value={b.slug}>{b.city}</option>)}
+            {allBranches.map((b) => <option key={b.slug} value={b.slug}>{b.city}</option>)}
           </select>
         </label>
         <div className="flex flex-wrap gap-2">
@@ -336,8 +342,8 @@ function SavedTab({ config }: { config: Config }) {
 
       <div className="space-y-3">
         {rows.map((r) => {
-          const category = config.categories.find((c) => c.key === r.categoryKey);
-          const b = config.branches.find((x) => x.slug === r.branch);
+          const category = allCategories.find((c) => c.key === r.categoryKey);
+          const b = allBranches.find((x) => x.slug === r.branch);
           const isOpen = open === r._id;
           return (
             <div key={r._id} className="bg-white rounded-xl border border-gray-100 shadow-sm">
@@ -407,7 +413,7 @@ function SavedTab({ config }: { config: Config }) {
 export default function PartnerFinderClient() {
   const [config, setConfig] = useState<Config | null>(null);
   const [loadError, setLoadError] = useState("");
-  const [tab, setTab] = useState<"find" | "saved">("find");
+  const [tab, setTab] = useState<"find" | "saved" | "setup">("find");
 
   const [branch, setBranch] = useState("");
   const [areas, setAreas] = useState<string[]>([]);
@@ -423,18 +429,29 @@ export default function PartnerFinderClient() {
   const [onlyMobile, setOnlyMobile] = useState(false);
   const cancelled = useRef(false);
 
-  useEffect(() => {
+  // Loads branches, partner types and usage. After a Setup save it runs
+  // again and keeps the current picks that still exist.
+  const loadConfig = useCallback(() => {
     fetch("/api/admin/partner-finder")
       .then((r) => r.json())
-      .then((json) => {
+      .then((json: Config & { success: boolean; message?: string }) => {
         if (!json.success) throw new Error(json.message || "Failed to load");
         setConfig(json);
-        const first = json.branches[0];
-        if (first) { setBranch(first.slug); setAreas(first.areas.slice(0, 3)); }
-        if (json.categories[0]) setCats([json.categories[0].key]);
+        setBranch((cur) => {
+          const keep = json.branches.find((b) => b.slug === cur) ?? json.branches[0];
+          if (!keep) return "";
+          setAreas((as) => (keep.slug === cur ? as.filter((a) => keep.areas.includes(a)) : keep.areas.slice(0, 3)));
+          return keep.slug;
+        });
+        setCats((cs) => {
+          const kept = cs.filter((k) => json.categories.some((c) => c.key === k));
+          return kept.length ? kept : json.categories[0] ? [json.categories[0].key] : [];
+        });
       })
       .catch((e) => setLoadError(e.message));
   }, []);
+
+  useEffect(() => { loadConfig(); }, [loadConfig]);
 
   const currentBranch = config?.branches.find((b) => b.slug === branch);
   const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -535,10 +552,14 @@ export default function PartnerFinderClient() {
         <div className="flex rounded-xl border border-gray-200 overflow-hidden text-sm font-medium">
           <button onClick={() => setTab("find")} className={`px-4 py-2 ${tab === "find" ? "bg-[#0B2545] text-white" : "hover:bg-gray-50 text-gray-600"}`}>🔎 Find partners</button>
           <button onClick={() => setTab("saved")} className={`px-4 py-2 border-l border-gray-200 ${tab === "saved" ? "bg-[#0B2545] text-white" : "hover:bg-gray-50 text-gray-600"}`}>🤝 Saved partners{pipelineTotal ? ` · ${pipelineTotal}` : ""}</button>
+          {config.canEdit && (
+            <button onClick={() => setTab("setup")} className={`px-4 py-2 border-l border-gray-200 ${tab === "setup" ? "bg-[#0B2545] text-white" : "hover:bg-gray-50 text-gray-600"}`}>⚙ Setup</button>
+          )}
         </div>
       </div>
 
       {tab === "saved" && <SavedTab config={config} />}
+      {tab === "setup" && config.canEdit && <SetupTab configured={config.configured} onSaved={loadConfig} />}
 
       {tab === "find" && (
         <>

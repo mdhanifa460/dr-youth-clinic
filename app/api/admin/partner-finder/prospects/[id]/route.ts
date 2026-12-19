@@ -7,7 +7,7 @@ import { PartnerSearchLog } from "@/app/models/PartnerSearchLog";
 import { PARTNER_STATUSES, findBranch } from "@/app/lib/partnerFinder/catalog";
 import { placeDetails, PlacesApiError } from "@/app/lib/partnerFinder/places";
 import { checkWebsite } from "@/app/lib/partnerFinder/website";
-import { branchesFor, monthlyRequestLimit, placesApiKey, requestsUsedThisMonth } from "@/app/lib/partnerFinder/server";
+import { branchesFor, loadCatalog, monthlyRequestLimit, placesApiKey, requestsUsedThisMonth } from "@/app/lib/partnerFinder/server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -15,7 +15,7 @@ export const maxDuration = 30;
 async function load(id: string, user: { assignedClinics?: string[] }) {
   if (!mongoose.isValidObjectId(id)) return null;
   const doc = await (PartnerProspect as any).findById(id);
-  if (!doc || !branchesFor(user).some((b) => b.slug === doc.branch)) return null;
+  if (!doc || !branchesFor(user, (await loadCatalog()).branches).some((b) => b.slug === doc.branch)) return null;
   return doc;
 }
 
@@ -65,7 +65,7 @@ export async function POST(_req: NextRequest, props: { params: Promise<{ id: str
 
   let place;
   try {
-    place = await placeDetails(doc.placeId, findBranch(doc.branch), apiKey);
+    place = await placeDetails(doc.placeId, findBranch(doc.branch, (await loadCatalog()).branches), apiKey);
   } catch (e) {
     return NextResponse.json({ success: false, message: (e as Error).message }, { status: e instanceof PlacesApiError ? 502 : 500 });
   } finally {

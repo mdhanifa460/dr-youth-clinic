@@ -12,7 +12,7 @@ const PartnerSearchLogSchema = new mongoose.Schema(
     target: { type: Number, default: 0 },
     found: { type: Number, default: 0 },
     requests: { type: Number, default: 0 },
-    kind: { type: String, enum: ["search", "refresh"], default: "search" },
+    kind: { type: String, enum: ["search", "refresh", "locate"], default: "search" },
   },
   { timestamps: true }
 );

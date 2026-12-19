@@ -1,6 +1,8 @@
 import { PartnerSearchLog } from "@/app/models/PartnerSearchLog";
 import { canAccessBranch } from "@/app/lib/branchAccess";
+import { PartnerFinderSettings } from "@/app/models/PartnerFinderSettings";
 import { PARTNER_BRANCHES, type PartnerBranch } from "./catalog";
+import { catalogFromStored, type PartnerFinderCatalog } from "./settings";
 
 // Each Text Search page or Place Details call is one billable Google request.
 // Default cap keeps a month's spend predictable; raise it with the env var.
@@ -31,6 +33,13 @@ export async function requestsUsedThisMonth(): Promise<number> {
 
 type BranchUser = { assignedClinics?: string[] };
 
-export function branchesFor(user: BranchUser): PartnerBranch[] {
-  return PARTNER_BRANCHES.filter((b) => canAccessBranch(user as any, b.slug));
+/** Branches this user may see, turned-off ones included (for saved partners). */
+export function branchesFor(user: BranchUser, branches: PartnerBranch[] = PARTNER_BRANCHES): PartnerBranch[] {
+  return branches.filter((b) => canAccessBranch(user as any, b.slug));
+}
+
+/** The live catalogue: Setup's edits, or the built-in lists. */
+export async function loadCatalog(): Promise<PartnerFinderCatalog> {
+  const doc = await (PartnerFinderSettings as any).findOne({ key: "default" }).lean();
+  return catalogFromStored(doc);
 }

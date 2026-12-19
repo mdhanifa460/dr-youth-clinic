@@ -36,12 +36,19 @@ vi.mock("@/app/models/PartnerProspect", () => ({
   PartnerProspect: { find: () => ({ select: () => ({ lean: async () => [{ _id: "s1", placeId: "p2", status: "contacted" }] }) }) },
 }));
 
+// Partner Finder → Setup edits; null = built-in branches and types.
+let settingsDoc: any = null;
+vi.mock("@/app/models/PartnerFinderSettings", () => ({
+  PartnerFinderSettings: { findOne: () => ({ lean: async () => settingsDoc }) },
+}));
+
 const google = vi.fn(async () => new Response(JSON.stringify({
   places: ["p1", "p2", "p3"].map((id) => ({ id, displayName: { text: id }, businessStatus: "OPERATIONAL", location: { latitude: 13.09, longitude: 80.21 } })),
 }), { status: 200 }));
 
 import { NextRequest } from "next/server";
 import { POST } from "@/app/api/admin/partner-finder/search/route";
+import { catalogFromStored } from "@/app/lib/partnerFinder/settings";
 
 async function search(body: Record<string, unknown>) {
   const res = await POST(new NextRequest("https://dryouthclinics.com/api/admin/partner-finder/search", {
@@ -57,6 +64,7 @@ describe("Partner Finder search reuse", () => {
     cache = [];
     logs.length = 0;
     used = 0;
+    settingsDoc = null;
     google.mockClear();
     vi.stubGlobal("fetch", google);
   });
@@ -106,5 +114,37 @@ describe("Partner Finder search reuse", () => {
     expect((await search({})).json.success).toBe(true);
     const blocked = await search({ fresh: true });
     expect(blocked.status).toBe(429);
+  });
+
+  it("searches a partner type added in Setup, with its own phrases and the branch's radius", async () => {
+    const catalog = catalogFromStored(null);
+    settingsDoc = {
+      branches: catalog.branches.map((b) => (b.slug === "chennai" ? { ...b, radiusKm: 8 } : b)),
+      categories: [...catalog.categories, { key: "dental", label: "Dental clinics", queries: ["dental clinic"], pitch: [], decisionMaker: "Owner", why: "" }],
+    };
+    const { json } = await search({ categories: ["dental"] });
+    expect(json.success).toBe(true);
+    const sent = JSON.parse((google.mock.calls[0] as any)[1].body);
+    expect(sent.textQuery).toBe("dental clinic in Anna Nagar, Chennai");
+    expect(sent.locationBias.circle.radius).toBe(8000);
+  });
+
+  it("turned-off branches and partner types can't be searched", async () => {
+    const catalog = catalogFromStored(null);
+    settingsDoc = { ...catalog, branches: catalog.branches.map((b) => (b.slug === "chennai" ? { ...b, enabled: false } : b)) };
+    expect((await search({})).status).toBe(400);
+    settingsDoc = { ...catalog, categories: catalog.categories.map((c) => (c.key === "bridal" ? { ...c, enabled: false } : c)) };
+    expect((await search({})).status).toBe(400);
+    expect(google).not.toHaveBeenCalled();
+  });
+
+  it("changing a type's search phrases in Setup doesn't reuse the old results", async () => {
+    await search({});
+    google.mockClear();
+    const catalog = catalogFromStored(null);
+    settingsDoc = { ...catalog, categories: catalog.categories.map((c) => (c.key === "bridal" ? { ...c, queries: ["bridal studio"] } : c)) };
+    const { json } = await search({});
+    expect(json.cachedAt).toBeNull();
+    expect(google).toHaveBeenCalled();
   });
 });

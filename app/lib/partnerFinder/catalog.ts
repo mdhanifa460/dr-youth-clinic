@@ -1,6 +1,8 @@
 // Partner Finder catalogue: where each branch is, which areas around it to
 // search, and which kinds of local business can refer patients — with what
 // to pitch each one. Pure data, shared by the admin page and the API.
+// These are the built-in defaults; admins edit, extend or turn them off in
+// Partner Finder → Setup (stored in PartnerFinderSettings, see settings.ts).
 
 export type PartnerBranch = {
   slug: string;          // matches app/data/locations.ts keys
@@ -11,7 +13,13 @@ export type PartnerBranch = {
   lat: number;
   lng: number;
   areas: string[];       // nearest first
+  /** How far around the clinic Google should prefer results. Default 20. */
+  radiusKm?: number;
+  /** false = hidden from search but saved partners stay. Default true. */
+  enabled?: boolean;
 };
+
+export const DEFAULT_RADIUS_KM = 20;
 
 export const PARTNER_BRANCHES: PartnerBranch[] = [
   {
@@ -40,6 +48,8 @@ export type PartnerCategory = {
   pitch: string[];
   decisionMaker: string;
   why: string;
+  /** false = hidden from search but saved partners stay. Default true. */
+  enabled?: boolean;
 };
 
 export const PARTNER_CATEGORIES: PartnerCategory[] = [
@@ -103,12 +113,12 @@ export const PARTNER_CATEGORIES: PartnerCategory[] = [
 
 export const LEAD_COUNT_OPTIONS = [15, 20, 30, 50, 60] as const;
 
-export function findBranch(slug: string): PartnerBranch | undefined {
-  return PARTNER_BRANCHES.find((b) => b.slug === slug);
+export function findBranch(slug: string, list: PartnerBranch[] = PARTNER_BRANCHES): PartnerBranch | undefined {
+  return list.find((b) => b.slug === slug);
 }
 
-export function findCategory(key: string): PartnerCategory | undefined {
-  return PARTNER_CATEGORIES.find((c) => c.key === key);
+export function findCategory(key: string, list: PartnerCategory[] = PARTNER_CATEGORIES): PartnerCategory | undefined {
+  return list.find((c) => c.key === key);
 }
 
 export const PARTNER_STATUSES = ["found", "contacted", "meeting", "partner", "not_interested"] as const;

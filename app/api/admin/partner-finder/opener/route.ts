@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { requirePermission, getAdminUser } from "@/app/lib/adminAuth";
 import { checkRateLimit, tooManyRequestsResponse } from "@/app/lib/rateLimit";
 import { generateText } from "@/app/lib/ai";
+import { connectDB } from "@/app/lib/mongodb";
 import { findBranch, findCategory } from "@/app/lib/partnerFinder/catalog";
+import { branchesFor, loadCatalog } from "@/app/lib/partnerFinder/server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -19,8 +21,11 @@ export async function POST(req: NextRequest) {
   if (!rl.allowed) return tooManyRequestsResponse(rl.resetAt);
 
   const body = await req.json().catch(() => ({}));
-  const branch = typeof body.branch === "string" ? findBranch(body.branch) : undefined;
-  const category = typeof body.categoryKey === "string" ? findCategory(body.categoryKey) : undefined;
+  await connectDB();
+  // Turned-off branches and types still count: saved partners may use them.
+  const catalog = await loadCatalog();
+  const branch = typeof body.branch === "string" ? findBranch(body.branch, branchesFor(user, catalog.branches)) : undefined;
+  const category = typeof body.categoryKey === "string" ? findCategory(body.categoryKey, catalog.categories) : undefined;
   const name = typeof body.name === "string" ? body.name.slice(0, 120) : "";
   const area = typeof body.area === "string" ? body.area.slice(0, 80) : "";
   const channel = body.channel === "email" ? "email" : "whatsapp";

@@ -3,8 +3,9 @@ import { connectDB } from "@/app/lib/mongodb";
 import { requirePermission, getAdminUser } from "@/app/lib/adminAuth";
 import { canAccess } from "@/app/lib/permissions";
 import { PartnerProspect } from "@/app/models/PartnerProspect";
-import { PARTNER_CATEGORIES, LEAD_COUNT_OPTIONS } from "@/app/lib/partnerFinder/catalog";
-import { branchesFor, monthlyRequestLimit, placesApiKey, requestsUsedThisMonth } from "@/app/lib/partnerFinder/server";
+import { LEAD_COUNT_OPTIONS } from "@/app/lib/partnerFinder/catalog";
+import { enabledOnly } from "@/app/lib/partnerFinder/settings";
+import { branchesFor, loadCatalog, monthlyRequestLimit, placesApiKey, requestsUsedThisMonth } from "@/app/lib/partnerFinder/server";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +18,13 @@ export async function GET() {
   const user = await getAdminUser();
   if (!user) return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
 
-  const branches = branchesFor(user);
+  const catalog = await loadCatalog();
+  // Turned-off branches still list their saved partners.
+  const allBranches = branchesFor(user, catalog.branches);
   const [used, counts] = await Promise.all([
     requestsUsedThisMonth(),
     (PartnerProspect as any).aggregate([
-      { $match: { branch: { $in: branches.map((b) => b.slug) } } },
+      { $match: { branch: { $in: allBranches.map((b) => b.slug) } } },
       { $group: { _id: "$status", n: { $sum: 1 } } },
     ]),
   ]);
@@ -31,8 +34,10 @@ export async function GET() {
     configured: Boolean(placesApiKey()),
     canEdit: canAccess(user.role, "leads", "full", user.permissionOverrides),
     usage: { used, limit: monthlyRequestLimit() },
-    branches,
-    categories: PARTNER_CATEGORIES,
+    branches: enabledOnly(allBranches),
+    categories: enabledOnly(catalog.categories),
+    allBranches,
+    allCategories: catalog.categories,
     countOptions: LEAD_COUNT_OPTIONS,
     pipeline: Object.fromEntries(counts.map((c: any) => [c._id, c.n])),
   });

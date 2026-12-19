@@ -4,7 +4,7 @@ import { requirePermission, getAdminUser } from "@/app/lib/adminAuth";
 import { PartnerProspect } from "@/app/models/PartnerProspect";
 import { PARTNER_STATUSES, findBranch, findCategory } from "@/app/lib/partnerFinder/catalog";
 import { PARTNER_DETAILS_TTL_DAYS, whatsappLink } from "@/app/lib/partnerFinder/places";
-import { branchesFor } from "@/app/lib/partnerFinder/server";
+import { branchesFor, loadCatalog } from "@/app/lib/partnerFinder/server";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
   if (!user) return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
 
   const sp = new URL(req.url).searchParams;
-  const allowed = branchesFor(user).map((b) => b.slug);
+  const allowed = branchesFor(user, (await loadCatalog()).branches).map((b) => b.slug);
   const branch = sp.get("branch");
   const query: Record<string, unknown> = { branch: branch && allowed.includes(branch) ? branch : { $in: allowed } };
   const status = sp.get("status");
@@ -52,8 +52,9 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
 
   const b = await req.json().catch(() => ({}));
-  const branch = findBranch(str(b.branch));
-  if (!branch || !branchesFor(user).some((x) => x.slug === branch.slug)) {
+  const catalog = await loadCatalog();
+  const branch = findBranch(str(b.branch), branchesFor(user, catalog.branches));
+  if (!branch) {
     return NextResponse.json({ success: false, message: "Choose a branch you have access to." }, { status: 400 });
   }
   const placeId = str(b.placeId, 200);
@@ -84,7 +85,7 @@ export async function POST(req: NextRequest) {
       $setOnInsert: {
         placeId,
         branch: branch.slug,
-        categoryKey: findCategory(str(b.categoryKey)) ? str(b.categoryKey) : "",
+        categoryKey: findCategory(str(b.categoryKey), catalog.categories) ? str(b.categoryKey) : "",
         area: str(b.area, 80),
         status: "found",
         savedBy: user.name || user.email,

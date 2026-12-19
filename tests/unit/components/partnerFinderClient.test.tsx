@@ -31,6 +31,11 @@ describe("Partner Finder page", () => {
       if (url.endsWith("/opener")) return json({ success: true, text: body.fresh ? "Second draft" : "First draft" });
       if (url.endsWith("/enrich")) return json({ success: true, results: [{ placeId: "glow", reachable: true, emails: ["hello@glow.in"], instagram: "https://instagram.com/glow", facebook: "" }] });
       if (url.endsWith("/prospects")) return json({ success: true, prospect: { id: "new1", status: "found" } });
+      if (url.endsWith("/settings")) {
+        const saved = { branches: { chennai: 3 }, categories: {} };
+        if (init?.method === "PUT") return json({ success: true, ...body, saved });
+        return json({ success: true, branches: PARTNER_BRANCHES, categories: PARTNER_CATEGORIES, saved });
+      }
       return json({ success: false });
     }));
   });
@@ -101,5 +106,44 @@ describe("Partner Finder page", () => {
     fireEvent.click(await screen.findByText(/Kochi/));
     expect(screen.getByText("Vyttila").getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByText("Anna Nagar")).toBeNull();
+  });
+
+  it("Setup adds a partner type and Find partners reloads", async () => {
+    render(<PartnerFinderClient />);
+    fireEvent.click(await screen.findByText("⚙ Setup"));
+    await screen.findByText("Partner types");
+
+    // Built-ins can't be deleted; a branch with saved partners says so.
+    const deletes = screen.getAllByText("Delete") as HTMLButtonElement[];
+    expect(deletes.every((b) => b.disabled)).toBe(true);
+    expect(screen.getByText(/3 saved/)).toBeTruthy();
+
+    fireEvent.click(screen.getByText("+ Add partner type"));
+    expect(screen.getByText("Every partner type needs a name.")).toBeTruthy();
+    expect((screen.getByText("Save set-up") as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.change(screen.getByPlaceholderText("e.g. Dental clinics"), { target: { value: "Dental clinics" } });
+    fireEvent.change(screen.getByPlaceholderText(/dental clinic\s+dentist/), { target: { value: "dental clinic\ndentist" } });
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+    const configLoads = calls.filter((c) => c.url === "/api/admin/partner-finder").length;
+    fireEvent.click(screen.getByText("Save set-up"));
+
+    await screen.findByText(/Saved\. Find partners now uses the new set-up/);
+    const putCall = calls.find((c) => c.url.endsWith("/settings") && c.body)!;
+    expect(putCall.body.categories.at(-1)).toMatchObject({ key: "dental-clinics", label: "Dental clinics", queries: ["dental clinic", "dentist"], enabled: true });
+    expect(putCall.body.branches).toHaveLength(PARTNER_BRANCHES.length);
+    await waitFor(() => expect(calls.filter((c) => c.url === "/api/admin/partner-finder").length).toBe(configLoads + 1));
+  });
+
+  it("turning a branch off is sent as enabled: false", async () => {
+    render(<PartnerFinderClient />);
+    fireEvent.click(await screen.findByText("⚙ Setup"));
+    await screen.findByText("Branches & areas");
+    const kochiRow = screen.getByText(/Kochi, Kerala/).closest("li")!;
+    fireEvent.click(kochiRow.querySelector("input[type=checkbox]")!);
+    fireEvent.click(screen.getByText("Save set-up"));
+    await screen.findByText(/Saved\./);
+    const putCall = calls.find((c) => c.url.endsWith("/settings") && c.body)!;
+    expect(putCall.body.branches.find((b: any) => b.slug === "kochi").enabled).toBe(false);
   });
 });

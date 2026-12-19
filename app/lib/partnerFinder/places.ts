@@ -158,6 +158,12 @@ function explain(status: number, body: string): string {
   return `Google Places returned HTTP ${status}.${why}`;
 }
 
+// Google caps a location-bias circle at 50 km.
+export function biasRadiusMeters(branch: Pick<PartnerBranch, "radiusKm">): number {
+  const km = Number(branch.radiusKm);
+  return Math.round(Math.min(50, Math.max(1, Number.isFinite(km) && km > 0 ? km : 20)) * 1000);
+}
+
 export async function searchTextPage(
   query: string,
   branch: PartnerBranch,
@@ -177,7 +183,7 @@ export async function searchTextPage(
       pageSize: 20,
       languageCode: "en",
       regionCode: "IN",
-      locationBias: { circle: { center: { latitude: branch.lat, longitude: branch.lng }, radius: 20000 } },
+      locationBias: { circle: { center: { latitude: branch.lat, longitude: branch.lng }, radius: biasRadiusMeters(branch) } },
       ...(pageToken ? { pageToken } : {}),
     }),
     signal: AbortSignal.timeout(10_000),
@@ -244,4 +250,32 @@ export async function findPartners(opts: {
   }
   const partners = [...seen.values()].sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
   return { partners, requests, skippedClosed };
+}
+
+/**
+ * Finds the map point for a clinic address, for a new branch in Setup.
+ * One billable Text Search request; asks only for location and address.
+ */
+export async function locateAddress(
+  query: string,
+  apiKey: string,
+  fetchImpl: FetchLike = fetch
+): Promise<{ lat: number; lng: number; address: string } | null> {
+  const res = await fetchImpl(SEARCH_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": apiKey,
+      "X-Goog-FieldMask": "places.location,places.formattedAddress",
+    },
+    body: JSON.stringify({ textQuery: query, pageSize: 1, languageCode: "en", regionCode: "IN" }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new PlacesApiError(explain(res.status, await res.text().catch(() => "")), res.status);
+  const json = (await res.json()) as { places?: { location?: { latitude?: number; longitude?: number }; formattedAddress?: string }[] };
+  const p = json.places?.[0];
+  const lat = p?.location?.latitude;
+  const lng = p?.location?.longitude;
+  if (typeof lat !== "number" || typeof lng !== "number") return null;
+  return { lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5, address: p?.formattedAddress ?? "" };
 }
