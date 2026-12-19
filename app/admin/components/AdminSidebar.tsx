@@ -75,6 +75,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/appointments", label: "🗓️ Appointments", module: "bookings" },
       { href: "/admin/bookings", label: "📋 Booking Leads", module: "bookings" },
       { href: "/admin/leads", label: "🎯 Lead Export", module: "leads" },
+      { href: "/admin/partner-finder", label: "🤝 Partner Finder", module: "leads" },
       { href: "/admin/doctor-availability", label: "🚫 Dr. Availability", module: "bookings" },
       { href: "/admin/booking-success", label: "🎉 Booking Success Page", module: "booking-success" },
       // Moved from "Marketing & AI" (architecture review, Aug 2026) — these
@@ -97,7 +98,6 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/business-intelligence", label: "🏢 Business Intelligence", module: "intelligence" },
       { href: "/admin/marketing-intelligence", label: "📱 Marketing Intelligence", module: "intelligence" },
       { href: "/admin/ai-intelligence", label: "🧠 AI Intelligence", module: "intelligence" },
-      { href: "/admin/partner-finder", label: "🤝 Partner Finder", module: "leads" },
       { href: "/admin/analytics", label: "📈 Analytics Events", module: "analytics" },
       { href: "/admin/seo", label: "🔍 SEO", module: "seo" },
     ],
