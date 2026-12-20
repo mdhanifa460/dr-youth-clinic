@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { PartnerBranch, PartnerCategory } from "@/app/lib/partnerFinder/catalog";
-import { DEFAULT_RADIUS_KM } from "@/app/lib/partnerFinder/catalog";
-import { SETUP_LIMITS, isBuiltInBranch, isBuiltInCategory, sanitizeCatalog, slugify } from "@/app/lib/partnerFinder/settings";
+import type { PartnerBranch, PartnerCategory, PartnerStatusDef, StatusColor } from "@/app/lib/partnerFinder/catalog";
+import { DEFAULT_RADIUS_KM, STATUS_COLORS } from "@/app/lib/partnerFinder/catalog";
+import { SETUP_LIMITS, sanitizeCatalog, slugify } from "@/app/lib/partnerFinder/settings";
 
-// Partner Finder → Setup: add, edit, reorder and turn off partner types and
-// branches (with their areas). Lists are edited as one line per item. A new
-// entry gets its ID from its name when saved; IDs never change afterwards.
+// Partner Finder → Setup: every option shown on the Partner Finder page.
+// Admins add, edit, reorder, turn off and delete partner types, branches
+// (with their areas) and pipeline stages, and choose the "How many
+// businesses" options and the monthly Google request cap. Anything with
+// saved partners can be turned off but not deleted, so those partners keep
+// their label. A new entry gets its ID from its name when saved; IDs never
+// change afterwards.
 
 type BranchDraft = {
   id: string;            // local only
@@ -32,7 +36,18 @@ type CategoryDraft = {
   enabled: boolean;
 };
 
-type Saved = { branches: Record<string, number>; categories: Record<string, number> };
+type StatusDraft = {
+  id: string;
+  key: string;
+  label: string;
+  color: StatusColor;
+  enabled: boolean;
+};
+
+type Saved = { branches: Record<string, number>; categories: Record<string, number>; statuses: Record<string, number> };
+const NO_SAVED: Saved = { branches: {}, categories: {}, statuses: {} };
+
+type Section = "categories" | "branches" | "statuses" | "options";
 
 const lines = (t: string) => t.split("\n").map((s) => s.trim()).filter(Boolean);
 let localId = 0;
@@ -48,6 +63,10 @@ const toCategoryDraft = (c: PartnerCategory): CategoryDraft => ({
   decisionMaker: c.decisionMaker, why: c.why, enabled: c.enabled !== false,
 });
 
+const toStatusDraft = (st: PartnerStatusDef): StatusDraft => ({
+  id: nextId(), key: st.key, label: st.label, color: st.color, enabled: st.enabled !== false,
+});
+
 function uniqueSlug(base: string, taken: Set<string>, fallback: string): string {
   const root = slugify(base) || fallback;
   let slug = root;
@@ -56,11 +75,26 @@ function uniqueSlug(base: string, taken: Set<string>, fallback: string): string 
   return slug;
 }
 
+type OptionsDraft = { countsText: string; monthlyLimit: string };
+
+const counts = (t: string) => t.split(/[\s,]+/).filter(Boolean).map(Number);
+
 /** Drafts → the payload the API validates. New entries get IDs here. */
-export function draftsToCatalog(branches: BranchDraft[], categories: CategoryDraft[]) {
+export function draftsToCatalog(branches: BranchDraft[], categories: CategoryDraft[], statuses?: StatusDraft[], options?: OptionsDraft) {
   const slugs = new Set(branches.map((b) => b.slug).filter(Boolean));
   const keys = new Set(categories.map((c) => c.key).filter(Boolean));
+  const stageKeys = new Set((statuses ?? []).map((st) => st.key).filter(Boolean));
   return {
+    ...(statuses && {
+      statuses: statuses.map((st) => ({
+        key: st.key || uniqueSlug(st.label, stageKeys, "stage"),
+        label: st.label, color: st.color, enabled: st.enabled,
+      })),
+    }),
+    ...(options && {
+      countOptions: counts(options.countsText),
+      monthlyLimit: options.monthlyLimit.trim() === "" ? null : Number(options.monthlyLimit),
+    }),
     branches: branches.map((b) => ({
       slug: b.slug || uniqueSlug(b.city, slugs, "branch"),
       city: b.city, state: b.state,
@@ -199,10 +233,41 @@ function CategoryEditor({ c, onChange }: { c: CategoryDraft; onChange: (p: Parti
   );
 }
 
+function StatusRow({ st, index, total, count, onChange, onMove, onRemove }: {
+  st: StatusDraft; index: number; total: number; count: number;
+  onChange: (p: Partial<StatusDraft>) => void; onMove: (by: number) => void; onRemove: () => void;
+}) {
+  return (
+    <li className="py-2.5 flex flex-wrap items-center gap-3">
+      <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${STATUS_COLORS[st.color]} ${st.enabled ? "" : "opacity-50 line-through"}`}>
+        {st.label || "New stage"}
+      </span>
+      <input className={`${input} max-w-[14rem]`} value={st.label} onChange={(e) => onChange({ label: e.target.value })} maxLength={40} placeholder="Stage name, e.g. Follow-up" aria-label="Stage name" />
+      <select className={`${input} max-w-[8rem]`} value={st.color} onChange={(e) => onChange({ color: e.target.value as StatusColor })} aria-label="Colour">
+        {(Object.keys(STATUS_COLORS) as StatusColor[]).map((c) => <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>)}
+      </select>
+      {index === 0 && <span className="text-xs text-gray-400">New saves start here</span>}
+      {count > 0 && <span className="text-xs text-gray-400">{count} saved</span>}
+      <div className="ml-auto">
+        <RowControls
+          index={index} total={total} onMove={onMove}
+          enabled={st.enabled} onToggle={() => onChange({ enabled: !st.enabled })}
+          removable={count === 0} removeHint={count ? `${count} saved partners: move them or turn it off instead` : "Delete"}
+          onRemove={onRemove}
+        />
+      </div>
+    </li>
+  );
+}
+
 export default function SetupTab({ configured, onSaved }: { configured: boolean; onSaved: () => void }) {
   const [branches, setBranches] = useState<BranchDraft[]>([]);
   const [categories, setCategories] = useState<CategoryDraft[]>([]);
-  const [saved, setSaved] = useState<Saved>({ branches: {}, categories: {} });
+  const [statuses, setStatuses] = useState<StatusDraft[]>([]);
+  const [options, setOptions] = useState<OptionsDraft>({ countsText: "", monthlyLimit: "" });
+  const [defaultLimit, setDefaultLimit] = useState(300);
+  const [saved, setSaved] = useState<Saved>(NO_SAVED);
+  const [section, setSection] = useState<Section>("categories");
   const [open, setOpen] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -212,7 +277,10 @@ export default function SetupTab({ configured, onSaved }: { configured: boolean;
   const apply = (json: any) => {
     setBranches(json.branches.map(toBranchDraft));
     setCategories(json.categories.map(toCategoryDraft));
-    setSaved(json.saved ?? { branches: {}, categories: {} });
+    setStatuses((json.statuses ?? []).map(toStatusDraft));
+    setOptions({ countsText: (json.countOptions ?? []).join(", "), monthlyLimit: json.monthlyLimit == null ? "" : String(json.monthlyLimit) });
+    if (typeof json.defaultMonthlyLimit === "number") setDefaultLimit(json.defaultMonthlyLimit);
+    setSaved({ ...NO_SAVED, ...(json.saved ?? {}) });
     setDirty(false);
   };
 
@@ -238,8 +306,9 @@ export default function SetupTab({ configured, onSaved }: { configured: boolean;
   const touch = () => { setDirty(true); setMessage(null); };
   const editBranch = (id: string, p: Partial<BranchDraft>) => { setBranches((bs) => bs.map((b) => (b.id === id ? { ...b, ...p } : b))); touch(); };
   const editCategory = (id: string, p: Partial<CategoryDraft>) => { setCategories((cs) => cs.map((c) => (c.id === id ? { ...c, ...p } : c))); touch(); };
+  const editStatus = (id: string, p: Partial<StatusDraft>) => { setStatuses((ss) => ss.map((st) => (st.id === id ? { ...st, ...p } : st))); touch(); };
 
-  const payload = useMemo(() => draftsToCatalog(branches, categories), [branches, categories]);
+  const payload = useMemo(() => draftsToCatalog(branches, categories, statuses, options), [branches, categories, statuses, options]);
   const problem = useMemo(() => { const r = sanitizeCatalog(payload); return r.ok ? "" : r.error; }, [payload]);
 
   const save = async () => {
@@ -271,6 +340,12 @@ export default function SetupTab({ configured, onSaved }: { configured: boolean;
     touch();
   };
 
+  const addStatus = () => {
+    if (statuses.length >= SETUP_LIMITS.statuses) return;
+    setStatuses((ss) => [...ss, { id: nextId(), key: "", label: "", color: "blue", enabled: true }]);
+    touch();
+  };
+
   const addBranch = () => {
     if (branches.length >= SETUP_LIMITS.branches) return;
     const d: BranchDraft = { id: nextId(), slug: "", city: "", state: "", lat: "", lng: "", radiusKm: String(DEFAULT_RADIUS_KM), areasText: "", enabled: true };
@@ -285,19 +360,35 @@ export default function SetupTab({ configured, onSaved }: { configured: boolean;
       : <p className="text-sm text-gray-500">Loading set-up…</p>;
   }
 
-  const removeInfo = (builtIn: boolean, savedCount: number) => {
-    if (builtIn) return { removable: false, hint: "Built-in: turn it off instead" };
-    if (savedCount) return { removable: false, hint: `${savedCount} saved partners: turn it off instead` };
-    return { removable: true, hint: "Delete" };
-  };
+  const removeInfo = (savedCount: number) =>
+    savedCount ? { removable: false, hint: `${savedCount} saved partners: turn it off instead` } : { removable: true, hint: "Delete" };
+
+  const countList = counts(options.countsText);
+  const sections: { id: Section; label: string; n?: number }[] = [
+    { id: "categories", label: "Partner types", n: categories.length },
+    { id: "branches", label: "Branches & areas", n: branches.length },
+    { id: "statuses", label: "Pipeline stages", n: statuses.length },
+    { id: "options", label: "Search options" },
+  ];
 
   return (
-    <div className="space-y-6 pb-20">
-      <p className="text-sm text-gray-600 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">
-        Changes here apply to everyone using Partner Finder. Turning something off hides it from searches; partners already saved under it stay in Saved partners.
-      </p>
+    <div className="space-y-4 pb-20">
+      <div className="flex flex-wrap items-center gap-2">
+        {sections.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            onClick={() => { setSection(x.id); setOpen(""); }}
+            aria-pressed={section === x.id}
+            className={`px-3 py-1.5 rounded-full text-sm border transition ${section === x.id ? "bg-[#0B2545] text-white border-[#0B2545]" : "bg-white text-gray-700 border-gray-200 hover:border-gray-400"}`}
+          >
+            {x.label}{x.n !== undefined ? <span className="opacity-60"> · {x.n}</span> : null}
+          </button>
+        ))}
+        <p className="text-xs text-gray-500 ml-auto">Applies to everyone. Turned-off items are hidden; their saved partners stay.</p>
+      </div>
 
-      <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
+      {section === "categories" && <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-semibold text-gray-900">Partner types</h2>
@@ -308,7 +399,7 @@ export default function SetupTab({ configured, onSaved }: { configured: boolean;
         <ul className="divide-y divide-gray-100">
           {categories.map((c, i) => {
             const count = c.key ? saved.categories[c.key] ?? 0 : 0;
-            const { removable, hint } = removeInfo(Boolean(c.key) && isBuiltInCategory(c.key), count);
+            const { removable, hint } = removeInfo(count);
             return (
               <li key={c.id} className="py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -329,9 +420,9 @@ export default function SetupTab({ configured, onSaved }: { configured: boolean;
             );
           })}
         </ul>
-      </section>
+      </section>}
 
-      <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
+      {section === "branches" && <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-semibold text-gray-900">Branches & areas</h2>
@@ -342,7 +433,7 @@ export default function SetupTab({ configured, onSaved }: { configured: boolean;
         <ul className="divide-y divide-gray-100">
           {branches.map((b, i) => {
             const count = b.slug ? saved.branches[b.slug] ?? 0 : 0;
-            const { removable, hint } = removeInfo(Boolean(b.slug) && isBuiltInBranch(b.slug), count);
+            const { removable, hint } = removeInfo(count);
             return (
               <li key={b.id} className="py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -364,7 +455,65 @@ export default function SetupTab({ configured, onSaved }: { configured: boolean;
           })}
         </ul>
         <p className="text-xs text-gray-400">Staff limited to certain clinics only see a new branch if its city matches one of their clinics.</p>
-      </section>
+      </section>}
+
+      {section === "statuses" && <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="font-semibold text-gray-900">Pipeline stages</h2>
+            <p className="text-xs text-gray-500">The steps a saved partner moves through, in order. Shown as filters and in each partner’s status menu.</p>
+          </div>
+          <button type="button" onClick={addStatus} disabled={statuses.length >= SETUP_LIMITS.statuses} className="text-sm font-semibold px-3 py-2 rounded-lg bg-[#0B2545] text-white disabled:opacity-40">+ Add stage</button>
+        </div>
+        <ul className="divide-y divide-gray-100">
+          {statuses.map((st, i) => (
+            <StatusRow
+              key={st.id} st={st} index={i} total={statuses.length}
+              count={st.key ? saved.statuses[st.key] ?? 0 : 0}
+              onChange={(p) => editStatus(st.id, p)}
+              onMove={(by) => { setStatuses((ss) => move(ss, i, by)); touch(); }}
+              onRemove={() => { setStatuses((ss) => ss.filter((x) => x.id !== st.id)); touch(); }}
+            />
+          ))}
+        </ul>
+      </section>}
+
+      {section === "options" && <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 grid md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+          <h2 className="font-semibold text-gray-900">“How many businesses” choices</h2>
+          <input
+            className={input}
+            value={options.countsText}
+            onChange={(e) => { setOptions((o) => ({ ...o, countsText: e.target.value })); touch(); }}
+            placeholder="15, 20, 30, 50, 60"
+            aria-label="Result counts"
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {[...new Set(countList)].filter((n) => Number.isFinite(n)).sort((a, b) => a - b).map((n) => (
+              <span key={n} className="px-2.5 py-1 rounded-full text-xs bg-gray-100 text-gray-700">{n}</span>
+            ))}
+          </div>
+          <p className="text-xs text-gray-400">
+            Separate with commas. Up to {SETUP_LIMITS.countOptions} choices, each {SETUP_LIMITS.minCount}–{SETUP_LIMITS.maxCount}. Bigger numbers use more Google requests.
+          </p>
+        </div>
+        <div className="space-y-2">
+          <h2 className="font-semibold text-gray-900">Monthly Google request cap</h2>
+          <input
+            className={input}
+            type="number"
+            min={SETUP_LIMITS.minMonthlyLimit}
+            max={SETUP_LIMITS.maxMonthlyLimit}
+            value={options.monthlyLimit}
+            onChange={(e) => { setOptions((o) => ({ ...o, monthlyLimit: e.target.value })); touch(); }}
+            placeholder={`Default: ${defaultLimit}`}
+            aria-label="Monthly Google request cap"
+          />
+          <p className="text-xs text-gray-400">
+            New searches stop for the month once this many requests are used. Leave empty for the default ({defaultLimit}). Google gives 1,000 free a month.
+          </p>
+        </div>
+      </section>}
 
       <div className="fixed bottom-0 left-64 right-0 bg-white/95 border-t border-gray-200 px-6 py-3 flex flex-wrap items-center justify-end gap-3 z-10">
         {message && <span role="status" className={`text-sm ${message.ok ? "text-emerald-700" : "text-red-700"}`}>{message.text}</span>}

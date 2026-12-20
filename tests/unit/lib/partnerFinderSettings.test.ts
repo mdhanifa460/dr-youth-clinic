@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { PARTNER_BRANCHES, PARTNER_CATEGORIES } from "@/app/lib/partnerFinder/catalog";
 import {
-  branchSignature, catalogFromStored, categorySignature, enabledOnly, removedEntries, sanitizeCatalog, slugify,
+  branchSignature, catalogFromStored, categorySignature, enabledOnly, removedEntries, sanitizeCatalog, slugify, startStatus,
 } from "@/app/lib/partnerFinder/settings";
 import { biasRadiusMeters } from "@/app/lib/partnerFinder/places";
 import { draftsToCatalog } from "@/app/admin/partner-finder/SetupTab";
@@ -16,11 +16,37 @@ describe("Partner Finder set-up", () => {
     expect(c.branches.every((b) => b.enabled && b.radiusKm === 20)).toBe(true);
   });
 
-  it("brings back a built-in missing from storage, turned off", () => {
+  it("keeps a deleted built-in deleted", () => {
     const c = catalogFromStored({ branches: base().branches.filter((b) => b.slug !== "kochi"), categories: base().categories.filter((x) => x.key !== "photo") });
-    expect(c.branches.find((b) => b.slug === "kochi")?.enabled).toBe(false);
-    expect(c.categories.find((x) => x.key === "photo")?.enabled).toBe(false);
-    expect(enabledOnly(c.branches).map((b) => b.slug)).not.toContain("kochi");
+    expect(c.branches.map((b) => b.slug)).not.toContain("kochi");
+    expect(c.categories.map((x) => x.key)).not.toContain("photo");
+    expect(enabledOnly(c.branches)).toHaveLength(PARTNER_BRANCHES.length - 1);
+  });
+
+  it("uses built-in stages, counts and the server cap until Setup saves its own", () => {
+    const c = base();
+    expect(c.statuses.map((s) => s.key)).toEqual(["found", "contacted", "meeting", "partner", "not_interested"]);
+    expect(c.countOptions).toEqual([15, 20, 30, 50, 60]);
+    expect(c.monthlyLimit).toBeNull();
+    const stored = catalogFromStored({ statuses: [{ key: "new", label: "New", color: "nope" }], countOptions: [10, 25], monthlyLimit: 800 });
+    expect(stored.statuses).toEqual([{ key: "new", label: "New", color: "gray", enabled: true }]);
+    expect(stored.countOptions).toEqual([10, 25]);
+    expect(stored.monthlyLimit).toBe(800);
+    expect(startStatus([{ key: "a", label: "A", color: "gray", enabled: false }, { key: "b", label: "B", color: "gray" }])).toBe("b");
+  });
+
+  it("checks stages, counts and the cap", () => {
+    const c = base();
+    const ok = sanitizeCatalog({ ...c, countOptions: [40, 10, 10], monthlyLimit: "" });
+    expect(ok.value).toMatchObject({ countOptions: [10, 40], monthlyLimit: null });
+    const bad = (patch: Record<string, unknown>) => sanitizeCatalog({ ...c, ...patch }).error;
+    expect(bad({ statuses: [] })).toMatch(/at least one pipeline stage/);
+    expect(bad({ statuses: [{ key: "a", label: "" }] })).toMatch(/needs a name/);
+    expect(bad({ statuses: [{ key: "a", label: "X" }, { key: "b", label: "x" }] })).toMatch(/both called/);
+    expect(bad({ countOptions: [] })).toMatch(/at least one result count/);
+    expect(bad({ countOptions: [2] })).toMatch(/from 5 to 60/);
+    expect(bad({ countOptions: [100] })).toMatch(/from 5 to 60/);
+    expect(bad({ monthlyLimit: 3 })).toMatch(/monthly Google cap/);
   });
 
   it("accepts a new branch and type, tidying text and dropping repeated areas", () => {
@@ -49,8 +75,9 @@ describe("Partner Finder set-up", () => {
 
   it("lists what a save would delete", () => {
     const c = base();
-    const next = { branches: c.branches.slice(1), categories: c.categories.slice(0, -1) };
-    expect(removedEntries(c, next)).toEqual({ branches: ["chennai"], categories: ["photo"] });
+    const next = { ...c, branches: c.branches.slice(1), categories: c.categories.slice(0, -1) };
+    expect(removedEntries(c, next)).toEqual({ branches: ["chennai"], categories: ["photo"], statuses: [] });
+    expect(removedEntries(c, { ...c, statuses: c.statuses.slice(1) }).statuses).toEqual(["found"]);
   });
 
   it("signatures change with location, radius and phrases", () => {

@@ -3,14 +3,14 @@ import { connectDB } from "@/app/lib/mongodb";
 import { requirePermission, getAdminUser } from "@/app/lib/adminAuth";
 import { canAccess } from "@/app/lib/permissions";
 import { PartnerProspect } from "@/app/models/PartnerProspect";
-import { LEAD_COUNT_OPTIONS } from "@/app/lib/partnerFinder/catalog";
 import { enabledOnly } from "@/app/lib/partnerFinder/settings";
 import { branchesFor, loadCatalog, monthlyRequestLimit, placesApiKey, requestsUsedThisMonth } from "@/app/lib/partnerFinder/server";
 
 export const dynamic = "force-dynamic";
 
 // Partner Finder set-up for the admin page: which branches this user may
-// search, the partner types, and this month's Google request usage.
+// search, the partner types, pipeline stages, result counts and this
+// month's Google request usage — all as configured in Setup.
 export async function GET() {
   const denied = await requirePermission("leads", "view");
   if (denied) return denied;
@@ -33,12 +33,13 @@ export async function GET() {
     success: true,
     configured: Boolean(placesApiKey()),
     canEdit: canAccess(user.role, "leads", "full", user.permissionOverrides),
-    usage: { used, limit: monthlyRequestLimit() },
+    usage: { used, limit: monthlyRequestLimit(catalog) },
     branches: enabledOnly(allBranches),
     categories: enabledOnly(catalog.categories),
     allBranches,
     allCategories: catalog.categories,
-    countOptions: LEAD_COUNT_OPTIONS,
+    statuses: catalog.statuses,
+    countOptions: catalog.countOptions,
     pipeline: Object.fromEntries(counts.map((c: any) => [c._id, c.n])),
   });
 }

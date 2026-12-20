@@ -5,14 +5,16 @@ import { PARTNER_BRANCHES, type PartnerBranch } from "./catalog";
 import { catalogFromStored, type PartnerFinderCatalog } from "./settings";
 
 // Each Text Search page or Place Details call is one billable Google request.
-// Default cap keeps a month's spend predictable; raise it with the env var.
+// Default cap keeps a month's spend predictable. Setup → Search options
+// overrides it; otherwise the env var, otherwise 300.
 export const DEFAULT_MONTHLY_REQUESTS = 300;
 
 export function placesApiKey(): string {
   return process.env.GOOGLE_PLACES_API_KEY || "";
 }
 
-export function monthlyRequestLimit(): number {
+/** The server's default cap, used when Setup leaves it empty. */
+export function defaultMonthlyRequestLimit(): number {
   const n = Number(process.env.PARTNER_FINDER_MONTHLY_REQUESTS);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : DEFAULT_MONTHLY_REQUESTS;
 }
@@ -36,6 +38,10 @@ type BranchUser = { assignedClinics?: string[] };
 /** Branches this user may see, turned-off ones included (for saved partners). */
 export function branchesFor(user: BranchUser, branches: PartnerBranch[] = PARTNER_BRANCHES): PartnerBranch[] {
   return branches.filter((b) => canAccessBranch(user as any, b.slug));
+}
+
+export function monthlyRequestLimit(catalog?: { monthlyLimit?: number | null }): number {
+  return catalog?.monthlyLimit ?? defaultMonthlyRequestLimit();
 }
 
 /** The live catalogue: Setup's edits, or the built-in lists. */

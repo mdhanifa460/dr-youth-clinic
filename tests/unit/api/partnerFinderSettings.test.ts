@@ -19,8 +19,11 @@ vi.mock("@/app/models/PartnerFinderSettings", () => ({
 }));
 let savedByBranch: any[] = [];
 let savedByCategory: any[] = [];
+let savedByStatus: any[] = [];
 vi.mock("@/app/models/PartnerProspect", () => ({
-  PartnerProspect: { aggregate: async (p: any[]) => (p[0].$group._id === "$branch" ? savedByBranch : savedByCategory) },
+  PartnerProspect: {
+    aggregate: async (p: any[]) => ({ $branch: savedByBranch, $categoryKey: savedByCategory, $status: savedByStatus } as any)[p[0].$group._id],
+  },
 }));
 
 import { NextRequest } from "next/server";
@@ -35,7 +38,7 @@ const put = async (body: unknown) => {
 };
 
 describe("Partner Finder set-up API", () => {
-  beforeEach(() => { stored = null; allowed = true; savedByBranch = []; savedByCategory = []; });
+  beforeEach(() => { stored = null; allowed = true; savedByBranch = []; savedByCategory = []; savedByStatus = []; });
 
   it("returns the built-in lists and saved counts", async () => {
     savedByBranch = [{ _id: "chennai", n: 4 }];
@@ -65,6 +68,19 @@ describe("Partner Finder set-up API", () => {
     expect(del.json.message).toMatch(/Dental clinics.*2 saved partners/);
     const off = await put({ ...c, categories: [...c.categories, { key: "dental", label: "Dental clinics", queries: ["dental clinic"], enabled: false }] });
     expect(off.status).toBe(200);
+  });
+
+  it("refuses to delete a stage with saved partners; saves stages, counts and cap", async () => {
+    const c = catalogFromStored(null);
+    savedByStatus = [{ _id: "meeting", n: 5 }];
+    const del = await put({ ...c, statuses: c.statuses.filter((s) => s.key !== "meeting") });
+    expect(del.status).toBe(409);
+    expect(del.json.message).toMatch(/Meeting.*5 saved partners/);
+
+    const ok = await put({ ...c, statuses: c.statuses.filter((s) => s.key !== "contacted"), countOptions: [10, 25], monthlyLimit: 600 });
+    expect(ok.status).toBe(200);
+    expect(stored.statuses.map((s: any) => s.key)).not.toContain("contacted");
+    expect(ok.json).toMatchObject({ countOptions: [10, 25], monthlyLimit: 600 });
   });
 
   it("rejects invalid set-ups and users without full access", async () => {

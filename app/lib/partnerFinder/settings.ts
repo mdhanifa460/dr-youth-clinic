@@ -1,16 +1,31 @@
-// Partner Finder → Setup: the editable list of branches (with their areas)
-// and partner types. Stored as one PartnerFinderSettings document; when there
-// is none, the built-in lists in catalog.ts are used. Pure helpers, shared by
-// the admin page and the API, so both validate the same way.
+// Partner Finder → Setup: every option the page offers — branches (with
+// their areas), partner types, pipeline stages, the "How many businesses"
+// choices and the monthly Google request cap. Stored as one
+// PartnerFinderSettings document; anything not stored uses the built-in
+// defaults in catalog.ts. Pure helpers, shared by the admin page and the
+// API, so both validate the same way.
 import {
+  DEFAULT_PARTNER_STATUSES,
   DEFAULT_RADIUS_KM,
+  LEAD_COUNT_OPTIONS,
+  MAX_LEAD_COUNT,
   PARTNER_BRANCHES,
   PARTNER_CATEGORIES,
+  STATUS_COLORS,
   type PartnerBranch,
   type PartnerCategory,
+  type PartnerStatusDef,
+  type StatusColor,
 } from "./catalog";
 
-export type PartnerFinderCatalog = { branches: PartnerBranch[]; categories: PartnerCategory[] };
+export type PartnerFinderCatalog = {
+  branches: PartnerBranch[];
+  categories: PartnerCategory[];
+  statuses: PartnerStatusDef[];
+  countOptions: number[];
+  /** Monthly Google request cap set in Setup; null = server default. */
+  monthlyLimit: number | null;
+};
 
 export const SETUP_LIMITS = {
   branches: 20,
@@ -18,9 +33,17 @@ export const SETUP_LIMITS = {
   categories: 40,
   queriesPerCategory: 5,
   pitchPerCategory: 6,
+  statuses: 12,
+  countOptions: 8,
+  minCount: 5,
+  maxCount: MAX_LEAD_COUNT,
+  minMonthlyLimit: 10,
+  maxMonthlyLimit: 100000,
 } as const;
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Stage keys also allow "_" (the built-in "not_interested").
+const STATUS_KEY_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 
 export function slugify(s: string): string {
   return s
@@ -32,38 +55,46 @@ export function slugify(s: string): string {
     .replace(/-+$/g, "");
 }
 
-export function isBuiltInBranch(slug: string): boolean {
-  return PARTNER_BRANCHES.some((b) => b.slug === slug);
-}
-
-export function isBuiltInCategory(key: string): boolean {
-  return PARTNER_CATEGORIES.some((c) => c.key === key);
-}
-
 /** Only what search may use. Saved partners keep showing for turned-off ones. */
 export function enabledOnly<T extends { enabled?: boolean }>(list: T[]): T[] {
   return list.filter((x) => x.enabled !== false);
 }
 
+/** Where a newly saved partner starts: the first turned-on stage. */
+export function startStatus(statuses: PartnerStatusDef[]): string {
+  return enabledOnly(statuses)[0]?.key ?? statuses[0]?.key ?? "found";
+}
+
+const isColor = (c: unknown): c is StatusColor => typeof c === "string" && c in STATUS_COLORS;
+
 /**
- * The catalogue to use, from what's stored (or nothing). Built-ins removed
- * from storage come back turned off, so their saved partners keep a label.
+ * The catalogue to use, from what's stored (or nothing). Each list falls
+ * back to the built-in one until Setup has saved it.
  */
-export function catalogFromStored(stored?: { branches?: unknown; categories?: unknown } | null): PartnerFinderCatalog {
-  const branches: PartnerBranch[] = Array.isArray(stored?.branches) && stored!.branches.length
+export function catalogFromStored(stored?: {
+  branches?: unknown; categories?: unknown; statuses?: unknown; countOptions?: unknown; monthlyLimit?: unknown;
+} | null): PartnerFinderCatalog {
+  const has = (v: unknown): v is unknown[] => Array.isArray(v) && v.length > 0;
+  const branches: PartnerBranch[] = has(stored?.branches)
     ? (stored!.branches as PartnerBranch[]).map((b) => ({ ...b, radiusKm: b.radiusKm ?? DEFAULT_RADIUS_KM, enabled: b.enabled !== false }))
     : PARTNER_BRANCHES.map((b) => ({ ...b, radiusKm: DEFAULT_RADIUS_KM, enabled: true }));
-  const categories: PartnerCategory[] = Array.isArray(stored?.categories) && stored!.categories.length
+  const categories: PartnerCategory[] = has(stored?.categories)
     ? (stored!.categories as PartnerCategory[]).map((c) => ({ ...c, enabled: c.enabled !== false }))
     : PARTNER_CATEGORIES.map((c) => ({ ...c, enabled: true }));
-
-  for (const b of PARTNER_BRANCHES) {
-    if (!branches.some((x) => x.slug === b.slug)) branches.push({ ...b, radiusKm: DEFAULT_RADIUS_KM, enabled: false });
-  }
-  for (const c of PARTNER_CATEGORIES) {
-    if (!categories.some((x) => x.key === c.key)) categories.push({ ...c, enabled: false });
-  }
-  return { branches, categories };
+  const statuses: PartnerStatusDef[] = has(stored?.statuses)
+    ? (stored!.statuses as PartnerStatusDef[]).map((s) => ({ ...s, color: isColor(s.color) ? s.color : "gray", enabled: s.enabled !== false }))
+    : DEFAULT_PARTNER_STATUSES.map((s) => ({ ...s, enabled: true }));
+  const countOptions = has(stored?.countOptions)
+    ? (stored!.countOptions as unknown[]).map(Number).filter((n) => Number.isInteger(n) && n > 0)
+    : [...LEAD_COUNT_OPTIONS];
+  const limit = Number(stored?.monthlyLimit);
+  return {
+    branches,
+    categories,
+    statuses,
+    countOptions: countOptions.length ? countOptions : [...LEAD_COUNT_OPTIONS],
+    monthlyLimit: stored?.monthlyLimit != null && Number.isInteger(limit) && limit > 0 ? limit : null,
+  };
 }
 
 type Result = { ok: true; value: PartnerFinderCatalog; error?: undefined } | { ok: false; error: string; value?: undefined };
@@ -85,7 +116,7 @@ function textList(v: unknown, maxItems: number, maxLen: number): string[] {
 
 /** Checks and tidies a whole catalogue sent from Setup. */
 export function sanitizeCatalog(input: unknown): Result {
-  const raw = (input ?? {}) as { branches?: unknown; categories?: unknown };
+  const raw = (input ?? {}) as { branches?: unknown; categories?: unknown; statuses?: unknown; countOptions?: unknown; monthlyLimit?: unknown };
   if (!Array.isArray(raw.branches) || !Array.isArray(raw.categories)) {
     return { ok: false, error: "Send both branches and partner types." };
   }
@@ -139,14 +170,54 @@ export function sanitizeCatalog(input: unknown): Result {
 
   if (!branches.some((b) => b.enabled)) return { ok: false, error: "Keep at least one branch turned on." };
   if (!categories.some((c) => c.enabled)) return { ok: false, error: "Keep at least one partner type turned on." };
-  return { ok: true, value: { branches, categories } };
+
+  // Pipeline stages. Missing = keep the built-in ones.
+  const rawStatuses = raw.statuses === undefined ? DEFAULT_PARTNER_STATUSES : raw.statuses;
+  if (!Array.isArray(rawStatuses)) return { ok: false, error: "Pipeline stages must be a list." };
+  if (rawStatuses.length > SETUP_LIMITS.statuses) return { ok: false, error: `At most ${SETUP_LIMITS.statuses} pipeline stages.` };
+  const statuses: PartnerStatusDef[] = [];
+  for (const st of rawStatuses as Record<string, unknown>[]) {
+    const label = text(st?.label, 40);
+    const key = text(st?.key, 40).toLowerCase();
+    if (!label) return { ok: false, error: "Every pipeline stage needs a name." };
+    if (!STATUS_KEY_RE.test(key)) return { ok: false, error: `Stage “${label}” has an invalid ID.` };
+    if (statuses.some((x) => x.key === key)) return { ok: false, error: `Two stages share the ID “${key}”.` };
+    if (statuses.some((x) => x.label.toLowerCase() === label.toLowerCase())) return { ok: false, error: `Two stages are both called “${label}”.` };
+    statuses.push({ key, label, color: isColor(st?.color) ? st.color : "gray", enabled: st?.enabled !== false });
+  }
+  if (!statuses.some((x) => x.enabled)) return { ok: false, error: "Keep at least one pipeline stage turned on." };
+
+  // "How many businesses" choices. Missing = built-in ones.
+  const rawCounts = raw.countOptions === undefined ? [...LEAD_COUNT_OPTIONS] : raw.countOptions;
+  if (!Array.isArray(rawCounts)) return { ok: false, error: "Result counts must be a list." };
+  const counts = [...new Set(rawCounts.map(Number))].sort((a, b) => a - b);
+  if (counts.length === 0) return { ok: false, error: "Add at least one result count." };
+  if (counts.length > SETUP_LIMITS.countOptions) return { ok: false, error: `At most ${SETUP_LIMITS.countOptions} result counts.` };
+  if (counts.some((n) => !Number.isInteger(n) || n < SETUP_LIMITS.minCount || n > SETUP_LIMITS.maxCount)) {
+    return { ok: false, error: `Result counts must be whole numbers from ${SETUP_LIMITS.minCount} to ${SETUP_LIMITS.maxCount}.` };
+  }
+
+  // Monthly Google request cap. Empty = server default.
+  let monthlyLimit: number | null = null;
+  if (raw.monthlyLimit !== undefined && raw.monthlyLimit !== null && raw.monthlyLimit !== "") {
+    const n = Number(raw.monthlyLimit);
+    if (!Number.isInteger(n) || n < SETUP_LIMITS.minMonthlyLimit || n > SETUP_LIMITS.maxMonthlyLimit) {
+      return { ok: false, error: `The monthly Google cap must be a whole number from ${SETUP_LIMITS.minMonthlyLimit} to ${SETUP_LIMITS.maxMonthlyLimit.toLocaleString("en-IN")}, or empty for the default.` };
+    }
+    monthlyLimit = n;
+  }
+
+  return { ok: true, value: { branches, categories, statuses, countOptions: counts, monthlyLimit } };
 }
 
-/** Branch IDs and partner-type keys present before but missing now. */
-export function removedEntries(prev: PartnerFinderCatalog, next: PartnerFinderCatalog) {
+type Lists = Pick<PartnerFinderCatalog, "branches" | "categories"> & Partial<Pick<PartnerFinderCatalog, "statuses">>;
+
+/** Branch IDs, partner-type keys and stage keys present before but missing now. */
+export function removedEntries(prev: Lists, next: Lists) {
   return {
     branches: prev.branches.filter((b) => !next.branches.some((x) => x.slug === b.slug)).map((b) => b.slug),
     categories: prev.categories.filter((c) => !next.categories.some((x) => x.key === c.key)).map((c) => c.key),
+    statuses: (prev.statuses ?? []).filter((s) => !(next.statuses ?? []).some((x) => x.key === s.key)).map((s) => s.key),
   };
 }
 

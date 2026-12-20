@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/app/lib/mongodb";
 import { requirePermission, getAdminUser } from "@/app/lib/adminAuth";
 import { PartnerProspect } from "@/app/models/PartnerProspect";
-import { PARTNER_STATUSES, findBranch, findCategory } from "@/app/lib/partnerFinder/catalog";
+import { findBranch, findCategory } from "@/app/lib/partnerFinder/catalog";
+import { startStatus } from "@/app/lib/partnerFinder/settings";
 import { PARTNER_DETAILS_TTL_DAYS, whatsappLink } from "@/app/lib/partnerFinder/places";
 import { branchesFor, loadCatalog } from "@/app/lib/partnerFinder/server";
 
@@ -26,11 +27,12 @@ export async function GET(req: NextRequest) {
   if (!user) return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
 
   const sp = new URL(req.url).searchParams;
-  const allowed = branchesFor(user, (await loadCatalog()).branches).map((b) => b.slug);
+  const catalog = await loadCatalog();
+  const allowed = branchesFor(user, catalog.branches).map((b) => b.slug);
   const branch = sp.get("branch");
   const query: Record<string, unknown> = { branch: branch && allowed.includes(branch) ? branch : { $in: allowed } };
   const status = sp.get("status");
-  if (status && (PARTNER_STATUSES as readonly string[]).includes(status)) query.status = status;
+  if (status && catalog.statuses.some((s) => s.key === status)) query.status = status;
 
   const rows = await (PartnerProspect as any).find(query).sort({ updatedAt: -1 }).limit(500).lean();
   const now = Date.now();
@@ -87,7 +89,7 @@ export async function POST(req: NextRequest) {
         branch: branch.slug,
         categoryKey: findCategory(str(b.categoryKey), catalog.categories) ? str(b.categoryKey) : "",
         area: str(b.area, 80),
-        status: "found",
+        status: startStatus(catalog.statuses),
         savedBy: user.name || user.email,
       },
     },

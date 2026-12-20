@@ -5,7 +5,7 @@ import { checkRateLimit, tooManyRequestsResponse } from "@/app/lib/rateLimit";
 import { PartnerProspect } from "@/app/models/PartnerProspect";
 import { PartnerSearchLog } from "@/app/models/PartnerSearchLog";
 import { PartnerSearchCache } from "@/app/models/PartnerSearchCache";
-import { findBranch, findCategory, LEAD_COUNT_OPTIONS, type PartnerCategory } from "@/app/lib/partnerFinder/catalog";
+import { findBranch, findCategory, type PartnerCategory } from "@/app/lib/partnerFinder/catalog";
 import { findPartners, planQueries, PlacesApiError, type FoundPartner } from "@/app/lib/partnerFinder/places";
 import { maxRequestsFor, searchCacheKey } from "@/app/lib/partnerFinder/cost";
 import { branchesFor, loadCatalog, monthlyRequestLimit, placesApiKey, requestsUsedThisMonth } from "@/app/lib/partnerFinder/server";
@@ -48,13 +48,15 @@ export async function POST(req: NextRequest) {
   const areas = (Array.isArray(body.areas) ? body.areas : []).filter(
     (a: unknown): a is string => typeof a === "string" && branch.areas.includes(a)
   );
-  const target = LEAD_COUNT_OPTIONS.includes(Number(body.count) as any) ? Number(body.count) : 20;
+  const target = catalog.countOptions.includes(Number(body.count))
+    ? Number(body.count)
+    : catalog.countOptions.includes(20) ? 20 : catalog.countOptions[0];
   const categoryKeys = categories.map((c) => c.key);
   // Signatures, not bare IDs: editing a branch's location or a type's
   // search phrases in Setup must not reuse results from the old settings.
   const cacheKey = searchCacheKey(branchSignature(branch), areas, categories.map(categorySignature));
   const used = await requestsUsedThisMonth();
-  const limit = monthlyRequestLimit();
+  const limit = monthlyRequestLimit(catalog);
 
   // 1. Same search in the last 7 days → reuse it: no Google requests.
   //    A cached search for at least as many businesses covers a smaller ask.
@@ -76,7 +78,7 @@ export async function POST(req: NextRequest) {
   const remaining = limit - used;
   if (remaining <= 0) {
     return NextResponse.json(
-      { success: false, message: `This month's limit of ${limit} Google requests is used up. Raise PARTNER_FINDER_MONTHLY_REQUESTS to search more.` },
+      { success: false, message: `This month's limit of ${limit} Google requests is used up. Raise the cap in Partner Finder → Setup → Search options to search more.` },
       { status: 429 }
     );
   }

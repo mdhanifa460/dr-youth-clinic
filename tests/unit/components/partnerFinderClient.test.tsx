@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import PartnerFinderClient from "@/app/admin/partner-finder/PartnerFinderClient";
-import { PARTNER_BRANCHES, PARTNER_CATEGORIES, LEAD_COUNT_OPTIONS } from "@/app/lib/partnerFinder/catalog";
+import { DEFAULT_PARTNER_STATUSES, PARTNER_BRANCHES, PARTNER_CATEGORIES, LEAD_COUNT_OPTIONS } from "@/app/lib/partnerFinder/catalog";
 
 const partner = (id: string, extra: Record<string, unknown> = {}) => ({
   placeId: id, name: `Studio ${id}`, address: "Anna Nagar, Chennai", shortAddress: "Anna Nagar", phone: "098400 12345",
@@ -13,16 +13,20 @@ describe("Partner Finder page", () => {
   const calls: { url: string; body?: any }[] = [];
   let searchCount = 0;
   let usage = { used: 10, limit: 300 };
+  let statuses: any[] = DEFAULT_PARTNER_STATUSES;
+  let countOptions: number[] = [...LEAD_COUNT_OPTIONS];
   beforeEach(() => {
     calls.length = 0;
     searchCount = 0;
     usage = { used: 10, limit: 300 };
+    statuses = DEFAULT_PARTNER_STATUSES;
+    countOptions = [...LEAD_COUNT_OPTIONS];
     vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
       const body = init?.body ? JSON.parse(String(init.body)) : undefined;
       calls.push({ url, body });
       const json = (o: unknown) => ({ json: async () => o });
       if (url === "/api/admin/partner-finder") {
-        return json({ success: true, configured: true, canEdit: true, usage, branches: PARTNER_BRANCHES, categories: PARTNER_CATEGORIES, countOptions: LEAD_COUNT_OPTIONS, pipeline: { found: 2 } });
+        return json({ success: true, configured: true, canEdit: true, usage, branches: PARTNER_BRANCHES, categories: PARTNER_CATEGORIES, statuses, countOptions, pipeline: { found: 2 } });
       }
       if (url.endsWith("/search")) {
         const cached = !body.fresh && searchCount++ > 0;
@@ -32,9 +36,9 @@ describe("Partner Finder page", () => {
       if (url.endsWith("/enrich")) return json({ success: true, results: [{ placeId: "glow", reachable: true, emails: ["hello@glow.in"], instagram: "https://instagram.com/glow", facebook: "" }] });
       if (url.endsWith("/prospects")) return json({ success: true, prospect: { id: "new1", status: "found" } });
       if (url.endsWith("/settings")) {
-        const saved = { branches: { chennai: 3 }, categories: {} };
-        if (init?.method === "PUT") return json({ success: true, ...body, saved });
-        return json({ success: true, branches: PARTNER_BRANCHES, categories: PARTNER_CATEGORIES, saved });
+        const saved = { branches: { chennai: 3 }, categories: {}, statuses: { found: 2 } };
+        if (init?.method === "PUT") return json({ success: true, ...body, saved, defaultMonthlyLimit: 300 });
+        return json({ success: true, branches: PARTNER_BRANCHES, categories: PARTNER_CATEGORIES, statuses: DEFAULT_PARTNER_STATUSES, countOptions: LEAD_COUNT_OPTIONS, monthlyLimit: null, saved, defaultMonthlyLimit: 300 });
       }
       return json({ success: false });
     }));
@@ -44,12 +48,12 @@ describe("Partner Finder page", () => {
   it("searches, checks websites, then saves a partner", async () => {
     render(<PartnerFinderClient />);
     await screen.findByText("Partner Finder");
-    expect(screen.getByText(/This month:/).textContent).toContain("10 of your 300-request cap");
-    expect(screen.getByText(/Uses up to/).textContent).toContain("Uses up to 4 Google requests"); // 20 results, 1 type
+    expect(screen.getByText(/used this month/).textContent).toContain("10/300 used this month");
+    expect(screen.getByText(/Up to/).textContent).toContain("Up to 4 Google requests"); // 20 results, 1 type
 
     fireEvent.click(screen.getByText("Wedding planners & venues"));
-    fireEvent.click(screen.getByText("30"));
-    expect(screen.getByText(/Uses up to/).textContent).toContain("Uses up to 6 Google requests"); // ceil(3.75) + 2
+    fireEvent.change(screen.getByLabelText("How many businesses"), { target: { value: "30" } });
+    expect(screen.getByText(/Up to/).textContent).toContain("Up to 6 Google requests"); // ceil(3.75) + 2
     fireEvent.click(screen.getByText("⚡ Find partners"));
 
     await screen.findByText("Studio glow");
@@ -111,12 +115,11 @@ describe("Partner Finder page", () => {
   it("Setup adds a partner type and Find partners reloads", async () => {
     render(<PartnerFinderClient />);
     fireEvent.click(await screen.findByText("⚙ Setup"));
-    await screen.findByText("Partner types");
+    await screen.findByText("+ Add partner type");
 
-    // Built-ins can't be deleted; a branch with saved partners says so.
+    // Types without saved partners can be deleted, built-in or not.
     const deletes = screen.getAllByText("Delete") as HTMLButtonElement[];
-    expect(deletes.every((b) => b.disabled)).toBe(true);
-    expect(screen.getByText(/3 saved/)).toBeTruthy();
+    expect(deletes.every((b) => !b.disabled)).toBe(true);
 
     fireEvent.click(screen.getByText("+ Add partner type"));
     expect(screen.getByText("Every partner type needs a name.")).toBeTruthy();
@@ -138,12 +141,53 @@ describe("Partner Finder page", () => {
   it("turning a branch off is sent as enabled: false", async () => {
     render(<PartnerFinderClient />);
     fireEvent.click(await screen.findByText("⚙ Setup"));
-    await screen.findByText("Branches & areas");
+    fireEvent.click(await screen.findByText("Branches & areas"));
+    // A branch with saved partners can't be deleted.
+    const chennaiRow = screen.getByText(/Chennai, Tamil Nadu/).closest("li")!;
+    expect((chennaiRow.querySelector("button[title^='3 saved']") as HTMLButtonElement).disabled).toBe(true);
     const kochiRow = screen.getByText(/Kochi, Kerala/).closest("li")!;
     fireEvent.click(kochiRow.querySelector("input[type=checkbox]")!);
     fireEvent.click(screen.getByText("Save set-up"));
     await screen.findByText(/Saved\./);
     const putCall = calls.find((c) => c.url.endsWith("/settings") && c.body)!;
     expect(putCall.body.branches.find((b: any) => b.slug === "kochi").enabled).toBe(false);
+  });
+
+  it("Setup edits pipeline stages and search options", async () => {
+    render(<PartnerFinderClient />);
+    fireEvent.click(await screen.findByText("⚙ Setup"));
+    fireEvent.click(await screen.findByText("Pipeline stages"));
+
+    // "Found" has saved partners: can't delete. "Meeting" can go.
+    const found = screen.getByDisplayValue("Found").closest("li")!;
+    expect((found.querySelector("button[title^='2 saved']") as HTMLButtonElement).disabled).toBe(true);
+    const meeting = screen.getByDisplayValue("Meeting").closest("li")!;
+    fireEvent.click(meeting.querySelector("button[title='Delete']")!);
+    fireEvent.click(screen.getByText("+ Add stage"));
+    fireEvent.change(screen.getAllByPlaceholderText(/Stage name/).at(-1)!, { target: { value: "Follow-up call" } });
+
+    fireEvent.click(screen.getByText("Search options"));
+    fireEvent.change(screen.getByLabelText("Result counts"), { target: { value: "10, 25, 25, 40" } });
+    fireEvent.change(screen.getByLabelText("Monthly Google request cap"), { target: { value: "500" } });
+    fireEvent.click(screen.getByText("Save set-up"));
+    await screen.findByText(/Saved\./);
+
+    const putCall = calls.find((c) => c.url.endsWith("/settings") && c.body)!;
+    expect(putCall.body.statuses.map((x: any) => x.key)).toEqual(["found", "contacted", "partner", "not_interested", "follow-up-call"]);
+    expect(putCall.body.countOptions).toEqual([10, 25, 25, 40]);
+    expect(putCall.body.monthlyLimit).toBe(500);
+  });
+
+  it("the page shows the stages and counts from Setup", async () => {
+    statuses = [{ key: "found", label: "New lead", color: "blue" }, { key: "signed", label: "Signed up", color: "emerald" }];
+    countOptions = [10, 40];
+    render(<PartnerFinderClient />);
+    await screen.findByText("Partner Finder");
+    const select = screen.getByLabelText("How many businesses") as HTMLSelectElement;
+    expect([...select.options].map((o) => o.value)).toEqual(["10", "40"]);
+    expect(select.value).toBe("10"); // 20 isn't offered
+    fireEvent.click(screen.getByText(/Saved partners/));
+    await screen.findByText("Signed up");
+    expect(screen.queryByText("Meeting")).toBeNull();
   });
 });

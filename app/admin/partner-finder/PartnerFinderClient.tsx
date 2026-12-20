@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PartnerBranch, PartnerCategory, PartnerStatus } from "@/app/lib/partnerFinder/catalog";
-import { PARTNER_STATUSES, PARTNER_STATUS_LABELS } from "@/app/lib/partnerFinder/catalog";
+import type { PartnerBranch, PartnerCategory, PartnerStatus, PartnerStatusDef } from "@/app/lib/partnerFinder/catalog";
+import { DEFAULT_PARTNER_STATUSES, statusClass, statusLabel } from "@/app/lib/partnerFinder/catalog";
 import { partnersToCsv } from "@/app/lib/partnerFinder/csv";
 import SetupTab from "./SetupTab";
 import { GOOGLE_FREE_MONTHLY_REQUESTS, PARTNER_SEARCH_CACHE_DAYS, maxRequestsFor, usageLevel } from "@/app/lib/partnerFinder/cost";
@@ -18,6 +18,8 @@ type Config = {
   /** Turned-off ones too, for labelling saved partners. */
   allBranches?: PartnerBranch[];
   allCategories?: PartnerCategory[];
+  /** Pipeline stages from Setup, turned-off ones too (for labels). */
+  statuses?: PartnerStatusDef[];
   countOptions: number[];
   pipeline: Partial<Record<PartnerStatus, number>>;
 };
@@ -64,13 +66,7 @@ type SavedPartner = {
 
 const NAVY = "#0B2545";
 
-const STATUS_STYLE: Record<PartnerStatus, string> = {
-  found: "bg-gray-100 text-gray-700",
-  contacted: "bg-cyan-100 text-cyan-800",
-  meeting: "bg-purple-100 text-purple-800",
-  partner: "bg-emerald-100 text-emerald-800",
-  not_interested: "bg-red-50 text-red-700",
-};
+const stagesOf = (config: Config) => (config.statuses?.length ? config.statuses : DEFAULT_PARTNER_STATUSES);
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -197,8 +193,8 @@ function ContactLinks({ phone, whatsapp, website, emails, instagram, facebook, m
 
 // ─── Found partner card ───────────────────────────────────────────────────────
 
-function PartnerCard({ p, category, branch, canEdit, onSave }: {
-  p: FoundPartner; category?: PartnerCategory; branch?: PartnerBranch; canEdit: boolean; onSave: (p: FoundPartner) => Promise<void>;
+function PartnerCard({ p, category, branch, canEdit, statuses, onSave }: {
+  p: FoundPartner; category?: PartnerCategory; branch?: PartnerBranch; canEdit: boolean; statuses: PartnerStatusDef[]; onSave: (p: FoundPartner) => Promise<void>;
 }) {
   const [saving, setSaving] = useState(false);
   const [showMsg, setShowMsg] = useState(false);
@@ -216,7 +212,7 @@ function PartnerCard({ p, category, branch, canEdit, onSave }: {
           </div>
         </div>
         {p.saved ? (
-          <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${STATUS_STYLE[p.saved.status]}`}>Saved · {PARTNER_STATUS_LABELS[p.saved.status]}</span>
+          <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${statusClass(p.saved.status, statuses)}`}>Saved · {statusLabel(p.saved.status, statuses)}</span>
         ) : canEdit ? (
           <button
             onClick={async () => { setSaving(true); await onSave(p); setSaving(false); }}
@@ -264,6 +260,7 @@ function PartnerCard({ p, category, branch, canEdit, onSave }: {
 function SavedTab({ config }: { config: Config }) {
   const allBranches = config.allBranches ?? config.branches;
   const allCategories = config.allCategories ?? config.categories;
+  const stages = stagesOf(config);
   const [rows, setRows] = useState<SavedPartner[]>([]);
   const [branch, setBranch] = useState("");
   const [status, setStatus] = useState("");
@@ -312,7 +309,7 @@ function SavedTab({ config }: { config: Config }) {
   const exportRows = () =>
     downloadCsv(`partners-${new Date().toISOString().slice(0, 10)}.csv`, partnersToCsv(rows.map((r) => ({
       name: r.name, branch: r.branch, category: allCategories.find((c) => c.key === r.categoryKey)?.label ?? "", area: r.area,
-      status: PARTNER_STATUS_LABELS[r.status], owner: r.owner, notes: r.notes, ...r.details,
+      status: statusLabel(r.status, stages), owner: r.owner, notes: r.notes, ...r.details,
     }))));
 
   return (
@@ -327,9 +324,9 @@ function SavedTab({ config }: { config: Config }) {
         </label>
         <div className="flex flex-wrap gap-2">
           <Chip on={status === ""} onClick={() => setStatus("")}>All</Chip>
-          {PARTNER_STATUSES.map((s) => (
-            <Chip key={s} on={status === s} onClick={() => setStatus(s)}>
-              {PARTNER_STATUS_LABELS[s]}{status === "" && counts[s] ? ` · ${counts[s]}` : ""}
+          {stages.filter((s) => s.enabled !== false || counts[s.key] || status === s.key).map((s) => (
+            <Chip key={s.key} on={status === s.key} onClick={() => setStatus(s.key)}>
+              {s.label}{status === "" && counts[s.key] ? ` · ${counts[s.key]}` : ""}
             </Chip>
           ))}
         </div>
@@ -356,9 +353,10 @@ function SavedTab({ config }: { config: Config }) {
                   value={r.status}
                   disabled={!config.canEdit}
                   onChange={(e) => patch(r._id, { status: e.target.value as PartnerStatus })}
-                  className={`text-xs font-semibold rounded-full px-3 py-1.5 border-0 ${STATUS_STYLE[r.status]}`}
+                  className={`text-xs font-semibold rounded-full px-3 py-1.5 border-0 ${statusClass(r.status, stages)}`}
                 >
-                  {PARTNER_STATUSES.map((s) => <option key={s} value={s}>{PARTNER_STATUS_LABELS[s]}</option>)}
+                  {!stages.some((s) => s.key === r.status) && <option value={r.status}>{statusLabel(r.status, stages)}</option>}
+                  {stages.filter((s) => s.enabled !== false || s.key === r.status).map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
                 </select>
                 <button onClick={() => setOpen(isOpen ? null : r._id)} className="text-xs text-gray-500">{isOpen ? "▲" : "▼"}</button>
               </div>
@@ -443,6 +441,7 @@ export default function PartnerFinderClient() {
           setAreas((as) => (keep.slug === cur ? as.filter((a) => keep.areas.includes(a)) : keep.areas.slice(0, 3)));
           return keep.slug;
         });
+        setCount((n) => (json.countOptions.includes(n) ? n : json.countOptions.includes(20) ? 20 : json.countOptions[0] ?? 20));
         setCats((cs) => {
           const kept = cs.filter((k) => json.categories.some((c) => c.key === k));
           return kept.length ? kept : json.categories[0] ? [json.categories[0].key] : [];
@@ -530,7 +529,7 @@ export default function PartnerFinderClient() {
   const exportResults = () =>
     downloadCsv(`partner-search-${branch}-${new Date().toISOString().slice(0, 10)}.csv`, partnersToCsv(shown.map((p) => {
       const cat = config?.categories.find((c) => c.key === p.categoryKey);
-      return { ...p, branch, category: cat?.label ?? "", pitch: cat?.pitch.join("; ") ?? "", status: p.saved ? PARTNER_STATUS_LABELS[p.saved.status] : "" };
+      return { ...p, branch, category: cat?.label ?? "", pitch: cat?.pitch.join("; ") ?? "", status: p.saved ? statusLabel(p.saved.status, stagesOf(config!)) : "" };
     })));
 
   if (loadError) return <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-3">{loadError}</p>;
@@ -547,7 +546,7 @@ export default function PartnerFinderClient() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Partner Finder</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Find local businesses near each branch that can refer patients — bridal artists, gyms, salons, offices — and track who you’ve approached.</p>
+          <p className="text-sm text-gray-500 mt-0.5">Find local businesses near each branch that can refer patients, and track who you’ve approached.</p>
         </div>
         <div className="flex rounded-xl border border-gray-200 overflow-hidden text-sm font-medium">
           <button onClick={() => setTab("find")} className={`px-4 py-2 ${tab === "find" ? "bg-[#0B2545] text-white" : "hover:bg-gray-50 text-gray-600"}`}>🔎 Find partners</button>
@@ -607,13 +606,6 @@ export default function PartnerFinderClient() {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <p className="text-xs font-semibold text-gray-500">4. How many businesses</p>
-                <div className="flex flex-wrap gap-2">
-                  {config.countOptions.map((n) => <Chip key={n} on={count === n} onClick={() => setCount(n)}>{n}</Chip>)}
-                </div>
-              </div>
-
               {level !== "ok" && (
                 <p className={`text-sm rounded-lg px-4 py-2 border ${level === "blocked" ? "text-red-800 bg-red-50 border-red-200" : "text-amber-800 bg-amber-50 border-amber-200"}`}>
                   {level === "blocked"
@@ -622,25 +614,31 @@ export default function PartnerFinderClient() {
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-gray-100">
+                <label className="text-sm text-gray-600 flex items-center gap-2">
+                  Show
+                  <select value={count} onChange={(e) => setCount(Number(e.target.value))} className="border border-gray-200 rounded-lg px-2 py-2 text-sm text-gray-800" aria-label="How many businesses">
+                    {config.countOptions.map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                  businesses
+                </label>
                 <button
                   onClick={() => run()}
                   disabled={busy || !config.configured || cats.length === 0}
-                  className="px-6 py-3 rounded-xl text-white font-semibold disabled:opacity-40"
+                  className="px-6 py-2.5 rounded-xl text-white font-semibold disabled:opacity-40"
                   style={{ background: NAVY }}
                 >
                   {phase === "searching" ? "Searching Google…" : "⚡ Find partners"}
                 </button>
-                <div className="text-xs text-gray-500 space-y-0.5">
-                  <p>
-                    {cats.length === 0
-                      ? "Pick at least one partner type."
-                      : <>Uses up to <strong>{estimate}</strong> Google request{estimate === 1 ? "" : "s"}, or none if this exact search ran in the last {PARTNER_SEARCH_CACHE_DAYS} days.</>}
-                  </p>
-                  <p>
-                    This month: <strong>{config.usage.used}</strong> of your {config.usage.limit}-request cap. Google gives {GOOGLE_FREE_MONTHLY_REQUESTS.toLocaleString("en-IN")} free a month.
-                  </p>
-                </div>
+                <p className="text-xs text-gray-500">
+                  {cats.length === 0
+                    ? "Pick at least one partner type."
+                    : <>Up to <strong>{estimate}</strong> Google request{estimate === 1 ? "" : "s"} (free if run in the last {PARTNER_SEARCH_CACHE_DAYS} days)</>}
+                  {" · "}
+                  <span title={`Google gives ${GOOGLE_FREE_MONTHLY_REQUESTS.toLocaleString("en-IN")} free a month`}>
+                    {config.usage.used}/{config.usage.limit} used this month
+                  </span>
+                </p>
               </div>
             </section>
           )}
@@ -693,6 +691,7 @@ export default function PartnerFinderClient() {
                     category={config.categories.find((c) => c.key === p.categoryKey)}
                     branch={currentBranch}
                     canEdit={config.canEdit}
+                    statuses={stagesOf(config)}
                     onSave={save}
                   />
                 ))}

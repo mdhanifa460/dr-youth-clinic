@@ -4,7 +4,7 @@ import { connectDB } from "@/app/lib/mongodb";
 import { requirePermission, getAdminUser } from "@/app/lib/adminAuth";
 import { PartnerProspect } from "@/app/models/PartnerProspect";
 import { PartnerSearchLog } from "@/app/models/PartnerSearchLog";
-import { PARTNER_STATUSES, findBranch } from "@/app/lib/partnerFinder/catalog";
+import { findBranch } from "@/app/lib/partnerFinder/catalog";
 import { placeDetails, PlacesApiError } from "@/app/lib/partnerFinder/places";
 import { checkWebsite } from "@/app/lib/partnerFinder/website";
 import { branchesFor, loadCatalog, monthlyRequestLimit, placesApiKey, requestsUsedThisMonth } from "@/app/lib/partnerFinder/server";
@@ -33,7 +33,9 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
 
   const b = await req.json().catch(() => ({}));
   if (typeof b.status === "string") {
-    if (!(PARTNER_STATUSES as readonly string[]).includes(b.status)) {
+    // Any turned-on stage from Setup; keeping a turned-off one is fine.
+    const { statuses } = await loadCatalog();
+    if (b.status !== doc.status && !statuses.some((s) => s.key === b.status && s.enabled !== false)) {
       return NextResponse.json({ success: false, message: "Unknown status" }, { status: 400 });
     }
     if (doc.status !== b.status) doc.statusChangedAt = new Date();
@@ -55,7 +57,7 @@ export async function POST(_req: NextRequest, props: { params: Promise<{ id: str
 
   const apiKey = placesApiKey();
   if (!apiKey) return NextResponse.json({ success: false, message: "GOOGLE_PLACES_API_KEY is not set on the server." }, { status: 503 });
-  if ((await requestsUsedThisMonth()) >= monthlyRequestLimit()) {
+  if ((await requestsUsedThisMonth()) >= monthlyRequestLimit(await loadCatalog())) {
     return NextResponse.json({ success: false, message: "This month's Google request limit is used up." }, { status: 429 });
   }
 

@@ -1,8 +1,8 @@
 // Partner Finder catalogue: where each branch is, which areas around it to
 // search, and which kinds of local business can refer patients — with what
 // to pitch each one. Pure data, shared by the admin page and the API.
-// These are the built-in defaults; admins edit, extend or turn them off in
-// Partner Finder → Setup (stored in PartnerFinderSettings, see settings.ts).
+// These are the built-in defaults; admins add, edit, turn off or delete them
+// in Partner Finder → Setup (stored in PartnerFinderSettings, see settings.ts).
 
 export type PartnerBranch = {
   slug: string;          // matches app/data/locations.ts keys
@@ -111,7 +111,10 @@ export const PARTNER_CATEGORIES: PartnerCategory[] = [
   },
 ];
 
+/** Built-in "How many businesses" choices; editable in Setup → Search options. */
 export const LEAD_COUNT_OPTIONS = [15, 20, 30, 50, 60] as const;
+/** findPartners pages Google up to 3 × 20 per phrase; more than this isn't useful. */
+export const MAX_LEAD_COUNT = 60;
 
 export function findBranch(slug: string, list: PartnerBranch[] = PARTNER_BRANCHES): PartnerBranch | undefined {
   return list.find((b) => b.slug === slug);
@@ -121,13 +124,45 @@ export function findCategory(key: string, list: PartnerCategory[] = PARTNER_CATE
   return list.find((c) => c.key === key);
 }
 
-export const PARTNER_STATUSES = ["found", "contacted", "meeting", "partner", "not_interested"] as const;
-export type PartnerStatus = (typeof PARTNER_STATUSES)[number];
+// Pipeline stages for saved partners. Editable in Setup → Pipeline stages;
+// the first turned-on stage is where a newly saved partner starts.
 
-export const PARTNER_STATUS_LABELS: Record<PartnerStatus, string> = {
-  found: "Found",
-  contacted: "Contacted",
-  meeting: "Meeting",
-  partner: "Partner",
-  not_interested: "Not interested",
+/** Colours a stage can use. Literal classes so Tailwind keeps them. */
+export const STATUS_COLORS = {
+  gray: "bg-gray-100 text-gray-700",
+  blue: "bg-blue-100 text-blue-800",
+  cyan: "bg-cyan-100 text-cyan-800",
+  purple: "bg-purple-100 text-purple-800",
+  amber: "bg-amber-100 text-amber-800",
+  emerald: "bg-emerald-100 text-emerald-800",
+  pink: "bg-pink-100 text-pink-800",
+  red: "bg-red-50 text-red-700",
+} as const;
+export type StatusColor = keyof typeof STATUS_COLORS;
+
+export type PartnerStatusDef = {
+  key: string;
+  label: string;
+  color: StatusColor;
+  /** false = not offered for new changes; partners already in it keep it. */
+  enabled?: boolean;
 };
+
+/** A stage key. Any stage from Setup, so a plain string. */
+export type PartnerStatus = string;
+
+export const DEFAULT_PARTNER_STATUSES: PartnerStatusDef[] = [
+  { key: "found", label: "Found", color: "gray" },
+  { key: "contacted", label: "Contacted", color: "cyan" },
+  { key: "meeting", label: "Meeting", color: "purple" },
+  { key: "partner", label: "Partner", color: "emerald" },
+  { key: "not_interested", label: "Not interested", color: "red" },
+];
+
+export function statusClass(key: string, statuses: PartnerStatusDef[]): string {
+  return STATUS_COLORS[statuses.find((s) => s.key === key)?.color ?? "gray"] ?? STATUS_COLORS.gray;
+}
+
+export function statusLabel(key: string, statuses: PartnerStatusDef[]): string {
+  return statuses.find((s) => s.key === key)?.label ?? key.replace(/_/g, " ");
+}

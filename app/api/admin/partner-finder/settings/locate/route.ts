@@ -4,7 +4,7 @@ import { requirePermission, getAdminUser } from "@/app/lib/adminAuth";
 import { checkRateLimit, tooManyRequestsResponse } from "@/app/lib/rateLimit";
 import { PartnerSearchLog } from "@/app/models/PartnerSearchLog";
 import { locateAddress, PlacesApiError } from "@/app/lib/partnerFinder/places";
-import { monthlyRequestLimit, placesApiKey, requestsUsedThisMonth } from "@/app/lib/partnerFinder/server";
+import { loadCatalog, monthlyRequestLimit, placesApiKey, requestsUsedThisMonth } from "@/app/lib/partnerFinder/server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 20;
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 
   const apiKey = placesApiKey();
   if (!apiKey) return NextResponse.json({ success: false, message: "GOOGLE_PLACES_API_KEY is not set. Type the latitude and longitude instead." }, { status: 503 });
-  if ((await requestsUsedThisMonth()) >= monthlyRequestLimit()) {
+  if ((await requestsUsedThisMonth()) >= monthlyRequestLimit(await loadCatalog())) {
     return NextResponse.json({ success: false, message: "This month's Google request limit is used up. Type the latitude and longitude instead." }, { status: 429 });
   }
 

@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { PARTNER_STATUSES } from "@/app/lib/partnerFinder/catalog";
 
 // A local business saved from Partner Finder (Admin → Partner Finder) as a
 // possible referral partner. The clinic's own fields (status, notes, owner)
@@ -16,7 +15,8 @@ const PartnerProspectSchema = new mongoose.Schema(
     // The name is the clinic's own label for its pipeline entry.
     name: { type: String, default: "" },
 
-    status: { type: String, enum: PARTNER_STATUSES, default: "found", index: true },
+    // A pipeline stage key from Partner Finder → Setup; checked by the API.
+    status: { type: String, default: "found", index: true },
     notes: { type: String, default: "" },
     owner: { type: String, default: "" },          // staff member handling it
     savedBy: { type: String, default: "" },
