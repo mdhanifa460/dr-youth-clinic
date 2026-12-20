@@ -57,7 +57,7 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
   const mapping = await (ConnectorFieldMapping as any).findOneAndUpdate(
     { connectorId: connector._id, capability: "intake", direction: "pull" },
     { connectorId: connector._id, capability: "intake", direction: "pull", fields: cleanFields },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   return NextResponse.json({ success: true, data: mapping });

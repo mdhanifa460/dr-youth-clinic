@@ -60,7 +60,7 @@ export async function PUT(req: NextRequest) {
   const mapping = await (ConnectorFieldMapping as any).findOneAndUpdate(
     { connectorId: connector._id, capability, direction },
     { connectorId: connector._id, capability, direction, fields: cleanFields },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   return NextResponse.json({ success: true, data: mapping });

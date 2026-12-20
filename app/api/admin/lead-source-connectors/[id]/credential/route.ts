@@ -66,7 +66,7 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
       last4: last4(accessToken),
       rotatedAt: new Date(),
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   return NextResponse.json({ success: true });

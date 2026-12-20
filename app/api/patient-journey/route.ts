@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     const doc = await (PatientJourney as any).findOneAndUpdate(
       { sessionId, status: "in_progress" },
       { $set: { ...(goal ? { goal } : {}), ...patch } },
-      { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, runValidators: true }
     );
 
     return NextResponse.json({ success: true, data: { id: doc._id } });

@@ -23,7 +23,7 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   const connector = await (Connector as any).findOneAndUpdate(
     { _id: params.id, type: "lead_source" },
     { $set: patch },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!connector) return NextResponse.json({ success: false, message: "Connector not found" }, { status: 404 });
 

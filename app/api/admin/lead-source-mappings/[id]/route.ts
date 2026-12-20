@@ -19,7 +19,7 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   if (typeof patch.source === "string") patch.source = (patch.source as string).trim().toLowerCase();
   if (typeof patch.branch === "string") patch.branch = (patch.branch as string).trim().toLowerCase();
 
-  const mapping = await (LeadSourceMapping as any).findByIdAndUpdate(params.id, { $set: patch }, { new: true });
+  const mapping = await (LeadSourceMapping as any).findByIdAndUpdate(params.id, { $set: patch }, { returnDocument: 'after' });
   if (!mapping) return NextResponse.json({ success: false, message: "Mapping not found" }, { status: 404 });
 
   return NextResponse.json({ success: true, data: mapping });

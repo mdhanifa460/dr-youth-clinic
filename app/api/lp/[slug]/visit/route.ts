@@ -34,7 +34,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
     const page = await (LandingPage as any).findOneAndUpdate(
       { slug: params.slug, status: 'published' },
       { $inc: { 'analytics.visitors': 1 } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (page) {
       const touch = parseUtmCookie(req.cookies.get(UTM_LAST_COOKIE)?.value);

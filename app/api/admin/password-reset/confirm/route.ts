@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     const claimed = await (PasswordResetToken as any).findOneAndUpdate(
       { tokenHash: hashResetToken(token), usedAt: { $exists: false }, expiresAt: { $gt: new Date() } },
       { $set: { usedAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!claimed) return NextResponse.json(EXPIRED, { status: 400 });
 

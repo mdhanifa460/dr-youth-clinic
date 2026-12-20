@@ -59,7 +59,7 @@ export async function PUT(req: NextRequest) {
       last4: primarySecret ? last4(String(primarySecret)) : "",
       rotatedAt: new Date(),
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   return NextResponse.json({ success: true });

@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
         savedBy: user.name || user.email,
       },
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   ).lean();
 
   return NextResponse.json({ success: true, prospect: { id: String(doc._id), status: doc.status } });
