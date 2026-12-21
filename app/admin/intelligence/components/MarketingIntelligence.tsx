@@ -1,6 +1,6 @@
 'use client';
 
-import { SectionHeader, HBarChart, DonutChart, InsightCard, fmtINR } from './Charts';
+import { SectionHeader, DonutChart, InsightCard, fmtINR } from './Charts';
 
 // Smart hardcoded data with realistic clinic marketing benchmarks
 const LEAD_SOURCES = [

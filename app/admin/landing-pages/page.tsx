@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, Edit, Trash2, Eye, ExternalLink, Loader, Rocket, Copy } from 'lucide-react';
+import { Plus, Edit, Trash2, ExternalLink, Loader, Rocket, Copy } from 'lucide-react';
 import type { BulkStatusPlan, BulkTargetStatus, PlannedPage } from '@/app/lib/landingPages/bulkStatus';
 
 interface LandingPageRow {

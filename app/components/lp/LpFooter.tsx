@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Phone, MapPin, Mail } from 'lucide-react';
+import { Phone, MapPin } from 'lucide-react';
 import { useAttributedWaText } from '@/app/lib/useBranchWhatsApp';
 import { toWhatsAppNumber, toTelHref } from '@/app/lib/phone';
 

@@ -287,7 +287,7 @@ export default function CrmSyncPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Plug size={22} /> CRM Sync</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Connects this website to your clinic's CRM — one page, three simple flows: what we send them, what we check on their end, and what they send us.</p>
+          <p className="text-sm text-gray-500 mt-0.5">Connects this website to your clinic&apos;s CRM — one page, three simple flows: what we send them, what we check on their end, and what they send us.</p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => tourRef.current?.start()}
@@ -371,7 +371,7 @@ export default function CrmSyncPage() {
           <div><p className="text-gray-400">Last check we did</p><p className="font-semibold text-gray-700">{fmt(connector.health.lastSyncAt)}</p></div>
           <div><p className="text-gray-400">Failed in a row</p><p className="font-semibold text-gray-700">{connector.health.consecutiveFailures} {connector.health.consecutiveFailures >= 5 && '(paused automatically)'}</p></div>
         </div>
-        <p className="text-[11px] text-gray-400">"Test Connection" pings your CRM once, just to confirm we can reach it — it doesn't send or receive any real data. If a real sync fails 5 times in a row, this connector pauses itself automatically and your team gets a WhatsApp alert, so a broken connection never fails silently.</p>
+        <p className="text-[11px] text-gray-400">&quot;Test Connection&quot; pings your CRM once, just to confirm we can reach it — it doesn&apos;t send or receive any real data. If a real sync fails 5 times in a row, this connector pauses itself automatically and your team gets a WhatsApp alert, so a broken connection never fails silently.</p>
       </Section>
 
       {/* Outbound push */}
@@ -487,7 +487,7 @@ export default function CrmSyncPage() {
             )}
           </div>
         </div>
-        <p className="text-[11px] text-gray-400 flex items-center gap-1.5"><Clock size={11} /> Leads land in the normal Bookings list (source: "CRM"). Invoices show here and link to a matching patient by phone number when one exists.</p>
+        <p className="text-[11px] text-gray-400 flex items-center gap-1.5"><Clock size={11} /> Leads land in the normal Bookings list (source: &quot;CRM&quot;). Invoices show here and link to a matching patient by phone number when one exists.</p>
       </Section>
 
       {/* Field Mapping */}

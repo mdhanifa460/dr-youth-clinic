@@ -92,7 +92,7 @@ export default function BrandSettingsPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-bold text-[#0B2560]">Brand & Identity</h1>
-            <p className="text-gray-400 text-sm mt-0.5">Manage your clinic's tagline, brand colour, and social links.</p>
+            <p className="text-gray-400 text-sm mt-0.5">Manage your clinic&apos;s tagline, brand colour, and social links.</p>
           </div>
           <button onClick={save} disabled={saving}
             className="inline-flex items-center gap-2 bg-[#0B2560] text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-[#0d2d72] transition disabled:opacity-50 shadow-sm">
@@ -116,7 +116,7 @@ export default function BrandSettingsPage() {
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden mb-6">
           <div className="px-6 py-4 border-b border-gray-50">
             <h2 className="font-bold text-[#0B2560] text-sm">Clinic Identity</h2>
-            <p className="text-gray-400 text-xs mt-0.5">Your clinic's tagline and primary brand colour.</p>
+            <p className="text-gray-400 text-xs mt-0.5">Your clinic&apos;s tagline and primary brand colour.</p>
           </div>
           <div className="px-6 py-5 space-y-5">
 
@@ -173,7 +173,7 @@ export default function BrandSettingsPage() {
                 />
               </div>
               <p className="text-[11px] text-amber-600 mt-1.5">
-                Not yet applied site-wide — this value is saved but the website's colours are still hardcoded in the page templates. Changing it here won't change how the site looks yet.
+                Not yet applied site-wide — this value is saved but the website&apos;s colours are still hardcoded in the page templates. Changing it here won&apos;t change how the site looks yet.
               </p>
             </div>
 

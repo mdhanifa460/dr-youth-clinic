@@ -2,7 +2,7 @@
 
 import { doctorPath, doctorSlug, toDoctorSlug } from '@/app/lib/doctorUrl';
 import { useState } from 'react';
-import { Save, Trash2, ExternalLink, Loader, CheckCircle } from 'lucide-react';
+import { Trash2, ExternalLink, Loader, CheckCircle } from 'lucide-react';
 import ImageUpload from '@/app/admin/components/ImageUpload';
 import FocalPointPicker from '@/app/admin/components/FocalPointPicker';
 import LayoutEngineSectionBuilder from '@/app/admin/components/builder/LayoutEngineSectionBuilder';
@@ -244,7 +244,7 @@ export default function DoctorForm({
             })}
           </div>
           <p className="text-[10px] text-gray-400 mt-1.5">
-            Uncheck "All Clinics" first, then select specific branches.
+            Uncheck &quot;All Clinics&quot; first, then select specific branches.
           </p>
         </div>
 

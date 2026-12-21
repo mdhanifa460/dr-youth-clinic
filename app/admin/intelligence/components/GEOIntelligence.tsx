@@ -1,6 +1,6 @@
 'use client';
 
-import { SectionHeader, ProgressBar, InsightCard } from './Charts';
+import { SectionHeader, InsightCard } from './Charts';
 
 const AI_PLATFORMS = [
   { name: 'Google AI Overview', icon: '🔮', mentions: 12, trending: true,  coverage: 68, color: '#4285F4' },

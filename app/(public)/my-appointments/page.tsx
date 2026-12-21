@@ -186,7 +186,7 @@ export default function MyAppointmentsPage() {
                           Cancel
                         </button>
                       </div>
-                      <p className="text-[11px] text-gray-500">This sends a request to our team — your slot won't change until they confirm it.</p>
+                      <p className="text-[11px] text-gray-500">This sends a request to our team — your slot won&apos;t change until they confirm it.</p>
                     </form>
                   )}
                 </div>

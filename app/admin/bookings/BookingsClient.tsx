@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Search, X, ChevronLeft, ChevronRight, RefreshCw,
-  MessageCircle, Phone, Calendar, ArrowRight, AlertCircle,
+  MessageCircle, Phone, Calendar, AlertCircle,
   CheckCircle, Clock, TrendingUp, Users, Loader2, Edit2,
   IndianRupee, Filter, Download, Plus, History, StickyNote,
   Info, Repeat2, Trash2, Copy, Check,
@@ -877,7 +877,7 @@ function BookingDrawer({
                             <p className="text-amber-700 text-xs italic">Name not available yet — matched by ID in the Meta Ads reference below</p>
                           ) : (
                             <p className="text-amber-700 text-[11px] italic leading-snug">
-                              Not captured on this click — the ad account's URL doesn&apos;t pass a campaign name yet. Ask them to add utm_campaign to the Final URL suffix to capture this going forward.
+                              Not captured on this click — the ad account&apos;s URL doesn&apos;t pass a campaign name yet. Ask them to add utm_campaign to the Final URL suffix to capture this going forward.
                             </p>
                           )}
                         </div>
@@ -935,7 +935,7 @@ function BookingDrawer({
                                 </p>
                               ) : (
                                 <p className="text-amber-700 text-[11px] italic leading-snug">
-                                  Not captured on this click — the Google Ads account's URL doesn&apos;t pass the keyword yet. Ask them to add utm_term={'{'}keyword{'}'} to the campaign&apos;s Final URL suffix to capture this going forward.
+                                  Not captured on this click — the Google Ads account&apos;s URL doesn&apos;t pass the keyword yet. Ask them to add utm_term={'{'}keyword{'}'} to the campaign&apos;s Final URL suffix to capture this going forward.
                                 </p>
                               )}
                             </div>
@@ -1061,7 +1061,7 @@ function BookingDrawer({
                     <Repeat2 size={11} /> Patient Requested Reschedule
                   </p>
                   <p className="text-sm font-semibold text-gray-700">{reschedRequest.requestedDate} · {reschedRequest.requestedTime}</p>
-                  {reschedRequest.note && <p className="text-xs text-gray-500 mt-1">"{reschedRequest.note}"</p>}
+                  {reschedRequest.note && <p className="text-xs text-gray-500 mt-1">&quot;{reschedRequest.note}&quot;</p>}
                   <div className="flex gap-2 mt-3">
                     <button onClick={approveReschedRequest} disabled={actioningRequest !== null}
                       className="flex-1 py-2 rounded-lg text-xs font-semibold bg-[#0B2560] text-white hover:bg-[#0d2d72] disabled:opacity-40 flex items-center justify-center gap-1.5">

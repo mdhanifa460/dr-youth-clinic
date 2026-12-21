@@ -209,7 +209,7 @@ export default function DoctorAvailabilityClient({
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-16 text-center text-gray-400">
           <p className="text-4xl mb-3">📅</p>
           <p className="font-medium">No blocked slots in this period</p>
-          {canBlock && <p className="text-sm mt-1">Click "Block Slot" to add unavailability</p>}
+          {canBlock && <p className="text-sm mt-1">Click &quot;Block Slot&quot; to add unavailability</p>}
         </div>
       ) : (
         <div className="space-y-4">

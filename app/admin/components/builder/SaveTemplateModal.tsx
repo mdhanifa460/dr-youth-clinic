@@ -54,7 +54,7 @@ export default function SaveTemplateModal({
           </button>
         </div>
         <p className="text-xs text-gray-400 mb-4">
-          Reuse this section's current content on future pages via "Insert Template."
+          Reuse this section&apos;s current content on future pages via &quot;Insert Template.&quot;
         </p>
         <input
           value={name}

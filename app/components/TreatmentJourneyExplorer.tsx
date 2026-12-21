@@ -65,7 +65,7 @@ export default function TreatmentJourneyExplorer({ stages, serviceName }: { stag
               <Stethoscope size={15} className="text-primary" />
             </div>
             <div>
-              <p className="text-xs font-bold text-primary uppercase tracking-wider mb-1">Doctor's Tip</p>
+              <p className="text-xs font-bold text-primary uppercase tracking-wider mb-1">Doctor&apos;s Tip</p>
               <p className="text-gray-600 text-sm leading-relaxed">{current.doctorTip}</p>
             </div>
           </div>
@@ -75,7 +75,7 @@ export default function TreatmentJourneyExplorer({ stages, serviceName }: { stag
           <div className="grid sm:grid-cols-2 gap-3">
             {!!current.dos?.length && (
               <div className="bg-white rounded-2xl p-4 border border-green-100">
-                <p className="text-xs font-bold text-green-600 uppercase tracking-wider mb-2">Do's</p>
+                <p className="text-xs font-bold text-green-600 uppercase tracking-wider mb-2">Do&apos;s</p>
                 <ul className="space-y-1.5">
                   {current.dos.map((d, i) => (
                     <li key={i} className="flex items-start gap-2 text-xs text-gray-600">
@@ -87,7 +87,7 @@ export default function TreatmentJourneyExplorer({ stages, serviceName }: { stag
             )}
             {!!current.donts?.length && (
               <div className="bg-white rounded-2xl p-4 border border-red-100">
-                <p className="text-xs font-bold text-red-500 uppercase tracking-wider mb-2">Don'ts</p>
+                <p className="text-xs font-bold text-red-500 uppercase tracking-wider mb-2">Don&apos;ts</p>
                 <ul className="space-y-1.5">
                   {current.donts.map((d, i) => (
                     <li key={i} className="flex items-start gap-2 text-xs text-gray-600">

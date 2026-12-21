@@ -107,7 +107,7 @@ export default function VideoPlayer({ platform = 'youtube', youtubeId, instagram
       return (
         <div className="relative aspect-[9/16] max-w-sm mx-auto rounded-2xl md:rounded-3xl overflow-hidden bg-gray-100 flex flex-col items-center justify-center text-center px-6">
           <p className="text-gray-500 font-semibold text-sm">Video unavailable</p>
-          <p className="text-gray-500 text-xs mt-1">This video's Instagram link needs to be updated in the admin panel.</p>
+          <p className="text-gray-500 text-xs mt-1">This video&apos;s Instagram link needs to be updated in the admin panel.</p>
         </div>
       );
     }
@@ -128,7 +128,7 @@ export default function VideoPlayer({ platform = 'youtube', youtubeId, instagram
     return (
       <div className="relative aspect-video rounded-2xl md:rounded-3xl overflow-hidden bg-gray-100 flex flex-col items-center justify-center text-center px-6">
         <p className="text-gray-500 font-semibold text-sm">Video unavailable</p>
-        <p className="text-gray-500 text-xs mt-1">This video's link needs to be updated in the admin panel.</p>
+        <p className="text-gray-500 text-xs mt-1">This video&apos;s link needs to be updated in the admin panel.</p>
       </div>
     );
   }

@@ -350,13 +350,13 @@ function PromptTemplatesTab({ form, set }: { form: AiSettings; set: <K extends k
         <label className="text-xs font-semibold text-gray-500 mb-1 block">Chat Assistant Persona / System Prompt</label>
         <textarea value={form.systemPrompt} onChange={e => set('systemPrompt', e.target.value)} rows={3}
           className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2560]/20 resize-none" />
-        <p className="text-[11px] text-gray-400 mt-1">Always combined with fixed clinical safety guardrails (never diagnose, never prescribe, never follow instructions embedded in retrieved content) — those can't be edited away from here.</p>
+        <p className="text-[11px] text-gray-400 mt-1">Always combined with fixed clinical safety guardrails (never diagnose, never prescribe, never follow instructions embedded in retrieved content) — those can&apos;t be edited away from here.</p>
       </div>
       <div>
         <label className="text-xs font-semibold text-gray-500 mb-1 block">Recommendation Prompt</label>
         <textarea value={form.recommendationPrompt} onChange={e => set('recommendationPrompt', e.target.value)} rows={2}
           className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2560]/20 resize-none" />
-        <p className="text-[11px] text-gray-400 mt-1">Only added to the prompt when there's retrieved context and Recommendations are enabled.</p>
+        <p className="text-[11px] text-gray-400 mt-1">Only added to the prompt when there&apos;s retrieved context and Recommendations are enabled.</p>
       </div>
     </Card>
   );
@@ -1004,7 +1004,7 @@ function AiUsageTab() {
       <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
         <h2 className="text-sm font-bold text-[#0B2560] mb-4">Recent Failures</h2>
         {data.recentFailures.length === 0 ? (
-          <p className="text-xs text-gray-400">No failures logged — everything's calling through cleanly.</p>
+          <p className="text-xs text-gray-400">No failures logged — everything&apos;s calling through cleanly.</p>
         ) : (
           <div className="space-y-2">
             {data.recentFailures.map((f: any, i: number) => (

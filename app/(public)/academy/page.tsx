@@ -101,7 +101,7 @@ export default async function AcademyPage() {
               <p className="text-6xl mb-4">🎬</p>
               <h2 className="text-2xl font-headline font-extrabold text-primary mb-2">New Videos Coming Soon</h2>
               <p className="text-gray-500 mb-6">
-                We're filming expert answers to your skin &amp; hair questions. Check back shortly or book a {siteConfig.consultationFree ? 'free ' : ''}consultation.
+                We&apos;re filming expert answers to your skin &amp; hair questions. Check back shortly or book a {siteConfig.consultationFree ? 'free ' : ''}consultation.
               </p>
               <Link
                 href="/book"

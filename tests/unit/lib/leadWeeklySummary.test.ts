@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { istWeekRange, istDay, summarizeWeek, sourceLabel, branchLabel } from "@/app/lib/leadWeeklySummary";
+import { istWeekRange, summarizeWeek, sourceLabel, branchLabel } from "@/app/lib/leadWeeklySummary";
 
 describe("istWeekRange", () => {
   it("defaults to the IST week containing now (Monday start)", () => {

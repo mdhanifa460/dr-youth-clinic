@@ -49,7 +49,7 @@ export default function TemplatePicker({
     return (
       <div className="text-center py-8 text-gray-400 text-sm">
         <LayoutTemplate size={22} className="mx-auto mb-2 text-gray-300" />
-        No saved templates yet — use "Save as Template" on any section to build your library.
+        No saved templates yet — use &quot;Save as Template&quot; on any section to build your library.
       </div>
     );
   }

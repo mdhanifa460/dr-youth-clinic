@@ -131,7 +131,7 @@ export default function VideoAiSettingsPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-bold text-[#0B2560]">Video AI</h1>
-            <p className="text-gray-400 text-sm mt-0.5">Turn AI generation on or off for the Video module. Everything below is an on-demand "Generate" button an admin clicks per video, except Auto-Categorize, which runs by itself during YouTube sync — that one's called out below.</p>
+            <p className="text-gray-400 text-sm mt-0.5">Turn AI generation on or off for the Video module. Everything below is an on-demand &quot;Generate&quot; button an admin clicks per video, except Auto-Categorize, which runs by itself during YouTube sync — that one&apos;s called out below.</p>
           </div>
           <button onClick={save} disabled={saving}
             className="inline-flex items-center gap-2 bg-[#0B2560] text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-[#0d2d72] transition disabled:opacity-50 shadow-sm">
@@ -174,7 +174,7 @@ export default function VideoAiSettingsPage() {
 
         <div className="mt-6 flex items-start gap-3 bg-blue-50 border border-blue-100 text-blue-700 text-sm px-4 py-3.5 rounded-xl">
           <AlertCircle size={15} className="shrink-0 mt-0.5 text-blue-400" />
-          <p>Extracting Video ID, thumbnail, title, and channel name when a URL is pasted is always free and always on — it uses YouTube's public oEmbed lookup, not a paid API, so there's no setting to control it.</p>
+          <p>Extracting Video ID, thumbnail, title, and channel name when a URL is pasted is always free and always on — it uses YouTube&apos;s public oEmbed lookup, not a paid API, so there&apos;s no setting to control it.</p>
         </div>
 
       </div>

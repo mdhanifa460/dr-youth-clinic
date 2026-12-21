@@ -3,9 +3,9 @@
 // It scans the whole app, not just app/admin: Admin also renders shared
 // components, and generating every utility here keeps their order intact
 // (for example, "hidden md:flex" still resolves the same way inside Admin).
-const base = require('./tailwind.config.js');
+import base from './tailwind.config.js';
 
-module.exports = {
+export default {
   ...base,
   content: ['./app/**/*.{js,ts,jsx,tsx}'],
 };

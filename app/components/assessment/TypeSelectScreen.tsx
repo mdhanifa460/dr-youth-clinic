@@ -31,7 +31,7 @@ export default function TypeSelectScreen({
           What would you like assessed?
         </h2>
         <p className="text-gray-500 text-sm md:text-base">
-          We'll ask a few questions to prepare your consultation.
+          We&apos;ll ask a few questions to prepare your consultation.
         </p>
       </div>
       <div className={`grid grid-cols-1 ${types.length > 1 ? 'sm:grid-cols-2' : ''} gap-4 max-w-lg mx-auto`}>

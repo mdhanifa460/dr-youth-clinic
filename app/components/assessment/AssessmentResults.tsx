@@ -169,7 +169,7 @@ export default function AssessmentResults({
         {cta && (
           <>
             <hr className="border-white/10 mb-5" />
-            <p className="text-[11px] font-bold uppercase tracking-wider text-bronze mb-2">What's Next?</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-bronze mb-2">What&apos;s Next?</p>
             <p className="text-xs text-white/80 mb-4 leading-relaxed">{cta.headline} {cta.body}</p>
             <div className="space-y-2">
               {cta.buttons.map((btn, i) => (

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Save, Loader2, PartyPopper, Eye, MousePointerClick, CalendarPlus, MessageCircle, Navigation } from 'lucide-react';
+import { Save, Loader2, PartyPopper, Eye, CalendarPlus, MessageCircle, Navigation } from 'lucide-react';
 import { FieldInput, StringArrayEditor } from '@/app/admin/components/FormControls';
 import Toggle from '@/app/admin/components/Toggle';
 

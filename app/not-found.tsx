@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Calendar, Home, Users, ArrowLeft } from 'lucide-react';
+import { Calendar, Home, Users } from 'lucide-react';
 import NotFoundRedirectCheck from './not-found-redirect-check';
 
 // This file previously called headers() directly (to read x-pathname and
@@ -43,7 +43,7 @@ export default function NotFound() {
                 Page Not Found
               </h1>
               <p className="text-white/50 text-sm md:text-base mt-3 leading-relaxed">
-                The page you're looking for doesn't exist or may have been moved.
+                The page you&apos;re looking for doesn&apos;t exist or may have been moved.
               </p>
             </div>
           </div>

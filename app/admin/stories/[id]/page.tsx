@@ -4,8 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ArrowLeft, Save, Loader2, Plus, Trash2, ChevronUp, ChevronDown, Copy,
-  Image as ImageIcon, Video as VideoIcon, Palette, ExternalLink, CheckCircle, AlertCircle,
+  ArrowLeft, Save, Loader2, Plus, Trash2, ChevronUp, ChevronDown, Copy, ExternalLink, CheckCircle, AlertCircle,
 } from 'lucide-react';
 import ImageUpload from '@/app/admin/components/ImageUpload';
 import VideoUpload from '@/app/admin/components/VideoUpload';

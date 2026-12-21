@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 
 // Test the promo validation logic directly — isolates pure logic from DB
 describe('Promo code API validation', () => {

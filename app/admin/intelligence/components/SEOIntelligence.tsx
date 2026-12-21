@@ -1,6 +1,6 @@
 'use client';
 
-import { SectionHeader, ProgressBar, HBarChart, InsightCard } from './Charts';
+import { SectionHeader, InsightCard } from './Charts';
 
 const KEYWORDS = [
   { kw: 'dermatologist in Chennai',         pos: 3,  vol: 4400, ctr: 8.2  },
@@ -46,7 +46,7 @@ export default function SEOIntelligence({ data }: { data: any }) {
 
       <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-xs text-blue-800 flex items-start gap-2">
         <span className="shrink-0">🔍</span>
-        <span><strong>Sample data.</strong> Keyword positions, indexed pages, and audit issues below are illustrative placeholders, not live rankings. Connect Google Search Console to see real data. The "SEO Score by Service" section below, however, is real — calculated from each service's actual on-page content.</span>
+        <span><strong>Sample data.</strong> Keyword positions, indexed pages, and audit issues below are illustrative placeholders, not live rankings. Connect Google Search Console to see real data. The &quot;SEO Score by Service&quot; section below, however, is real — calculated from each service&apos;s actual on-page content.</span>
       </div>
 
       {/* Overview */}

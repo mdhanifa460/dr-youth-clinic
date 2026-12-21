@@ -49,7 +49,7 @@ function ElementView({ el, entities, siteConfig }: any) {
     case 'description':
       return <p className="text-sm text-white/90 leading-relaxed drop-shadow">{d.text}</p>;
     case 'quote':
-      return <p className="text-base italic text-white/95 border-l-2 border-champagne pl-3 drop-shadow">"{d.text}"</p>;
+      return <p className="text-base italic text-white/95 border-l-2 border-champagne pl-3 drop-shadow">&quot;{d.text}&quot;</p>;
     case 'doctor_card': {
       const doc = entities.doctors?.find((x: any) => x._id === d.doctorId);
       if (!doc) return null;

@@ -82,7 +82,7 @@ export default function BannerPresentationFields({
             {banner.formEnabled && (
               <div className="pl-4 space-y-2">
                 <p className="text-[11px] text-gray-400">
-                  The Call to Action tab's button is hidden while this is on — the visitor submits right here instead of clicking through.
+                  The Call to Action tab&apos;s button is hidden while this is on — the visitor submits right here instead of clicking through.
                 </p>
                 <Toggle
                   checked={!!banner.formCollectEmail}

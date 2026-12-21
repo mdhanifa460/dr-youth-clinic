@@ -41,7 +41,7 @@ export default function NMCComplianceHint({ text }: { text?: string }) {
     <div className="mt-1.5 flex items-start gap-1.5 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-snug">
       <span className="shrink-0">⚠️</span>
       <span>
-        Contains {hits.join(', ')} — NMC's Oct 2026 Ethical Advertising Guidelines restrict unverifiable
+        Contains {hits.join(', ')} — NMC&apos;s Oct 2026 Ethical Advertising Guidelines restrict unverifiable
         superiority/ranking/outcome claims. Only keep this if you can point to a real, named, checkable
         source (e.g. &quot;— Times Health Survey 2025&quot;, not unattributed).
       </span>

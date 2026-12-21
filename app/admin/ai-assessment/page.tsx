@@ -289,8 +289,8 @@ function QuestionCard({
                   placeholder="e.g. hair, acne, pigmentation"
                 />
                 <p className="text-[10px] text-gray-400 mt-1">
-                  Only needed for a tag that doesn't correspond to any category above — the buttons do this
-                  safely for the normal case, always using the goal's own real tags instead of a hand-typed
+                  Only needed for a tag that doesn&apos;t correspond to any category above — the buttons do this
+                  safely for the normal case, always using the goal&apos;s own real tags instead of a hand-typed
                   guess.
                 </p>
               </div>
@@ -306,10 +306,10 @@ function QuestionCard({
               placeholder="e.g. female"
             />
             <p className="text-[10px] text-gray-400 mt-1">
-              Unlike "Show only for these concerns" above (any one match is enough), every tag listed here
+              Unlike &quot;Show only for these concerns&quot; above (any one match is enough), every tag listed here
               must be present. Use this for questions that depend on more than one thing at once — e.g. a
-              pregnancy question under Concerns "hair" that should also require the Gender question's
-              "female" tag, so it only appears for a hair-concern visitor who answered Female. Needs the
+              pregnancy question under Concerns &quot;hair&quot; that should also require the Gender question&apos;s
+              &quot;female&quot; tag, so it only appears for a hair-concern visitor who answered Female. Needs the
               Gender question (or whichever question sets the tag) to come BEFORE this one in Order.
             </p>
           </div>
@@ -682,7 +682,7 @@ function DoctorReviewPanel({ lead, onUpdate, doctorNoteTemplates, canFullReview 
               <p className="text-xs text-green-800 whitespace-pre-wrap leading-relaxed">{lead.carePlan.text}</p>
             </div>
           ) : (
-            <p className="text-xs text-gray-400 italic">Not generated yet — based on the doctor's review above, not AI alone.</p>
+            <p className="text-xs text-gray-400 italic">Not generated yet — based on the doctor&apos;s review above, not AI alone.</p>
           )}
         </div>
       )}
@@ -946,7 +946,7 @@ function AnalyticsTab() {
 
       <div className="bg-white rounded-2xl border border-gray-100 p-5">
         <p className="text-sm font-bold text-gray-700 mb-1">By Preferred Clinic</p>
-        <p className="text-xs text-gray-400 mb-3">Which branch patients said they'd like to be seen at (Step 2 of the intake) — not QR/link attribution.</p>
+        <p className="text-xs text-gray-400 mb-3">Which branch patients said they&apos;d like to be seen at (Step 2 of the intake) — not QR/link attribution.</p>
         <div className="space-y-2">
           {(!data.preferredClinicBreakdown || data.preferredClinicBreakdown.length === 0) && <p className="text-xs text-gray-400">No preferred-clinic data yet.</p>}
           {data.preferredClinicBreakdown?.map((c: any) => (
@@ -1116,7 +1116,7 @@ function QrGeneratorTab() {
           <div className="text-sm text-gray-400 py-8 text-center">Loading…</div>
         ) : history.length === 0 ? (
           <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-400 text-sm">
-            No saved QR codes yet — generate one and click "Save to QR Library" so marketing can find it again later.
+            No saved QR codes yet — generate one and click &quot;Save to QR Library&quot; so marketing can find it again later.
           </div>
         ) : (
           <div className="space-y-2">
@@ -1419,7 +1419,7 @@ export default function AiAssessmentAdminPage() {
             })}
             {visibleQuestions.length === 0 && (
               <div className="text-center py-10 text-sm text-gray-400 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
-                No questions here yet — click "+ Add Question" below to create the first one for {activeCatLabel || "this view"}.
+                No questions here yet — click &quot;+ Add Question&quot; below to create the first one for {activeCatLabel || "this view"}.
               </div>
             )}
 
@@ -1445,7 +1445,7 @@ export default function AiAssessmentAdminPage() {
       {tab === "qr" && (
         config.settings.enableQR ? <QrGeneratorTab /> : (
           <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-400">
-            QR code access is turned off. Enable "Enable QR Code Access" under Settings → Feature Toggles to generate one.
+            QR code access is turned off. Enable &quot;Enable QR Code Access&quot; under Settings → Feature Toggles to generate one.
           </div>
         )
       )}
@@ -1461,14 +1461,14 @@ export default function AiAssessmentAdminPage() {
           </div>
 
           <div className="bg-white rounded-2xl border border-gray-100 p-5 space-y-3">
-            <p className="text-sm font-bold text-gray-700">Doctor's Message</p>
+            <p className="text-sm font-bold text-gray-700">Doctor&apos;s Message</p>
             <p className="text-xs text-gray-400">Shown on the results screen, above the booking CTA.</p>
             <Textarea value={config.doctorMessage} onChange={(v) => updateConfig({ doctorMessage: v })} rows={3} />
           </div>
 
           <div className="bg-white rounded-2xl border border-gray-100 p-5 space-y-3">
             <p className="text-sm font-bold text-gray-700">Doctor Notes Templates</p>
-            <p className="text-xs text-gray-400">Reusable snippets a doctor can quick-insert into a lead's Doctor Notes in the Leads tab — one per line.</p>
+            <p className="text-xs text-gray-400">Reusable snippets a doctor can quick-insert into a lead&apos;s Doctor Notes in the Leads tab — one per line.</p>
             <Textarea
               value={(config.settings.doctorNoteTemplates || []).join("\n")}
               onChange={(v) => updateConfig({ settings: { ...config.settings, doctorNoteTemplates: v.split("\n").map((x) => x.trim()).filter(Boolean) } })}
@@ -1479,7 +1479,7 @@ export default function AiAssessmentAdminPage() {
 
           <div className="bg-white rounded-2xl border border-gray-100 p-5 space-y-1">
             <p className="text-sm font-bold text-gray-700 mb-1">Results Screen Sections</p>
-            <p className="text-xs text-gray-400 mb-2">Order and visibility apply to both Free Clinical Intake and Plan My Journey's results screen — one shared layout for both.</p>
+            <p className="text-xs text-gray-400 mb-2">Order and visibility apply to both Free Clinical Intake and Plan My Journey&apos;s results screen — one shared layout for both.</p>
             {[...config.resultSections].sort((a, b) => a.order - b.order).map((s, i, sorted) => (
               <div key={s.key} className="flex items-center gap-3 py-1">
                 <div className="flex flex-col shrink-0">

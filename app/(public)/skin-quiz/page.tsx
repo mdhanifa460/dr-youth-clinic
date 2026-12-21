@@ -55,12 +55,12 @@ function IntroScreen({ onStart, clinicLabel }: { onStart: () => void; clinicLabe
       )}
 
       <h1 className="text-3xl md:text-5xl font-extrabold text-primary leading-tight mb-4 max-w-xl tracking-tight">
-        Let's Prepare For<br />
+        Let&apos;s Prepare For<br />
         <span className="text-bronze">Your Consultation</span>
       </h1>
 
       <p className="text-gray-500 text-base md:text-lg max-w-md mb-10 leading-relaxed">
-        We'll ask a few questions to understand your concern and prepare your consultation{skinQuizFree ? ' — free,' : ','} in about 30-60 seconds.
+        We&apos;ll ask a few questions to understand your concern and prepare your consultation{skinQuizFree ? ' — free,' : ','} in about 30-60 seconds.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10 w-full max-w-lg">
@@ -115,10 +115,10 @@ function LeadCaptureScreen({
           Your Details
         </span>
         <h2 className="text-2xl md:text-3xl font-extrabold text-primary mb-2 tracking-tight">
-          Let's get your consultation ready
+          Let&apos;s get your consultation ready
         </h2>
         <p className="text-gray-500 text-sm md:text-base max-w-sm mx-auto">
-          Just your name, number, and preferred clinic — we'll ask about your concern next.
+          Just your name, number, and preferred clinic — we&apos;ll ask about your concern next.
         </p>
       </div>
 
@@ -164,7 +164,7 @@ function LeadCaptureScreen({
         {status === "error" && (
           <p className="text-xs text-red-500 text-center">{errorMessage}</p>
         )}
-        <p className="text-center text-xs text-gray-500">We'll never share your details. No spam, ever.</p>
+        <p className="text-center text-xs text-gray-500">We&apos;ll never share your details. No spam, ever.</p>
       </form>
     </div>
   );

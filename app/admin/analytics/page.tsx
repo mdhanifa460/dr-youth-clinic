@@ -179,7 +179,7 @@ export default function AnalyticsEventManagerPage() {
               <div className="flex justify-center py-8"><Loader className="animate-spin text-gray-300" size={20} /></div>
             ) : volume.length === 0 ? (
               <p className="text-sm text-gray-400 text-center py-6">
-                No custom events have fired yet. Once one is enabled and visitors trigger it, real counts show up here — predefined events aren't logged this way (see the Event Library note).
+                No custom events have fired yet. Once one is enabled and visitors trigger it, real counts show up here — predefined events aren&apos;t logged this way (see the Event Library note).
               </p>
             ) : (
               <HBarChart data={volume.map((v) => ({ label: v.name, value: v.count }))} />
@@ -193,7 +193,7 @@ export default function AnalyticsEventManagerPage() {
           <div className="px-5 py-3 border-b border-gray-100 flex items-start gap-2">
             <Info size={14} className="text-gray-400 shrink-0 mt-0.5" />
             <p className="text-xs text-gray-500">
-              These events already fire in production and feed real GA4 reports. They're read-only here on purpose — renaming one would silently break historical reporting continuity.
+              These events already fire in production and feed real GA4 reports. They&apos;re read-only here on purpose — renaming one would silently break historical reporting continuity.
             </p>
           </div>
           <div className="overflow-x-auto">

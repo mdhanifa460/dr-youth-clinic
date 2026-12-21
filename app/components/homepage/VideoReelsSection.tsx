@@ -474,7 +474,7 @@ function VideoModal({ item, onClose }: { item: WatchMediaItem | null; onClose: (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-6">
             <FaInstagram size={22} className="text-white/40" />
             <p className="text-white font-semibold">{item.title}</p>
-            <p className="text-white/50 text-xs">This video's link needs to be updated in the admin panel.</p>
+            <p className="text-white/50 text-xs">This video&apos;s link needs to be updated in the admin panel.</p>
           </div>
         )}
       </div>

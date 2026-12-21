@@ -465,7 +465,7 @@ export default function ResultsAdminPage() {
               <div className="text-center py-16 text-gray-400">
                 <p className="text-3xl mb-2">📸</p>
                 <p className="text-sm font-semibold">No results found</p>
-                {results.length === 0 && <p className="text-xs mt-1">Click "Add Result" to get started</p>}
+                {results.length === 0 && <p className="text-xs mt-1">Click &quot;Add Result&quot; to get started</p>}
               </div>
             ) : (
               paged.map(r => (

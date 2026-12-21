@@ -5,8 +5,8 @@ import Booking from '@/app/models/Booking';
 import { Lead } from '@/app/models/Lead';
 import { getSettings } from '@/app/models/Settings';
 import { requirePermission } from '@/app/lib/adminAuth';
-import { getGa4Overview, isGa4Configured, type Ga4Overview } from '@/app/lib/googleAnalytics';
-import { getGscOverview, isGscConfigured, checkRedirectResolves, type GscSiteOverview } from '@/app/lib/googleSearchConsole';
+import { getGa4Overview, isGa4Configured } from '@/app/lib/googleAnalytics';
+import { getGscOverview, isGscConfigured, checkRedirectResolves } from '@/app/lib/googleSearchConsole';
 import { computeMigrationHealth } from '@/app/lib/domainMigrationHealth';
 
 export const dynamic = 'force-dynamic';

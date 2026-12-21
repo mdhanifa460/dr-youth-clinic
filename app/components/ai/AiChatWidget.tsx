@@ -527,7 +527,7 @@ function BookingPanel({ onBack, accent }: { onBack: () => void; accent: string }
             {availLoading ? (
               <p className="text-xs text-gray-400 flex items-center gap-1.5"><Loader2 size={12} className="animate-spin" /> Checking real availability…</p>
             ) : !availResult ? (
-              <p className="text-xs text-gray-400">Couldn't check availability — you can still submit and our team will confirm.</p>
+              <p className="text-xs text-gray-400">Couldn&apos;t check availability — you can still submit and our team will confirm.</p>
             ) : !availResult.open ? (
               <p className="text-xs text-amber-600 bg-amber-50 rounded-xl px-3 py-2">
                 {availResult.reason === 'holiday' ? "Clinic is closed that day (holiday)." : availResult.reason === 'closed_day' ? 'Clinic is closed that day.' : "We don't have hours set up for that day yet — submit and our team will confirm a time."}
@@ -640,7 +640,7 @@ function AssessmentPanel({ onBack, onPickConcern, accent }: { onBack: () => void
     <>
       <PanelHeader title="Quick Clinical Assessment" onBack={onBack} />
       <div className="flex-1 overflow-y-auto p-4">
-        <p className="text-xs text-gray-500 mb-3">What's your main concern? I'll give you tailored guidance right here.</p>
+        <p className="text-xs text-gray-500 mb-3">What&apos;s your main concern? I&apos;ll give you tailored guidance right here.</p>
         <div className="grid grid-cols-2 gap-2">
           {CONCERNS.map(c => (
             <button key={c} onClick={() => onPickConcern(c)}
@@ -761,7 +761,7 @@ function SupportPanel({ onBack, accent, whatsapp, phone, sessionId }: { onBack: 
     <>
       <PanelHeader title="Talk to Our Team" onBack={onBack} />
       <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
-        <p className="text-xs text-gray-500 mb-1">Choose how you'd like to reach us:</p>
+        <p className="text-xs text-gray-500 mb-1">Choose how you&apos;d like to reach us:</p>
         {waHref && (
           <a href={waHref} target="_blank" rel="noopener noreferrer"
             onClick={() => {
@@ -797,7 +797,7 @@ function SupportPanel({ onBack, accent, whatsapp, phone, sessionId }: { onBack: 
           <div className="w-9 h-9 rounded-full bg-champagne text-primary flex items-center justify-center shrink-0"><Users size={16} /></div>
           <div className="text-left min-w-0">
             <p className="text-sm font-bold text-amber-800">Request a Callback</p>
-            <p className="text-[11px] text-amber-600">We'll call you back</p>
+            <p className="text-[11px] text-amber-600">We&apos;ll call you back</p>
           </div>
           <ChevronRight size={14} className="ml-auto text-amber-400 shrink-0" />
         </button>

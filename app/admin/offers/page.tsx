@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Plus, Trash2, Eye, EyeOff, Star, ChevronRight, Tag, Percent, Calendar } from 'lucide-react';
+import { Plus, Trash2, Star, ChevronRight, Tag, Percent, Calendar } from 'lucide-react';
 import ImageUpload from '@/app/admin/components/ImageUpload';
 import LayoutEngineSectionBuilder from '@/app/admin/components/builder/LayoutEngineSectionBuilder';
 import NMCComplianceHint from '@/app/admin/components/NMCComplianceHint';
@@ -216,7 +216,7 @@ function OfferForm({ offer, onSaved, onDeleted, onCancel }: {
         {/* Features */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">What's Included</label>
+            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">What&apos;s Included</label>
             <button onClick={addFeature} className="text-[10px] text-[#0B2560] font-semibold flex items-center gap-1 hover:underline">
               <Plus size={10} /> Add item
             </button>
@@ -421,7 +421,7 @@ export default function OffersAdminPage() {
               <div className="text-center py-16 text-gray-400">
                 <p className="text-3xl mb-2">🏷️</p>
                 <p className="text-sm font-semibold">No offers yet</p>
-                <p className="text-xs mt-1">Click "Add Offer" to get started</p>
+                <p className="text-xs mt-1">Click &quot;Add Offer&quot; to get started</p>
               </div>
             ) : (
               filtered.map(o => (
