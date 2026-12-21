@@ -219,12 +219,23 @@ export default function SkinQuizPage() {
   const [clinicLocation, setClinicLocation] = useState("");
   const [channel, setChannel] = useState("");
   const [sessionId, setSessionId] = useState("");
+  // ?type=hair|skin|body — set by concern pages such as /chennai/hair-fall-check,
+  // which already explain the check, so the intro and body-area screens are
+  // skipped and the patient lands on the details step (see presetStarted below).
+  const [presetType, setPresetType] = useState("");
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setCampaign(params.get("campaign") || "");
     setQrSource(params.get("qr") === "1");
-    setClinicLocation(params.get("clinic") || "");
+    const clinic = params.get("clinic") || "";
+    setClinicLocation(clinic);
+    // A ?clinic= that is one of the main branches also pre-fills the
+    // patient's Preferred Clinic; they can still change it.
+    if (Object.prototype.hasOwnProperty.call(locations, clinic)) {
+      setLeadForm((l) => (l.preferredClinic ? l : { ...l, preferredClinic: clinic }));
+    }
     setChannel(params.get("channel") || "");
+    setPresetType((params.get("type") || "").toLowerCase());
     setSessionId(getOrCreateSessionId());
   }, []);
 
@@ -313,11 +324,11 @@ export default function SkinQuizPage() {
     transition(() => setScreen("type"));
   };
 
-  const pickType = async (key: string) => {
+  const pickType = async (key: string): Promise<boolean> => {
     setTypeConfigLoading(true);
     setAssessmentType(key);
     try {
-      const res = await fetch(`/api/assessment-config?type=${key}`);
+      const res = await fetch(`/api/assessment-config?type=${encodeURIComponent(key)}`);
       const data = await res.json();
       if (data.success && data.data) {
         setTypeConfig(data.data);
@@ -326,11 +337,29 @@ export default function SkinQuizPage() {
         // irreversible step, not on the earlier marketing screens.
         if (!startedTracked.current) { startedTracked.current = true; trackEvent("started"); }
         transition(() => setScreen("lead"));
+        return true;
       }
+      return false;
+    } catch {
+      return false;
     } finally {
       setTypeConfigLoading(false);
     }
   };
+
+  // Concern-page entry: once the types have loaded, open the preset one
+  // directly. An unknown or switched-off type falls back to the normal intro.
+  const presetStarted = useRef(false);
+  const [presetFailed, setPresetFailed] = useState(false);
+  const presetValid = configReady && !!presetType && typeOptions.some((t) => t.key === presetType);
+  useEffect(() => {
+    if (!presetValid || presetStarted.current) return;
+    presetStarted.current = true;
+    pickType(presetType).then((ok) => {
+      if (!ok) { setAssessmentType(null); setPresetFailed(true); }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetValid]);
 
   const handleLeadCaptureSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -521,7 +550,7 @@ export default function SkinQuizPage() {
           of above it, since the bar is always pinned to the viewport bottom
           regardless of how tall this page's own content is. */}
       <div className={`max-w-2xl mx-auto px-4 py-8 pb-28 lg:pb-12 md:py-12 transition-all duration-200 ease-out ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}>
-        {screen === "intro" && !configReady && (
+        {screen === "intro" && (!configReady || (presetValid && !presetFailed)) && (
           <div className="flex flex-col items-center justify-center py-16 gap-4 text-center">
             {/* Same heading as the intro, so the page has its h1 before the
                 assessment settings finish loading (and for search engines). */}
@@ -533,7 +562,7 @@ export default function SkinQuizPage() {
             <p className="text-sm text-gray-500">Loading your personalised assessment…</p>
           </div>
         )}
-        {screen === "intro" && configReady && <IntroScreen onStart={startAssessment} clinicLabel={clinicLocation ? slugToLabel(clinicLocation) : ""} />}
+        {screen === "intro" && configReady && (!presetValid || presetFailed) && <IntroScreen onStart={startAssessment} clinicLabel={clinicLocation ? slugToLabel(clinicLocation) : ""} />}
 
         {screen === "type" && (
           typeConfigLoading ? (

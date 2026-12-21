@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
 
     getClinicNotifyNumber(preferredClinic || clinicLocation).then((to) => {
       notifyClinicWhatsApp(
-        `📋 New Clinical Intake Lead\n\nName: ${name.trim()}\nPhone: ${phone}${preferredClinic ? `\nPreferred Clinic: ${preferredClinic}` : ''}\n\nStill completing their intake form.`,
+        `📋 New Clinical Intake Lead\n\nName: ${name.trim()}\nPhone: ${phone}${preferredClinic ? `\nPreferred Clinic: ${preferredClinic}` : ''}${campaign ? `\nCampaign: ${String(campaign).slice(0, 80)}` : ''}\n\nStill completing their intake form.`,
         to
       );
     }).catch(() => {});

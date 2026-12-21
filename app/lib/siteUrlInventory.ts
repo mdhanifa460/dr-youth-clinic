@@ -58,6 +58,7 @@ export function staticRoutes(): SiteUrlEntry[] {
     { path: '/web-stories', changeFrequency: 'daily', priority: 0.8 },
     { path: '/plan-my-journey', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/skin-quiz', changeFrequency: 'monthly', priority: 0.6 },
+    { path: '/hair-fall-check', changeFrequency: 'monthly', priority: 0.7, label: 'hair fall check' },
     { path: '/treatments/how-it-works', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/explore-treatments', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/privacy-policy', changeFrequency: 'yearly', priority: 0.3 },
@@ -67,6 +68,9 @@ export function staticRoutes(): SiteUrlEntry[] {
     })),
     ...LOCATIONS.map((city): SiteUrlEntry => ({
       path: `/${city}/services`, changeFrequency: 'weekly', priority: 0.8, label: `${city} services`,
+    })),
+    ...LOCATIONS.map((city): SiteUrlEntry => ({
+      path: `/${city}/hair-fall-check`, changeFrequency: 'monthly', priority: 0.7, label: `${city} hair fall check`,
     })),
     ...LOCATIONS.flatMap((city) =>
       SERVICE_CATEGORIES.map((cat): SiteUrlEntry => ({
