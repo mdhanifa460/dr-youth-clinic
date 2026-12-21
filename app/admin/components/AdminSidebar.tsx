@@ -75,7 +75,9 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/appointments", label: "🗓️ Appointments", module: "bookings" },
       { href: "/admin/bookings", label: "📋 Booking Leads", module: "bookings" },
       { href: "/admin/leads", label: "🎯 Lead Export", module: "leads" },
-      { href: "/admin/partner-finder", label: "🤝 Partner Finder", module: "leads" },
+      // Partner Finder hidden from the menu at the owner's request (Dec 2026).
+      // The page still works at /admin/partner-finder; restore this line to show it.
+      // { href: "/admin/partner-finder", label: "🤝 Partner Finder", module: "leads" },
       { href: "/admin/doctor-availability", label: "🚫 Dr. Availability", module: "bookings" },
       { href: "/admin/booking-success", label: "🎉 Booking Success Page", module: "booking-success" },
       // Moved from "Marketing & AI" (architecture review, Aug 2026) — these
