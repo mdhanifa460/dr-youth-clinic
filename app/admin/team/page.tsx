@@ -227,7 +227,7 @@ export default function TeamPage() {
       {loading ? (
         <div className="text-center py-16 text-gray-400">Loading...</div>
       ) : (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b">
               <tr>

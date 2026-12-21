@@ -117,7 +117,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <IdleWatcher />
           <CommandPalette />
           <AdminSidebar user={user} />
-          <main className="flex-1 p-6">
+          {/* min-w-0 lets the page shrink to the screen; wide tables then scroll
+              sideways inside it instead of running off the edge. */}
+          <main className="flex-1 min-w-0 overflow-x-auto p-6 pt-20 lg:pt-6">
             {allowed && !isDashboardRoot && <AdminAnalyticsStrip />}
             {allowed ? children : <AccessDenied module={requiredModule ?? ""} />}
           </main>

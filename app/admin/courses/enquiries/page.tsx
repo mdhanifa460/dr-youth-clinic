@@ -74,7 +74,7 @@ export default function CourseEnquiriesPage() {
           <p className="text-gray-500 font-semibold">No enquiries yet.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-100 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-gray-400 text-xs uppercase tracking-wider">
               <tr>
