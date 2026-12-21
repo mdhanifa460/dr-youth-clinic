@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { linkLabel, LINK_LABEL_DEFAULTS } from '@/app/lib/homepageLinkLabels';
 import ImageWithFallback from '@/app/components/media/ImageWithFallback';
 import { ChevronRight, Play } from 'lucide-react';
 
@@ -16,10 +17,11 @@ interface Data {
   headline?: string;
   subheadline?: string;
   stories?: StoryItem[];
+  viewAllText?: string;
 }
 
 export default function WebStoriesSection({ data }: { data: Data }) {
-  const { headline = 'Web Stories', subheadline = 'Quick visual stories on treatments, transformations, and offers.', stories = [] } = data;
+  const { headline = 'Web Stories', subheadline = 'Quick visual stories on treatments, transformations, and offers.', stories = [], viewAllText } = data;
 
   if (!stories.length) return null;
 
@@ -36,7 +38,7 @@ export default function WebStoriesSection({ data }: { data: Data }) {
             <p className="text-text-secondary text-sm mt-1.5 max-w-md">{subheadline}</p>
           </div>
           <Link href="/web-stories" className="text-sm font-semibold text-primary hover:text-[#3b82f6] transition flex items-center gap-1.5 shrink-0">
-            View all web stories <ChevronRight size={14} />
+            {linkLabel(viewAllText, LINK_LABEL_DEFAULTS.webStoriesViewAll)} <ChevronRight size={14} />
           </Link>
         </div>
 

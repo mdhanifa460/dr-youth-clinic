@@ -293,7 +293,7 @@ export const HOMEPAGE_DEFAULTS: Record<string, SectionDefault> = {
       // "Clinics Across India" is always live (cities.length) — these two
       // are the ones that were previously hardcoded directly in
       // HomepageLocations.tsx with no admin path at all.
-                  viewAllText: 'View all clinics',
+      viewAllText: 'View all DR Youth Clinic locations',
       featuredCity: {
         name: 'Chennai',
         address: locations.chennai.address,
@@ -471,7 +471,7 @@ export const HOMEPAGE_DEFAULTS: Record<string, SectionDefault> = {
         { label: 'GFC Therapy', href: '/#services' },
         { label: 'Hair Loss Treatment', href: '/#services' },
         { label: 'Laser & Skin Treatments', href: '/#services' },
-        { label: 'View All Procedures', href: '/#services' },
+        { label: 'Explore all DR Youth Clinic treatments', href: '/#services' },
       ],
       patientCareHeading: 'Patient Care',
       patientCare: [

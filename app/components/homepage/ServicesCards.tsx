@@ -2,6 +2,7 @@ import ImageWithFallback from '@/app/components/media/ImageWithFallback';
 import Link from 'next/link';
 import { toWhatsAppNumber, toTelHref } from '@/app/lib/phone';
 import { ArrowRight, FileText, CalendarCheck, Phone, MessageCircle } from 'lucide-react';
+import { linkLabel, LINK_LABEL_DEFAULTS } from '@/app/lib/homepageLinkLabels';
 
 export interface ServicesCardsCategory {
   slug: string;
@@ -54,6 +55,7 @@ export default function ServicesCards({ data, location = 'chennai', categoryCoun
     diagnosisPanel = {},
     categoryImages = {},
     quickMenu = {},
+    exploreAllText,
   } = data || {};
 
   const qm = quickMenu as QuickMenuConfig;
@@ -89,7 +91,7 @@ export default function ServicesCards({ data, location = 'chennai', categoryCoun
             href={`/${location}/services`}
             className="min-h-11 text-secondary font-semibold flex items-center gap-2 hover:gap-3 transition-all shrink-0 whitespace-nowrap"
           >
-            Explore All Services →
+            {linkLabel(exploreAllText, LINK_LABEL_DEFAULTS.servicesExploreAll)} →
           </Link>
         </div>
 
@@ -104,6 +106,7 @@ export default function ServicesCards({ data, location = 'chennai', categoryCoun
             const image = categoryImages[cat.slug];
             const accent = cat.accentColor || '#3b82f6';
             const catHref = `/${location}/services/${cat.slug}`;
+            const detailsLabel = linkLabel(qm.details?.label, LINK_LABEL_DEFAULTS.servicesDetails, { category: cat.label });
             const list = (quickServices[cat.slug] || []).slice(0, maxSvc);
             const showList = menuOn && showServices && list.length >= Math.max(1, minSvc);
             const anyAction = menuOn && (detailsOn || bookOn || contactOn);
@@ -121,10 +124,10 @@ export default function ServicesCards({ data, location = 'chennai', categoryCoun
                   fallback={<div className={`absolute inset-0 bg-gradient-to-br ${cat.heroGrad}`} />}
                 />
                 <div className={`absolute inset-0 bg-gradient-to-t ${image?.url ? 'from-black/75 via-black/30' : 'from-black/55 via-black/10'} to-transparent`} />
-                <Link href={catHref} className="absolute inset-0 z-0"><span className="sr-only">View {cat.label} treatments</span></Link>
+                <Link href={catHref} className="absolute inset-0 z-0"><span className="sr-only">{cat.label} treatments</span></Link>
 
                 {/* Label block (always visible) */}
-                <div className={`absolute inset-x-0 bottom-0 p-4 md:p-6 ${anyAction ? '[@media(hover:none)]:pb-14' : ''} pointer-events-none transition-opacity duration-300 [@media(hover:hover)]:group-hover:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-0`}>
+                <div className={`absolute inset-x-0 bottom-0 p-4 md:p-6 ${menuOn && bookOn ? '[@media(hover:none)]:pb-14' : ''} pointer-events-none transition-opacity duration-300 [@media(hover:hover)]:group-hover:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-0`}>
                                     <h3 className="text-lg md:text-xl font-headline font-extrabold text-white mb-1 leading-tight">{cat.label}</h3>
                   <p className="text-white/70 text-xs md:text-sm mb-2">
                     {count > 0 ? `${count} treatment${count !== 1 ? 's' : ''}` : 'Ask our team'}
@@ -134,11 +137,13 @@ export default function ServicesCards({ data, location = 'chennai', categoryCoun
                   </span>
                 </div>
 
-                {/* Touch devices: compact always-visible actions */}
-                {anyAction && (
+                {/* Touch devices: a Book button only. Tapping the card already
+                    opens the category page (its link reads "<category>
+                    treatments"), and a second details button with that long
+                    descriptive text wrapped over the card's label on phones. */}
+                {menuOn && bookOn && (
                   <div className="absolute inset-x-0 bottom-0 z-10 flex gap-1.5 p-2 bg-gradient-to-t from-black/70 to-transparent pt-8 [@media(hover:hover)]:hidden">
-                    {detailsOn && <MenuBtn href={catHref} icon={<FileText size={14} />} label={qm.details?.label || 'Details'} />}
-                    {bookOn && <MenuBtn href={qm.book?.href || '/book'} icon={<CalendarCheck size={14} />} label={qm.book?.label || 'Book'} primary />}
+                    <MenuBtn href={qm.book?.href || '/book'} icon={<CalendarCheck size={14} />} label={qm.book?.label || 'Book'} primary />
                   </div>
                 )}
 
@@ -169,7 +174,7 @@ export default function ServicesCards({ data, location = 'chennai', categoryCoun
                       </ul>
                     )}
                     <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${[detailsOn, bookOn, contactOn].filter(Boolean).length}, minmax(0, 1fr))` }}>
-                      {detailsOn && <MenuBtn href={catHref} icon={<FileText size={15} />} label={qm.details?.label || 'View Details'} stacked />}
+                      {detailsOn && <MenuBtn href={catHref} icon={<FileText size={15} />} label={detailsLabel} stacked />}
                       {bookOn && <MenuBtn href={qm.book?.href || '/book'} icon={<CalendarCheck size={15} />} label={qm.book?.label || 'Book Appointment'} primary stacked />}
                       {contactOn && (
                         <MenuBtn
