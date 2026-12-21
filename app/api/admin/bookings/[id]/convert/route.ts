@@ -8,6 +8,7 @@ import DoctorSlotBlock from "@/app/models/DoctorSlotBlock";
 import { addMinutes } from "@/app/lib/appointmentFlow";
 import { queueNotification } from "@/app/lib/appointmentQueue";
 import { canAccessBranch, BRANCH_FORBIDDEN_MESSAGE } from "@/app/lib/branchAccess";
+import { stampBookingStatusTimes } from "@/app/lib/googleAdsConversions";
 
 export const dynamic = "force-dynamic";
 
@@ -125,6 +126,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
       status: "confirmed",
     },
   });
+  await stampBookingStatusTimes(Booking, params.id, "confirmed").catch(() => {});
 
   await queueNotification(appointment, "booking_confirmed", user._id);
 

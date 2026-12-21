@@ -253,6 +253,10 @@ const BookingSchema = new mongoose.Schema(
 
     // Timestamps for SLA tracking
     contactedAt: { type: Date, default: null },
+    // First time the booking reached confirmed / arrived (never overwritten).
+    // The conversion times sent to Google Ads — app/lib/googleAdsConversions.ts.
+    confirmedAt: { type: Date, default: null },
+    arrivedAt:   { type: Date, default: null },
 
     // Bridge to the full Appointment system
     convertedToAppointmentId: {

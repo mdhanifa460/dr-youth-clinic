@@ -6,6 +6,7 @@ import { getSettings } from "@/app/models/Settings";
 import { maskPhone } from "@/app/lib/phoneMask";
 import { qualifyAndPersist } from "@/app/lib/leadQualification/persist";
 import { canAccessBranch, BRANCH_FORBIDDEN_MESSAGE } from "@/app/lib/branchAccess";
+import { stampBookingStatusTimes } from "@/app/lib/googleAdsConversions";
 
 export const dynamic = "force-dynamic";
 
@@ -111,6 +112,11 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   ).lean();
 
   if (!updated) return NextResponse.json({ success: false, message: "Not found" }, { status: 404 });
+
+  // Conversion times for Google Ads (first confirmed / first arrived only).
+  if (status !== undefined) {
+    await stampBookingStatusTimes(Booking, params.id, status).catch(() => {});
+  }
 
   // Recompute Lead Qualification whenever a scoring-relevant field changed
   // (status, treatmentValue, isReturnVisit are all in the scoring event
