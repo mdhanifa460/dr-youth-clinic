@@ -368,7 +368,7 @@ export default function PersonalizationSettingsPage() {
               <div>
                 <h2 className="font-bold text-[#0B2560] text-sm">Interest Categories</h2>
                 <p className="text-gray-400 text-xs mt-0.5">
-                  This engine's own category list — deliberately separate from Service/Assessment/Blog categories elsewhere in the CMS, so renaming here never breaks those.
+                  This engine&apos;s own category list — deliberately separate from Service/Assessment/Blog categories elsewhere in the CMS, so renaming here never breaks those.
                 </p>
               </div>
               <button onClick={addCategory} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B2560] hover:text-blue-700 transition shrink-0">
@@ -420,7 +420,7 @@ export default function PersonalizationSettingsPage() {
             <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
               <div className="px-6 py-4 border-b border-gray-50">
                 <h2 className="font-bold text-[#0B2560] text-sm">Event Weights</h2>
-                <p className="text-gray-400 text-xs mt-0.5">How much each tracked behavior contributes to a category's interest score. These 6 events are wired into the codebase — the set can't be extended here, only re-weighted.</p>
+                <p className="text-gray-400 text-xs mt-0.5">How much each tracked behavior contributes to a category&apos;s interest score. These 6 events are wired into the codebase — the set can&apos;t be extended here, only re-weighted.</p>
               </div>
               <div className="divide-y divide-gray-50">
                 {config.eventWeights.map((w, i) => (
@@ -466,7 +466,7 @@ export default function PersonalizationSettingsPage() {
               <div className="px-6 py-4 border-b border-gray-50 flex items-center justify-between">
                 <div>
                   <h2 className="font-bold text-[#0B2560] text-sm">Confidence Bands</h2>
-                  <p className="text-gray-400 text-xs mt-0.5">Star rating shown alongside each category's percentage.</p>
+                  <p className="text-gray-400 text-xs mt-0.5">Star rating shown alongside each category&apos;s percentage.</p>
                 </div>
                 <button onClick={addBand} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B2560] hover:text-blue-700 transition shrink-0">
                   <Plus size={13} /> Add band
@@ -497,7 +497,7 @@ export default function PersonalizationSettingsPage() {
             <div className="px-6 py-4 border-b border-gray-50">
               <h2 className="font-bold text-[#0B2560] text-sm">Per-Section Personalization Rules</h2>
               <p className="text-gray-400 text-xs mt-0.5">
-                One row per real homepage section. Disabled sections always show default content regardless of visitor scores. This list mirrors the homepage's actual section set — sections can't be added here, only configured.
+                One row per real homepage section. Disabled sections always show default content regardless of visitor scores. This list mirrors the homepage&apos;s actual section set — sections can&apos;t be added here, only configured.
               </p>
             </div>
             <div className="divide-y divide-gray-50">

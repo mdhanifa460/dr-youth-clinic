@@ -232,7 +232,7 @@ export default function AchievementsAdminPage() {
               <div className="text-center py-16 text-gray-400 px-4">
                 <p className="text-3xl mb-2">🏆</p>
                 <p className="text-sm font-semibold">No achievements yet</p>
-                <p className="text-xs mt-1">Click "Add Achievement" to get started</p>
+                <p className="text-xs mt-1">Click &quot;Add Achievement&quot; to get started</p>
               </div>
             ) : (
               achievements.map(a => (
@@ -266,9 +266,9 @@ export default function AchievementsAdminPage() {
                 </button>
                 <div className="max-w-sm px-6 pt-4">
                   <p className="text-xs text-gray-400">
-                    These badges show on the homepage as a dedicated "Achievements & Awards" section — admin at{' '}
+                    These badges show on the homepage as a dedicated &quot;Achievements & Awards&quot; section — admin at{' '}
                     <a href="/admin/homepage" className="underline text-[#2A6BA8] font-semibold">Admin → Homepage</a>{' '}
-                    controls the section's headline and whether it's shown at all.
+                    controls the section&apos;s headline and whether it&apos;s shown at all.
                   </p>
                 </div>
               </div>

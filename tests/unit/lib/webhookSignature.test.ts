@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import crypto from 'crypto';
 
 // A real 32-byte key for AES-256-GCM — CONNECTOR_ENCRYPTION_KEY must be set

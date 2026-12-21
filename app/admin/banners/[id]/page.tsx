@@ -187,7 +187,7 @@ export default function BannerEditPage() {
       {banner.status === "active" && (
         <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-2xl px-4 py-3">
           <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" />
-          <p className="text-sm text-green-800"><span className="font-bold">Active</span> — live on every page selected below that it's eligible for.</p>
+          <p className="text-sm text-green-800"><span className="font-bold">Active</span> — live on every page selected below that it&apos;s eligible for.</p>
         </div>
       )}
       {banner.status === "disabled" && (

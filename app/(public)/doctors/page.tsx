@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
 import { CACHE_SAFETY_NET_SECONDS } from '@/app/lib/cacheConfig';
 import Link from 'next/link';
-import { Calendar, Users, MapPin, Award } from 'lucide-react';
+import { Calendar, Users, MapPin } from 'lucide-react';
 import { connectDB } from '@/app/lib/mongodb';
 import { Doctor } from '@/app/models/Doctor';
 import { HomepageSection } from '@/app/models/HomepageSection';

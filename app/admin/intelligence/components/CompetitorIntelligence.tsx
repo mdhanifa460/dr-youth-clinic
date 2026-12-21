@@ -1,6 +1,6 @@
 'use client';
 
-import { SectionHeader, HBarChart, InsightCard } from './Charts';
+import { SectionHeader } from './Charts';
 
 const COMPETITORS = [
   {

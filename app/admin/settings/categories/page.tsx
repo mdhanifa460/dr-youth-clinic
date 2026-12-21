@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, Plus, Pencil, X, Loader2,
-  CheckCircle, AlertCircle, Tag, GripVertical
+  CheckCircle, AlertCircle, GripVertical
 } from "lucide-react";
 
 type Category = {
@@ -132,8 +132,8 @@ export default function CategoriesSettingsPage() {
           <AlertCircle size={15} className="shrink-0 mt-0.5" />
           <span>
             These cards are live on the Services Hub page (yourdomain.com/[city]/services) — edits here show up
-            there directly. The <strong>"db:" key</strong> must match one of the 4 real service categories
-            (Skin, Hair, Laser, Other) — renaming a card's label/tagline/colors is always safe, but changing its
+            there directly. The <strong>&quot;db:&quot; key</strong> must match one of the 4 real service categories
+            (Skin, Hair, Laser, Other) — renaming a card&apos;s label/tagline/colors is always safe, but changing its
             db key to something no service is actually tagged with will show 0 treatments on that card.
           </span>
         </div>

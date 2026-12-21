@@ -121,7 +121,7 @@ export default function FreeLabelsSettingsPage() {
           <div>
             <h1 className="text-2xl font-bold text-[#0B2560]">Free Label Controls</h1>
             <p className="text-gray-400 text-sm mt-0.5">
-              Toggle whether CTAs across the website say "Free" or not — one switch, all pages.
+              Toggle whether CTAs across the website say &quot;Free&quot; or not — one switch, all pages.
             </p>
           </div>
           <button onClick={save} disabled={saving}
@@ -150,7 +150,7 @@ export default function FreeLabelsSettingsPage() {
             <rect x="7" y="4" width="1" height="1.2" rx="0.5" fill="white" />
           </svg>
           <p className="text-sm leading-relaxed opacity-90">
-            Toggling OFF removes the word "Free" from all CTAs site-wide — useful when running paid consultations
+            Toggling OFF removes the word &quot;Free&quot; from all CTAs site-wide — useful when running paid consultations
             or launching a new pricing model. Changes take effect within 5 minutes (cached).
           </p>
         </div>

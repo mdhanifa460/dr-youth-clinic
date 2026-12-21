@@ -4,9 +4,9 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ArrowLeft, Eye, Loader, Trash2, Plus,
-  Settings, Search, BarChart2, Webhook, Cpu, Globe,
-  ExternalLink, Rocket, Save, X, Check, LayoutTemplate,
+  ArrowLeft, Eye, Loader, Plus,
+  Settings, Search, BarChart2, Webhook, Cpu,
+  ExternalLink, Rocket, X, Check, LayoutTemplate,
 } from 'lucide-react';
 import MediaGalleryModal from '@/app/admin/components/MediaGalleryModal';
 import NMCComplianceHint from '@/app/admin/components/NMCComplianceHint';

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft, Plus, Trash2, Loader, X, ExternalLink, LayoutTemplate,
+  ArrowLeft, Plus, Loader, X, ExternalLink, LayoutTemplate,
 } from 'lucide-react';
 import MediaGalleryModal from '@/app/admin/components/MediaGalleryModal';
 import SectionList from '@/app/admin/components/builder/SectionList';

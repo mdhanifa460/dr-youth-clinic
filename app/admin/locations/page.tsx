@@ -634,7 +634,7 @@ export default function LocationsAdminPage() {
                       placeholder="Defaults to Settings → Contact → WhatsApp"
                       className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#0B2560]"
                     />
-                    <p className="text-[10px] text-gray-400 mt-1">"WhatsApp us" links site-wide open this number for visitors on/from this branch, instead of the sitewide default.</p>
+                    <p className="text-[10px] text-gray-400 mt-1">&quot;WhatsApp us&quot; links site-wide open this number for visitors on/from this branch, instead of the sitewide default.</p>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-1">WhatsApp Booking Alerts <span className="font-normal text-gray-400">(optional)</span></label>
@@ -644,7 +644,7 @@ export default function LocationsAdminPage() {
                       placeholder="Defaults to Phone above"
                       className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#0B2560]"
                     />
-                    <p className="text-[10px] text-gray-400 mt-1">New bookings for this location send a WhatsApp alert here instead of the clinic's default number.</p>
+                    <p className="text-[10px] text-gray-400 mt-1">New bookings for this location send a WhatsApp alert here instead of the clinic&apos;s default number.</p>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-1">Google Rating <span className="font-normal text-gray-400">(e.g. 4.9)</span></label>
@@ -1030,7 +1030,7 @@ export default function LocationsAdminPage() {
               </button>
             </div>
             <p className="text-xs text-gray-400 mb-4">
-              The 3 cards shown in the "Why Choose DR Youth Clinic?" section. Leave empty to use the default site copy.
+              The 3 cards shown in the &quot;Why Choose DR Youth Clinic?&quot; section. Leave empty to use the default site copy.
             </p>
             {(data.clinicInfo.whyUs || []).length === 0 ? (
               <div className="border-2 border-dashed border-gray-200 rounded-2xl py-12 text-center">
@@ -1128,7 +1128,7 @@ export default function LocationsAdminPage() {
               {/* Directions link */}
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Directions Link <span className="font-normal text-gray-400">(shown on "Get Directions" button)</span>
+                  Directions Link <span className="font-normal text-gray-400">(shown on &quot;Get Directions&quot; button)</span>
                 </label>
                 <div className="flex gap-2">
                   <input

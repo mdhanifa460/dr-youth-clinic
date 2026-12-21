@@ -166,7 +166,7 @@ export default function CustomEventForm({ initial, mode }: { initial?: Partial<C
             <Plus size={13} /> Add Parameter
           </button>
         </div>
-        <p className="text-[11px] text-gray-400">Never use a parameter for a patient's name, phone, email, or medical details — those are rejected automatically. Use ids/categories instead (e.g. service, branch, offer_id).</p>
+        <p className="text-[11px] text-gray-400">Never use a parameter for a patient&apos;s name, phone, email, or medical details — those are rejected automatically. Use ids/categories instead (e.g. service, branch, offer_id).</p>
         {value.parameters.map((p, i) => (
           <div key={i} className="flex items-center gap-2">
             <input
@@ -213,7 +213,7 @@ export default function CustomEventForm({ initial, mode }: { initial?: Partial<C
           </button>
         </label>
         <p className="text-[11px] text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
-          Marking this doesn't create a GA4 conversion by itself — it adds an <code className="font-mono">is_key_event</code> parameter you can use in a GTM trigger. You still need to mark it as a Key Event inside GA4's own console.
+          Marking this doesn&apos;t create a GA4 conversion by itself — it adds an <code className="font-mono">is_key_event</code> parameter you can use in a GTM trigger. You still need to mark it as a Key Event inside GA4&apos;s own console.
         </p>
       </div>
 

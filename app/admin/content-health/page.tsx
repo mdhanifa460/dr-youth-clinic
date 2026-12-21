@@ -45,7 +45,7 @@ export default function ContentHealthPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
         <h1 className="text-xl font-bold text-[#0B2560] flex items-center gap-2"><HeartPulse size={20} /> Content Health</h1>
-        <p className="text-gray-400 text-sm mt-0.5">Thin records and coverage gaps, computed from what's already in the CMS — nothing here needs a new integration to fix.</p>
+        <p className="text-gray-400 text-sm mt-0.5">Thin records and coverage gaps, computed from what&apos;s already in the CMS — nothing here needs a new integration to fix.</p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

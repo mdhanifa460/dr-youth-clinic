@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import NextImage from 'next/image';
-import { Phone, CalendarCheck, CheckCircle, ShieldCheck, Loader } from 'lucide-react';
+import { Phone, CalendarCheck, CheckCircle, Loader } from 'lucide-react';
 import { CLINIC_YEARS } from '@/app/lib/patientClaims';
 import { isValidIndianMobile, INVALID_MOBILE_MESSAGE, toTelHref } from '@/app/lib/phone';
 import { useIdempotencyKey } from '@/app/lib/useIdempotencyKey';

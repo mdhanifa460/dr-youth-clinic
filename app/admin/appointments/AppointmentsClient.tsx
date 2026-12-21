@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { STATUS_META, TRANSITIONS, RESCHEDULE_REASONS, getAllowedTransitions, canReschedule, STATUS_TIMELINE, APPOINTMENT_EXPORT_ROLES } from "@/app/lib/appointmentFlow";
+import { STATUS_META, RESCHEDULE_REASONS, getAllowedTransitions, canReschedule, STATUS_TIMELINE, APPOINTMENT_EXPORT_ROLES } from "@/app/lib/appointmentFlow";
 import type { AppointmentStatus, RescheduleReason } from "@/app/models/Appointment";
 import type { AdminRole } from "@/app/lib/permissions";
 
@@ -364,7 +364,7 @@ function AppointmentModal({
                     {e.action === "rescheduled" && (
                       <p className="text-gray-500 text-xs">Reason: {e.details.reason} {e.details.reasonDetail ? `— ${e.details.reasonDetail}` : ""}</p>
                     )}
-                    {e.details.note && <p className="text-gray-500 text-xs italic">"{e.details.note}"</p>}
+                    {e.details.note && <p className="text-gray-500 text-xs italic">&quot;{e.details.note}&quot;</p>}
                     <p className="text-gray-400 text-xs">{e.performedBy.name} ({e.performedBy.role}) · {fmtDateTime(e.performedAt)}</p>
                   </div>
                 </div>
@@ -920,7 +920,7 @@ function ReportsModal({ onClose }: { onClose: () => void }) {
                 <ReportGroup title="By Status" rows={data.byStatus} />
               </div>
               <p className="text-[11px] text-gray-400 text-center">
-                Revenue reporting isn't included — appointments don't yet carry a price field, so any revenue figure here would be a guess, not a fact.
+                Revenue reporting isn&apos;t included — appointments don&apos;t yet carry a price field, so any revenue figure here would be a guess, not a fact.
               </p>
             </div>
           )}

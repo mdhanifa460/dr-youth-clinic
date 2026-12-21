@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Upload, X, Loader, AlertCircle, CheckCircle, Film } from "lucide-react";
+import { X, Loader, AlertCircle, CheckCircle, Film } from "lucide-react";
 
 interface VideoUploadProps {
   onUpload: (data: { url: string; publicId: string }) => void;

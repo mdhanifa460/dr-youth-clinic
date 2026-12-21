@@ -11,7 +11,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
   CheckCircle, Clock, IndianRupee, ChevronRight, Phone, Calendar,
-  ArrowLeft, Star, Shield, Users, BadgeCheck, MapPin, Zap, Cpu,
+  ArrowLeft, Star, Shield, BadgeCheck, MapPin, Zap, Cpu,
   X, ThumbsUp, Quote,
 } from 'lucide-react';
 import { connectDB } from '@/app/lib/mongodb';

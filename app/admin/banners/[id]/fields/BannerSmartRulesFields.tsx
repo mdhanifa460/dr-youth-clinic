@@ -24,7 +24,7 @@ export default function BannerSmartRulesFields({
       <Toggle checked={smartRulesEnabled} onChange={setSmartRulesEnabled} label="⚡ Smart Rules (day-of-week / time-of-day / festival date range)" />
       {smartRulesEnabled && (
         <div className="space-y-3 pt-1">
-          <p className="text-[11px] text-amber-600 bg-amber-50 rounded-lg px-3 py-2">Times are evaluated in the server's timezone (UTC), not IST.</p>
+          <p className="text-[11px] text-amber-600 bg-amber-50 rounded-lg px-3 py-2">Times are evaluated in the server&apos;s timezone (UTC), not IST.</p>
           <div>
             <label className="text-xs font-semibold text-gray-500 mb-1.5 block">Days of Week (leave all unchecked = every day)</label>
             <div className="flex gap-1.5 flex-wrap">

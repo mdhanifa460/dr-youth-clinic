@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { ArrowLeft, Loader2, CheckCircle, AlertCircle, Save, ChevronDown } from "lucide-react";
-import { validateTrackingIds, type TrackingIdField } from "@/app/lib/analytics/validateTrackingIds";
+import { validateTrackingIds } from "@/app/lib/analytics/validateTrackingIds";
 
 type AnalyticsSettings = {
   gtmEnabled: boolean;
@@ -259,10 +259,10 @@ export default function AnalyticsSettingsPage() {
             <rect x="7" y="4" width="1" height="1.2" rx="0.5" fill="white" />
           </svg>
           <p className="text-sm leading-relaxed opacity-90">
-            Google Tag Manager is the recommended way to run this site's tracking — turn it on below and manage every
+            Google Tag Manager is the recommended way to run this site&apos;s tracking — turn it on below and manage every
             pixel/tag (however many GA4 properties or Meta Pixels your marketing team uses) from inside GTM itself,
             with zero code changes here ever again. GA4 and Meta Pixel below are the older, direct-integration path —
-            keep using them only if you're not on GTM yet. No API secrets on this page either way — only public
+            keep using them only if you&apos;re not on GTM yet. No API secrets on this page either way — only public
             measurement IDs that belong in the browser.
           </p>
         </div>
@@ -358,7 +358,7 @@ export default function AnalyticsSettingsPage() {
                   />
                 </div>
                 <p className="text-[11px] text-gray-400 sm:col-span-2">
-                  Only needed if you're pointing this site at a non-Live GTM environment (Admin → Environments in
+                  Only needed if you&apos;re pointing this site at a non-Live GTM environment (Admin → Environments in
                   GTM) to test a container change before publishing it. Leave both blank for normal production use.
                 </p>
               </div>
@@ -538,7 +538,7 @@ export default function AnalyticsSettingsPage() {
               />
             </div>
             <p className="text-[11px] text-gray-400 leading-relaxed">
-              In Search Console → Settings → Ownership verification → HTML tag — copy only the <code className="bg-gray-100 px-1 rounded">content="…"</code> value, not the full tag.
+              In Search Console → Settings → Ownership verification → HTML tag — copy only the <code className="bg-gray-100 px-1 rounded">content=&quot;…&quot;</code> value, not the full tag.
             </p>
           </div>
         </div>
@@ -557,7 +557,7 @@ export default function AnalyticsSettingsPage() {
               Needs a Google Cloud service account granted <strong>Viewer</strong> on the GA4 property and added under
               Search Console → Settings → Users and permissions for both domain properties. Paste its full downloaded
               JSON key into the <code className="bg-white px-1 rounded">GOOGLE_SERVICE_ACCOUNT_JSON</code> environment
-              variable (Vercel → Settings → Environment Variables) — not entered here, since it's a secret, same as
+              variable (Vercel → Settings → Environment Variables) — not entered here, since it&apos;s a secret, same as
               every other API key in this app.
             </p>
           </div>
@@ -584,7 +584,7 @@ export default function AnalyticsSettingsPage() {
               <input type="text" value={dmForm.ga4PropertyId} onChange={(e) => setDm("ga4PropertyId", e.target.value)}
                 placeholder="123456789"
                 className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0B2560] font-mono" />
-              <p className="text-[11px] text-gray-400 mt-1.5">GA4 → Admin → Property Settings — the numeric Property ID, not the "G-XXXXXXX" measurement ID above.</p>
+              <p className="text-[11px] text-gray-400 mt-1.5">GA4 → Admin → Property Settings — the numeric Property ID, not the &quot;G-XXXXXXX&quot; measurement ID above.</p>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-3">
@@ -602,7 +602,7 @@ export default function AnalyticsSettingsPage() {
               </div>
             </div>
             <p className="text-[11px] text-gray-400">
-              Exactly as they appear in Search Console's own property list — the old domain needs its own verified property (separate from the new one) for this to show anything.
+              Exactly as they appear in Search Console&apos;s own property list — the old domain needs its own verified property (separate from the new one) for this to show anything.
             </p>
 
             <div className="grid sm:grid-cols-3 gap-3 pt-1">
@@ -626,7 +626,7 @@ export default function AnalyticsSettingsPage() {
               </div>
             </div>
             <p className="text-[11px] text-gray-400 leading-relaxed">
-              Old-domain share of traffic/leads under "Healthy below" shows 🟢; above "Significant above" (or old-domain organic impressions above "Organic floor") shows 🔴; the range between is 🟡. Any single high-traffic URL that redirects incorrectly always shows 🔴, regardless of these numbers.
+              Old-domain share of traffic/leads under &quot;Healthy below&quot; shows 🟢; above &quot;Significant above&quot; (or old-domain organic impressions above &quot;Organic floor&quot;) shows 🔴; the range between is 🟡. Any single high-traffic URL that redirects incorrectly always shows 🔴, regardless of these numbers.
             </p>
           </div>
         </div>

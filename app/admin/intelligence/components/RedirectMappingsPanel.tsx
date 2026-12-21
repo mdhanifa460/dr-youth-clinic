@@ -145,8 +145,8 @@ export default function RedirectMappingsPanel() {
       <div className="px-5 py-4 border-b border-gray-50">
         <p className="text-sm font-bold text-[#0B2560]">URL Redirects — Old Sitemap Import</p>
         <p className="text-[11px] text-gray-400 mt-0.5">
-          Import the old site's sitemap.xml, review AI/rules-suggested OLD→NEW mappings, and approve them. Review-only for now —
-          approved mappings don't serve live redirects yet (a separate, separately-reviewed step).
+          Import the old site&apos;s sitemap.xml, review AI/rules-suggested OLD→NEW mappings, and approve them. Review-only for now —
+          approved mappings don&apos;t serve live redirects yet (a separate, separately-reviewed step).
         </p>
       </div>
 

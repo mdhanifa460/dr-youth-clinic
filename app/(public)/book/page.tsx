@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Star, Shield, Users, BadgeCheck } from 'lucide-react';
+import { Shield, Users, BadgeCheck } from 'lucide-react';
 import Sidebar from './Sidebar';
 import ConsultationForm from './Form';
 import { useSiteConfig } from '@/app/components/SiteConfigContext';

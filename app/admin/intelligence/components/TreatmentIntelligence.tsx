@@ -1,6 +1,6 @@
 'use client';
 
-import { SectionHeader, InsightCard, HBarChart, fmtINR } from './Charts';
+import { SectionHeader, HBarChart, fmtINR } from './Charts';
 
 const UPSELLS: Record<string, string> = {
   'hydra facial':    'Chemical Peel → Botox → Maintenance Package',

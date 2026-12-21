@@ -129,7 +129,7 @@ export default function CommunicationSettingsPage() {
                 className="w-full border border-gray-200 rounded-lg px-2.5 py-2 text-xs font-mono focus:outline-none focus:border-[#0B2560] resize-none" />
             </div>
           ))}
-          {templates.length === 0 && <p className="text-xs text-gray-400 text-center py-6">No templates yet — click "Add Template" to create one.</p>}
+          {templates.length === 0 && <p className="text-xs text-gray-400 text-center py-6">No templates yet — click &quot;Add Template&quot; to create one.</p>}
         </div>
       </section>
 
@@ -169,7 +169,7 @@ export default function CommunicationSettingsPage() {
               </div>
             </div>
           ))}
-          {buttons.length === 0 && <p className="text-xs text-gray-400 text-center py-6">No CTA buttons yet — click "Add Button" to create one.</p>}
+          {buttons.length === 0 && <p className="text-xs text-gray-400 text-center py-6">No CTA buttons yet — click &quot;Add Button&quot; to create one.</p>}
         </div>
       </section>
 
@@ -206,7 +206,7 @@ export default function CommunicationSettingsPage() {
               <button onClick={() => removeRule(i)} className="text-gray-300 hover:text-red-500"><Trash2 size={13} /></button>
             </div>
           ))}
-          {rules.length === 0 && <p className="text-xs text-gray-400 text-center py-6">Using platform defaults — click "Add Rule" to override.</p>}
+          {rules.length === 0 && <p className="text-xs text-gray-400 text-center py-6">Using platform defaults — click &quot;Add Rule&quot; to override.</p>}
         </div>
       </section>
     </div>

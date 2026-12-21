@@ -172,8 +172,8 @@ export default function BookingSettingsPage() {
             <h2 className="font-bold text-[#0B2560] text-sm">Booking Capacity & Availability</h2>
             <p className="text-gray-400 text-xs mt-0.5">
               How many real appointments a branch can take in a day, and when patients can book them. This is the
-              clinic's own capacity policy — separate from the site's anti-spam API limits, which stay unaffected.
-              Every branch inherits these defaults unless it overrides them in Admin → Locations → that branch's Booking Rules.
+              clinic&apos;s own capacity policy — separate from the site&apos;s anti-spam API limits, which stay unaffected.
+              Every branch inherits these defaults unless it overrides them in Admin → Locations → that branch&apos;s Booking Rules.
             </p>
           </div>
           <div className="divide-y divide-gray-50">
@@ -277,7 +277,7 @@ export default function BookingSettingsPage() {
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden mb-6">
           <div className="px-6 py-4 border-b border-gray-50">
             <h2 className="font-bold text-[#0B2560] text-sm">Lead Sources</h2>
-            <p className="text-gray-400 text-xs mt-0.5">Shown in the "New Appointment" Source picker and the Booking Leads filter. Add your own — e.g. Just Dial, a specific ad campaign, or a referral partner.</p>
+            <p className="text-gray-400 text-xs mt-0.5">Shown in the &quot;New Appointment&quot; Source picker and the Booking Leads filter. Add your own — e.g. Just Dial, a specific ad campaign, or a referral partner.</p>
           </div>
           <div className="px-6 py-5">
             <div className="flex flex-wrap gap-2 mb-3">

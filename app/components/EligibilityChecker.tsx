@@ -123,7 +123,7 @@ export default function EligibilityChecker({ serviceName, idealFor }: Props) {
             </div>
             <h4 className="font-bold text-primary text-lg">Consult First</h4>
             <p className="text-gray-500 text-sm leading-relaxed">
-              Some of your answers suggest you should speak with a specialist before booking {serviceName}. We'll guide you to the best option.
+              Some of your answers suggest you should speak with a specialist before booking {serviceName}. We&apos;ll guide you to the best option.
             </p>
             <div className="flex gap-2 pt-2">
               <a href="/book" className="flex-1 flex items-center justify-center gap-1.5 bg-champagne text-primary py-3 rounded-2xl font-bold text-sm hover:-translate-y-0.5 transition">

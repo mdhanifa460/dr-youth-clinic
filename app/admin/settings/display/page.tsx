@@ -177,7 +177,7 @@ export default function DisplaySettingsPage() {
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden mb-6">
           <div className="px-6 py-4 border-b border-gray-50">
             <h2 className="font-bold text-[#0B2560] text-sm">Homepage Branch</h2>
-            <p className="text-gray-400 text-xs mt-0.5">The homepage's treatment cards and quick links open this branch's treatment pages, and it is the starting branch for the navbar and footer links until a visitor picks or opens a branch themselves. Changes show on the homepage within about 5 minutes.</p>
+            <p className="text-gray-400 text-xs mt-0.5">The homepage&apos;s treatment cards and quick links open this branch&apos;s treatment pages, and it is the starting branch for the navbar and footer links until a visitor picks or opens a branch themselves. Changes show on the homepage within about 5 minutes.</p>
           </div>
           <div className="px-6 py-5">
             <label htmlFor="homepage-branch" className="sr-only">Homepage branch</label>

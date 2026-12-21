@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { Plus, Search, Copy, Trash2, Settings2, X, ExternalLink } from 'lucide-react';
 
 const PAGE_SIZE = 12;

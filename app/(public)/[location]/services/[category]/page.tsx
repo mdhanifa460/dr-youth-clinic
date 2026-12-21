@@ -255,7 +255,7 @@ export default async function CategoryPage(props: PageProps) {
               {meta.label} treatments coming soon
             </h2>
             <p className="text-gray-500 max-w-md mx-auto">
-              We're preparing specialised treatments for this category in {city}. Book a
+              We&apos;re preparing specialised treatments for this category in {city}. Book a
               consultation and our specialists will guide you.
             </p>
             <Link

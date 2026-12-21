@@ -357,7 +357,7 @@ export default function CourseForm({ initialData }: { initialData?: any }) {
       <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 space-y-6">
         <div>
           <h2 className="text-2xl font-bold text-[#0B2560]">SEO</h2>
-          <p className="text-sm text-gray-500 mt-1">Controls how this course's page appears in Google and when shared.</p>
+          <p className="text-sm text-gray-500 mt-1">Controls how this course&apos;s page appears in Google and when shared.</p>
         </div>
         <FieldInput label="Meta Title" value={form.metaTitle} onChange={(v) => updateForm({ metaTitle: v })} placeholder="Falls back to the course title if left blank" />
         <FieldInput label="Meta Description" value={form.metaDescription} onChange={(v) => updateForm({ metaDescription: v })} type="textarea" placeholder="Under 155 characters" />

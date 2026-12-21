@@ -807,8 +807,8 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
                 <div className="text-xs text-blue-700 leading-relaxed">
                   <p>
                     This WhatsApp number is only the <strong>sitewide fallback</strong> — a visitor on a specific
-                    branch's pages (or who's landed there before, via cookie) sees that branch's own number instead,
-                    automatically. To set a different WhatsApp number per branch, edit each clinic's{' '}
+                    branch&apos;s pages (or who&apos;s landed there before, via cookie) sees that branch&apos;s own number instead,
+                    automatically. To set a different WhatsApp number per branch, edit each clinic&apos;s{' '}
                     <Link href="/admin/locations" className="underline font-semibold hover:text-blue-900">
                       Patient WhatsApp Number in Locations
                     </Link>{' '}
@@ -932,7 +932,7 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
             <p className="text-xs font-semibold text-gray-600 mb-1">Category Card Images</p>
             <p className="text-xs text-gray-400 mb-3">
               These 4 cards always link to the real category pages with live treatment counts —
-              titles/tags/links aren't editable here. Add an optional photo per category; it renders
+              titles/tags/links aren&apos;t editable here. Add an optional photo per category; it renders
               behind the gradient overlay. Leave blank to keep the plain gradient + icon.
             </p>
             {Object.entries(CATEGORY_MAP).map(([slug, label]) => (
@@ -1060,7 +1060,7 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
               <p className="text-xs font-bold text-[#0B2560] mb-1">Badges are managed separately</p>
               <p className="text-xs text-gray-500 mb-2">
                 Add, edit, reorder, and delete the actual award/accreditation badge graphics from the dedicated
-                Achievements page — only the section's headline lives here.
+                Achievements page — only the section&apos;s headline lives here.
               </p>
               <a href="/admin/achievements" className="text-xs font-semibold text-[#2A6BA8] hover:underline">
                 Go to Admin → Achievements & Awards →
@@ -1076,8 +1076,8 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
           <div className="rounded-xl border border-amber-100 bg-amber-50 p-4 flex items-start gap-3">
             <span className="text-lg shrink-0">💡</span>
             <p className="text-xs text-amber-800">
-              This section is hidden by default. Fill in the founder's real name, photo, and quote below, then
-              switch it to Visible in the section list once it's ready.
+              This section is hidden by default. Fill in the founder&apos;s real name, photo, and quote below, then
+              switch it to Visible in the section list once it&apos;s ready.
             </p>
           </div>
           <TextField label="Eyebrow Label" value={d.eyebrow} onChange={(v) => set('eyebrow', v)} />
@@ -1134,7 +1134,7 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
               <p className="text-xs font-bold text-[#0B2560] mb-1">Doctor profiles are managed separately</p>
               <p className="text-xs text-gray-500 mb-2">
                 Individual doctor records (photo, bio, specializations, location) are now controlled from the
-                dedicated Doctors page. They are automatically shown here filtered by the visitor's location.
+                dedicated Doctors page. They are automatically shown here filtered by the visitor&apos;s location.
               </p>
               <a href="/admin/doctors" className="text-xs font-semibold text-[#2A6BA8] hover:underline">
                 Go to Admin → Doctors →
@@ -1170,7 +1170,7 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
                 Address, hours, phone, map embed, and directions for each city come live from{' '}
                 <a href="/admin/locations" className="underline">Admin → Locations</a> — this block now shows
                 every city as an interactive selector with its own real detail card, not a single static
-                "featured" one.
+                &quot;featured&quot; one.
               </p>
             </div>
           </div>
@@ -1461,7 +1461,7 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
         <div className="space-y-5">
           <p className="text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
             Every column, link, and the bottom bar below are live on the real site footer — nothing here is
-            hardcoded. Social icons are intentionally not shown in the footer (they're already in the top bar).
+            hardcoded. Social icons are intentionally not shown in the footer (they&apos;re already in the top bar).
           </p>
 
           <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-4">

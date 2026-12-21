@@ -146,7 +146,7 @@ export default function BannersAdminPage() {
 
       {banners.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-400">
-          No banners yet — click "New Banner" to create your first one.
+          No banners yet — click &quot;New Banner&quot; to create your first one.
         </div>
       ) : (
         <SectionList

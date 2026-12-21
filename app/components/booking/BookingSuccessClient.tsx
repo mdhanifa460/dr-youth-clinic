@@ -6,9 +6,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useSiteConfig } from '@/app/components/SiteConfigContext';
 import {
-  CheckCircle, Calendar, MapPin, Phone, User as UserIcon, Stethoscope,
+  CheckCircle, Calendar, MapPin, Phone, Stethoscope,
   Video, Building2, CalendarPlus, Navigation, MessageCircle, PhoneCall,
-  LayoutDashboard, RotateCcw, Sparkles, Upload, Star, Tag, ChevronDown,
+  LayoutDashboard, RotateCcw, Sparkles, Star, Tag, ChevronDown,
   Loader,
 } from 'lucide-react';
 import { useBranchWhatsApp, toWaLink } from '@/app/lib/useBranchWhatsApp';

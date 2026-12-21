@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ROLE_LABELS, ROLE_COLORS, type AdminRole } from "@/app/lib/permissions";
 import TwoFactorSection from "./TwoFactorSection";
 
 type ProfileForm = {

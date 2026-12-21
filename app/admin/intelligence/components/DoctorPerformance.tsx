@@ -1,6 +1,6 @@
 'use client';
 
-import { SectionHeader, ProgressBar, InsightCard } from './Charts';
+import { SectionHeader, InsightCard } from './Charts';
 
 export default function DoctorPerformance({ data }: { data: any }) {
   const doctors = data?.doctors || [];

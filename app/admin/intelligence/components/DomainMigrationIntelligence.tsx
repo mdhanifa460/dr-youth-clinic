@@ -15,7 +15,7 @@
 // with the shared `sections: Record<string, ComponentType<{data:any}>>`
 // map in marketing-intelligence/page.tsx — just unused here.
 import { useEffect, useState } from 'react';
-import { SectionHeader, StatCard, HBarChart, DonutChart, InsightCard } from './Charts';
+import { SectionHeader, DonutChart } from './Charts';
 import { Loader2, AlertCircle, ExternalLink, ShieldCheck, ShieldAlert, ShieldQuestion, HelpCircle } from 'lucide-react';
 import RedirectMappingsPanel from './RedirectMappingsPanel';
 
@@ -138,7 +138,7 @@ export default function DomainMigrationIntelligence({ data: _data }: { data: any
           audit's "clearly distinguish data sources" requirement. */}
       {setupNeeded && (
         <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3.5 text-xs text-blue-800 space-y-1.5">
-          <p className="flex items-start gap-2"><AlertCircle size={14} className="shrink-0 mt-0.5" /><strong>Some data sources aren't connected yet — showing what's real from what is.</strong></p>
+          <p className="flex items-start gap-2"><AlertCircle size={14} className="shrink-0 mt-0.5" /><strong>Some data sources aren&apos;t connected yet — showing what&apos;s real from what is.</strong></p>
           <ul className="pl-6 list-disc space-y-0.5">
             {!cfg.ga4Configured && <li>GA4 Data API — add a GA4 property ID and service-account credentials in Settings → Analytics.</li>}
             {!cfg.gscOldConfigured && <li>Search Console for the old domain — register/verify the old-domain property in Search Console, then add its site URL in Settings → Analytics.</li>}
@@ -249,7 +249,7 @@ export default function DomainMigrationIntelligence({ data: _data }: { data: any
               <div className="flex justify-between"><span>Clicks</span><span className="font-bold text-gray-900">{data.gsc.old.totals.clicks.toLocaleString()}</span></div>
               <div className="flex justify-between"><span>Avg. CTR</span><span className="font-bold text-gray-900">{(data.gsc.old.totals.ctr * 100).toFixed(1)}%</span></div>
               <div className="flex justify-between"><span>Avg. position</span><span className="font-bold text-gray-900">{data.gsc.old.totals.position.toFixed(1)}</span></div>
-              <p className="text-[10px] text-gray-400 pt-1">The old domain has no GA4 traffic by design (its tag never fires post-redirect) — Search Console's own property is the only real signal for its remaining organic presence.</p>
+              <p className="text-[10px] text-gray-400 pt-1">The old domain has no GA4 traffic by design (its tag never fires post-redirect) — Search Console&apos;s own property is the only real signal for its remaining organic presence.</p>
             </div>
           ) : (
             <p className="text-xs text-gray-400 py-6 text-center">Register the old domain as its own Search Console property, then add its site URL in Settings → Analytics.</p>
@@ -323,7 +323,7 @@ export default function DomainMigrationIntelligence({ data: _data }: { data: any
           </table>
         </div>
         <div className="px-5 py-2.5 bg-gray-50/50 text-[11px] text-gray-500">
-          Traffic-share trend (vs. just leads/bookings) will appear here once GA4's old-domain-tagged custom dimension is live — see the setup notice above.
+          Traffic-share trend (vs. just leads/bookings) will appear here once GA4&apos;s old-domain-tagged custom dimension is live — see the setup notice above.
         </div>
       </div>
 

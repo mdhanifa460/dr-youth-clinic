@@ -100,7 +100,7 @@ export default function IdleWatcher() {
         <h2 className="text-xl font-bold text-gray-900 mb-2">Session Expiring</h2>
         <p className="text-sm text-gray-500 mb-5">
           No activity detected for 25 minutes.
-          <br />You'll be logged out automatically in:
+          <br />You&apos;ll be logged out automatically in:
         </p>
 
         {/* Countdown */}

@@ -120,7 +120,7 @@ export default function LandingPageFormSettingsPage() {
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-50">
             <h2 className="font-bold text-[#0B2560] text-sm">Required Sections</h2>
-            <p className="text-gray-400 text-xs mt-0.5">Every other section type stays optional — an editor can still add any of them freely, they just aren't required before going live.</p>
+            <p className="text-gray-400 text-xs mt-0.5">Every other section type stays optional — an editor can still add any of them freely, they just aren&apos;t required before going live.</p>
           </div>
           <div className="grid grid-cols-2 divide-x divide-y divide-gray-50 border-t border-gray-50">
             {Object.entries(SECTION_LABELS).map(([type, meta]) => {

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Plus, X, Save, Loader2, ClipboardList } from 'lucide-react';
 import { FieldInput, StringArrayEditor } from '@/app/admin/components/FormControls';
-import type { AssessmentTypeConfig, AssessmentTypeKey, NewAssessmentQuestion, ScoringCategory, SeverityBand, ContributingFactorRule, CtaRule } from '@/app/lib/assessmentTypeDefaults';
+import type { AssessmentTypeConfig, AssessmentTypeKey, NewAssessmentQuestion, ScoringCategory, SeverityBand, ContributingFactorRule } from '@/app/lib/assessmentTypeDefaults';
 
 const TYPES: { key: AssessmentTypeKey; label: string; icon: string }[] = [
   { key: 'hair', label: 'Hair', icon: '💇' },

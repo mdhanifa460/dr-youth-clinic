@@ -150,7 +150,7 @@ export default function LeadSourcesPage() {
         </div>
         {connectors.length === 0 && (
           <div className="bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 p-8 text-center text-sm text-gray-400">
-            No lead-source connectors yet. Click "New Connector" to add JustDial, IndiaMART, or any other provider.
+            No lead-source connectors yet. Click &quot;New Connector&quot; to add JustDial, IndiaMART, or any other provider.
           </div>
         )}
         {connectors.map((c) => (
@@ -394,7 +394,7 @@ function ConnectorCard({
           {/* Field mapping */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-bold text-gray-500">Field Mapping — translate {connector.provider}'s payload into ours</p>
+              <p className="text-xs font-bold text-gray-500">Field Mapping — translate {connector.provider}&apos;s payload into ours</p>
               <button onClick={saveFields} disabled={savingFields} className="flex items-center gap-1 text-xs font-bold text-[#0B2560] hover:underline">
                 {savingFields ? <Loader2 size={11} className="animate-spin" /> : <Save size={11} />} Save Mapping
               </button>
@@ -420,9 +420,9 @@ function ConnectorCard({
             </div>
             <button onClick={addField} className="mt-2 text-xs font-bold text-[#0B2560] hover:underline flex items-center gap-1"><Plus size={11} /> Add field</button>
             <p className="text-[10px] text-gray-400 mt-2">
-              "their JSON field name" is whatever key {connector.provider}'s webhook payload actually uses for
-              that value — check their docs/a sample payload. Map "Provider account / listing ID" and/or
-              "Provider-side phone" so Branch Mapping below can route this lead to the right clinic.
+              &quot;their JSON field name&quot; is whatever key {connector.provider}&apos;s webhook payload actually uses for
+              that value — check their docs/a sample payload. Map &quot;Provider account / listing ID&quot; and/or
+              &quot;Provider-side phone&quot; so Branch Mapping below can route this lead to the right clinic.
               {isMeta && (
                 <> For Meta, use the field&rsquo;s internal name (e.g. &ldquo;full_name&rdquo;, &ldquo;phone_number&rdquo;, &ldquo;email&rdquo;, &ldquo;gender&rdquo;) — map &ldquo;Provider account / listing ID&rdquo; to your Page ID for branch routing.</>
               )}

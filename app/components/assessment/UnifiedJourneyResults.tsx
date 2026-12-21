@@ -325,8 +325,8 @@ export default function UnifiedJourneyResults({
     return (
       <div className="max-w-3xl mx-auto px-4 md:px-6 py-16 text-center">
         <span className="text-5xl">{journey.goalIcon}</span>
-        <h2 className="text-2xl font-headline font-extrabold text-primary mt-4">{journey.goalLabel} — let's talk it through</h2>
-        <p className="text-gray-500 max-w-md mx-auto mt-2">We're preparing options for this goal. Book a consultation and our specialists will guide you directly.</p>
+        <h2 className="text-2xl font-headline font-extrabold text-primary mt-4">{journey.goalLabel} — let&apos;s talk it through</h2>
+        <p className="text-gray-500 max-w-md mx-auto mt-2">We&apos;re preparing options for this goal. Book a consultation and our specialists will guide you directly.</p>
         <Link href="/book" className="inline-flex items-center gap-2 bg-primary text-white px-7 py-3.5 rounded-xl font-bold text-sm hover:-translate-y-0.5 transition mt-6">
           {consultationCta || "Book a Consultation"} <ArrowRight size={15} />
         </Link>
@@ -371,7 +371,7 @@ export default function UnifiedJourneyResults({
       order: orderOf("topRecommendation"),
       node: (
         <div key="no-match" className="bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-500">
-          We couldn't match a discussion topic to your answers — a specialist will review your responses personally.
+          We couldn&apos;t match a discussion topic to your answers — a specialist will review your responses personally.
         </div>
       ),
     });
@@ -527,7 +527,7 @@ export default function UnifiedJourneyResults({
       )}
 
       <p className="text-center text-xs text-gray-500 max-w-md mx-auto leading-relaxed">
-        This report is educational and does not replace a doctor's consultation. Every topic above is
+        This report is educational and does not replace a doctor&apos;s consultation. Every topic above is
         something your doctor may discuss with you after their own evaluation — not a diagnosis,
         prescription, or guaranteed outcome.
       </p>

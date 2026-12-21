@@ -241,7 +241,7 @@ export default function CloudinaryDiagnosticsPage() {
           {result.connected && (
             <div className="bg-green-50 p-6 rounded-lg border border-green-200">
               <h3 className="font-bold text-green-800 mb-2">
-                ✅ You're Ready!
+                ✅ You&apos;re Ready!
               </h3>
               <p className="text-green-700 text-sm">
                 Your Cloudinary credentials are correctly configured. You can

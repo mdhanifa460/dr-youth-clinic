@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { MdCheck } from 'react-icons/md';
 import { toTelHref } from '@/app/lib/phone';

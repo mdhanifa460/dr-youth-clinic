@@ -1,6 +1,6 @@
 'use client';
 
-import { SectionHeader, SparkLine, fmtINR } from './Charts';
+import { SectionHeader, fmtINR } from './Charts';
 
 export default function Forecast({ data }: { data: any }) {
   const fc = data?.forecast || {};

@@ -104,7 +104,7 @@ export default function BannerTemplateFields({
         <Toggle checked={experienceAdvanced} onChange={setExperienceAdvanced} label="⚙️ Advanced Customization" />
         {experienceAdvanced && (
           <div className="space-y-3 pt-1">
-            <p className="text-[11px] text-amber-600 bg-amber-50 rounded-lg px-3 py-2">Every field below is optional — leave on "Preset default" unless you specifically need to override it.</p>
+            <p className="text-[11px] text-amber-600 bg-amber-50 rounded-lg px-3 py-2">Every field below is optional — leave on &quot;Preset default&quot; unless you specifically need to override it.</p>
             <div className="grid grid-cols-2 gap-3">
               <PresetOverrideSelect
                 label="Color Theme"
@@ -161,7 +161,7 @@ export default function BannerTemplateFields({
                 onChange={(v) => set({ experienceOverrides: { ...(banner.experienceOverrides || {}), scrollEffects: v } })}
               />
             </div>
-            <p className="text-[11px] text-gray-400">A visitor's own device "reduce motion" setting always overrides every animation above.</p>
+            <p className="text-[11px] text-gray-400">A visitor&apos;s own device &quot;reduce motion&quot; setting always overrides every animation above.</p>
 
             <div className="pt-2 border-t border-gray-100">
               <div className="flex items-center justify-between mb-1.5">

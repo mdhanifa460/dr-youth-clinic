@@ -16,7 +16,7 @@ import { Blog } from '@/app/models/Blog';
 import { Service } from '@/app/models/Service';
 import { Video } from '@/app/models/Video';
 import '@/app/models/Doctor';
-import { getServiceCities, getEffectiveSlug, isServiceAtCity } from '@/app/lib/serviceSeo';
+import { getEffectiveSlug, isServiceAtCity } from '@/app/lib/serviceSeo';
 import { locations } from '@/app/data/locations';
 import BlogPageClient from '../../blog/BlogPageClient';
 import { getSettings } from '@/app/models/Settings';

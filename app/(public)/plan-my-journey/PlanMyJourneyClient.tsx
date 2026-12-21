@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Sparkles, MapPin, Star, Check } from "lucide-react";
+import { ArrowRight, Sparkles, MapPin, Check } from "lucide-react";
 import { SiteConfigProvider } from "@/app/components/SiteConfigContext";
 import { locations } from "@/app/data/locations";
 import { isValidIndianMobile, INVALID_MOBILE_MESSAGE } from "@/app/lib/phone";
@@ -686,8 +686,8 @@ function GoalPickScreen({
   return (
     <div className="py-6 md:py-10">
       <div className="text-center mb-8">
-        <h2 className="text-2xl md:text-3xl font-extrabold text-primary mb-2 tracking-tight">What's your goal?</h2>
-        <p className="text-gray-500 text-sm md:text-base">We'll build your journey around it.</p>
+        <h2 className="text-2xl md:text-3xl font-extrabold text-primary mb-2 tracking-tight">What&apos;s your goal?</h2>
+        <p className="text-gray-500 text-sm md:text-base">We&apos;ll build your journey around it.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto">
         {goals.map((meta) => (
@@ -898,7 +898,7 @@ function LeadCaptureScreen({
         {status === "error" && (
           <p className="text-xs text-red-500 text-center">{errorMessage}</p>
         )}
-        <p className="text-center text-xs text-gray-500">We'll never share your details. No spam, ever.</p>
+        <p className="text-center text-xs text-gray-500">We&apos;ll never share your details. No spam, ever.</p>
       </form>
     </div>
   );

@@ -1,7 +1,6 @@
 import type { BannerDoc } from "@/app/lib/banners/types";
 import CTAButton from "@/app/components/banners/shared/CTAButton";
 import TrustBadges from "@/app/components/banners/shared/TrustBadges";
-import RatingStars from "@/app/components/banners/shared/RatingStars";
 import { StatBadgeRow } from "@/app/components/banners/shared/StatBadge";
 import ImageOverlay from "@/app/components/banners/shared/ImageOverlay";
 import BannerHeroImage from "@/app/components/banners/shared/BannerHeroImage";

@@ -83,7 +83,7 @@ export default function FounderSection({ data }: { data: FounderData }) {
 
           {quote && (
             <blockquote className="relative pl-6 border-l-4 border-champagne mb-7">
-              <span className="absolute -left-1 -top-3 text-6xl font-serif text-bronze/20 select-none">"</span>
+              <span className="absolute -left-1 -top-3 text-6xl font-serif text-bronze/20 select-none">&quot;</span>
               <p className="text-gray-600 text-lg md:text-xl leading-relaxed italic font-medium">{quote}</p>
             </blockquote>
           )}

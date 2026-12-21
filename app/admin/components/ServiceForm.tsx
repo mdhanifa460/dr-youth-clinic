@@ -604,7 +604,7 @@ export default function ServiceForm({ initialData: savedService }: { initialData
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1">Anaesthesia</label>
               <input type="text" value={form.anaesthesia} onChange={(e) => updateForm({ anaesthesia: e.target.value })} placeholder="e.g., Topical / None" className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
-              <p className="text-xs text-gray-400 mt-1">Shown in the "Treatment at a Glance" card — leave blank to default to "Topical / None"</p>
+              <p className="text-xs text-gray-400 mt-1">Shown in the &quot;Treatment at a Glance&quot; card — leave blank to default to &quot;Topical / None&quot;</p>
             </div>
           </div>
         </div>
@@ -784,7 +784,7 @@ export default function ServiceForm({ initialData: savedService }: { initialData
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1">Technology / What Powers This Treatment</label>
             <textarea value={form.technology} onChange={(e) => updateForm({ technology: e.target.value })} placeholder="e.g., FDA-cleared Nd:YAG 1064nm laser with integrated cooling — targets melanin without damaging surrounding tissue…" rows={3} className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm leading-relaxed" />
-            <p className="text-xs text-gray-400 mt-1">Shown as a dedicated "Technology" section on the service page — builds credibility.</p>
+            <p className="text-xs text-gray-400 mt-1">Shown as a dedicated &quot;Technology&quot; section on the service page — builds credibility.</p>
           </div>
 
           {/* Ideal For */}
@@ -832,7 +832,7 @@ export default function ServiceForm({ initialData: savedService }: { initialData
               <label className="text-base font-semibold text-gray-800">Treatment Journey Steps</label>
               <span className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded-lg">{form.treatmentSteps.length} steps</span>
             </div>
-            <p className="text-xs text-gray-400 mb-4">Walk the patient through what they'll experience — Consultation → Treatment → Recovery → Results</p>
+            <p className="text-xs text-gray-400 mb-4">Walk the patient through what they&apos;ll experience — Consultation → Treatment → Recovery → Results</p>
 
             <div className="space-y-3">
               {form.treatmentSteps.map((ts, idx) => (
@@ -884,7 +884,7 @@ export default function ServiceForm({ initialData: savedService }: { initialData
               <label className="text-base font-semibold text-gray-800">Recovery Timeline</label>
               <span className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded-lg">{form.recoveryStages.length} stages</span>
             </div>
-            <p className="text-xs text-gray-400 mb-4">Shown as a 4-card grid under "Recovery Timeline". Leave empty to use the generic default (Day 1 / Days 2–3 / Week 1 / Month 1+).</p>
+            <p className="text-xs text-gray-400 mb-4">Shown as a 4-card grid under &quot;Recovery Timeline&quot;. Leave empty to use the generic default (Day 1 / Days 2–3 / Week 1 / Month 1+).</p>
 
             <div className="space-y-3">
               {form.recoveryStages.map((stage, idx) => (
@@ -940,7 +940,7 @@ export default function ServiceForm({ initialData: savedService }: { initialData
               <span className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded-lg">{form.journeyPhases.length}/4 phases set</span>
             </div>
             <p className="text-xs text-gray-400 mb-4">
-              A separate "Phase 1–4" timeline further down the page for multi-session treatments. Session ranges are calculated automatically from Total Sessions below. Each phase you fill in overrides that slot's generic title/description — leave any phase blank (or all of them) to use the default for just that slot.
+              A separate &quot;Phase 1–4&quot; timeline further down the page for multi-session treatments. Session ranges are calculated automatically from Total Sessions below. Each phase you fill in overrides that slot&apos;s generic title/description — leave any phase blank (or all of them) to use the default for just that slot.
             </p>
 
             <div className="mb-4 max-w-[180px]">
@@ -1049,7 +1049,7 @@ export default function ServiceForm({ initialData: savedService }: { initialData
               <label className="text-base font-semibold text-gray-800">Frequently Asked Questions</label>
               <span className="text-xs text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg font-medium">⚡ Boosts Google ranking</span>
             </div>
-            <p className="text-xs text-gray-400 mb-4">These appear in Google's "People Also Ask" section and as rich result stars. Add 4–8 questions.</p>
+            <p className="text-xs text-gray-400 mb-4">These appear in Google&apos;s &quot;People Also Ask&quot; section and as rich result stars. Add 4–8 questions.</p>
 
             <div className="space-y-3">
               {form.faq.map((item, idx) => (
@@ -1294,7 +1294,7 @@ export default function ServiceForm({ initialData: savedService }: { initialData
               <label className="text-base font-semibold text-gray-800">Why Choose DR Youth Clinic?</label>
               <span className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded-lg">{form.whyChooseUs.length} points</span>
             </div>
-            <p className="text-xs text-gray-400 mb-4">Clinic trust points shown near the bottom of this service's page. Leave empty to use the default clinic-wide points.</p>
+            <p className="text-xs text-gray-400 mb-4">Clinic trust points shown near the bottom of this service&apos;s page. Leave empty to use the default clinic-wide points.</p>
 
             <div className="space-y-3">
               {form.whyChooseUs.map((point, idx) => (

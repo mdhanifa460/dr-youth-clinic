@@ -464,9 +464,9 @@ function ReviewModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {isGoogle && (
             <div className="bg-blue-50 border border-blue-100 rounded-lg px-3 py-2.5 text-[11px] text-blue-800 leading-relaxed">
-              This review came from Google — the reviewer's name, photo, rating, review text, and date are read-only
+              This review came from Google — the reviewer&apos;s name, photo, rating, review text, and date are read-only
               and update automatically on the next sync. You can still classify it (Location/Services) and control how
-              it's presented on the site below.
+              it&apos;s presented on the site below.
               {form.syncedAt && (
                 <p className="mt-1 text-blue-600">Last synced: {new Date(form.syncedAt).toLocaleString('en-IN')}</p>
               )}
@@ -494,7 +494,7 @@ function ReviewModal({
             )}
             {!isGoogle && (
               <p className="mt-1.5 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-snug">
-                ⚠️ NMC's Oct 2026 Ethical Advertising Guidelines bar fake or paid testimonials. Only enter this if it's a genuine review from an actual patient.
+                ⚠️ NMC&apos;s Oct 2026 Ethical Advertising Guidelines bar fake or paid testimonials. Only enter this if it&apos;s a genuine review from an actual patient.
               </p>
             )}
           </div>

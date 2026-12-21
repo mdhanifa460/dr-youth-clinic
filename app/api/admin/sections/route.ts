@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
-import { SECTIONS_TAG, sectionsTagFor } from '@/app/lib/layoutEngine/sectionsCache';
+import { sectionsTagFor } from '@/app/lib/layoutEngine/sectionsCache';
 import { connectDB } from '@/app/lib/mongodb';
 import { Section, type SectionPageType } from '@/app/models/Section';
 import { requirePermission } from '@/app/lib/adminAuth';
