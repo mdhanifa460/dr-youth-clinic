@@ -27,8 +27,11 @@ export function hairFallCheckPath(city?: string): string {
  * pre-picked. Ad UTMs need no forwarding — middleware already keeps them
  * in the utm_first/utm_last cookies that lead capture reads.
  */
+/** The lead's `channel` for everyone who starts from a hair fall check page. */
+export const HAIR_FALL_CHANNEL = "hair-fall-check";
+
 export function hairFallQuizHref(city?: string): string {
-  const qs = new URLSearchParams({ type: "hair", campaign: hairFallCampaign(city), channel: "hair-fall-check" });
+  const qs = new URLSearchParams({ type: "hair", campaign: hairFallCampaign(city), channel: HAIR_FALL_CHANNEL });
   if (city && isHairFallCity(city)) qs.set("clinic", city);
   return `/skin-quiz?${qs}`;
 }

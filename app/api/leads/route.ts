@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { connectDB } from '@/app/lib/mongodb';
 import { Lead } from '@/app/models/Lead';
 import { checkRateLimit, getClientIp, tooManyRequestsResponse } from '@/app/lib/rateLimit';
@@ -7,6 +7,9 @@ import { getClinicNotifyNumber } from '@/app/lib/clinicNotify';
 import { sendWhatsAppText } from '@/app/lib/whatsapp';
 import { buildAttributionFields } from '@/app/lib/utmAttribution';
 import { resolveOriginDomain } from '@/app/lib/migrationAttribution';
+import { sendMetaLead } from '@/app/lib/metaCapi';
+import { getAnalyticsConfig } from '@/app/lib/analyticsConfig';
+import { HAIR_FALL_CHANNEL } from '@/app/lib/hairFallCheck';
 
 // `to` is resolved per-lead by the caller via getClinicNotifyNumber() (the
 // lead's preferred/attributed clinic branch, falling back to the global
@@ -17,6 +20,46 @@ function notifyClinicWhatsApp(body: string, to: string | undefined) {
   if (!to) return;
   sendWhatsAppText(to, body).then((r) => {
     if (!r.success) console.log('❌ Lead clinic WhatsApp alert failed:', r.error);
+  });
+}
+
+// Hair fall check leads go to the site's Meta dataset (Admin → Settings →
+// Analytics → Meta Pixel ID) through the Conversions API, so Meta can find
+// more people like them. Same rules as landing-page leads (app/lib/metaCapi.ts):
+// needs META_CAPI_TOKEN_<pixel id> in Vercel; runs after the response; never
+// fails the lead; hashed contact details only; once per phone per 24 hours.
+// The page URL is sent without its query string and nothing about the
+// concern is sent, because Meta restricts health data.
+function queueHairFallMetaLead(req: NextRequest, lead: any, ip: string) {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://dryouthclinics.com').replace(/\/$/, '');
+  const input = {
+    bookingId: String(lead._id),
+    phone: lead.phone || '',
+    name: lead.name || '',
+    city: lead.preferredClinic || lead.clinicLocation || '',
+    eventSourceUrl: `${site}/skin-quiz`,
+    clientIp: ip && ip !== 'unknown' ? ip : undefined,
+    userAgent: req.headers.get('user-agent') || undefined,
+    fbp: req.cookies.get('_fbp')?.value,
+    fbc: req.cookies.get('_fbc')?.value,
+    fbclid: lead.clickIdType === 'fbclid' ? lead.clickId : undefined,
+  };
+  after(async () => {
+    try {
+      const { metaPixelId } = await getAnalyticsConfig();
+      if (!metaPixelId) return;
+      const repeat = await Lead.countDocuments({
+        _id: { $ne: lead._id },
+        phone: lead.phone,
+        channel: HAIR_FALL_CHANNEL,
+        createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      });
+      if (repeat > 0) return;
+      const r = await sendMetaLead(metaPixelId, input);
+      if ('reason' in r && r.reason !== 'no token') console.warn(`[meta-capi] lead ${input.bookingId}: ${r.reason}`);
+    } catch (e: any) {
+      console.warn(`[meta-capi] lead ${input.bookingId}: ${e?.message || 'failed'}`);
+    }
   });
 }
 
@@ -74,6 +117,8 @@ export async function POST(req: NextRequest) {
         to
       );
     }).catch(() => {});
+
+    if (channel === HAIR_FALL_CHANNEL) queueHairFallMetaLead(req, lead, ip);
 
     return NextResponse.json({ success: true, leadId: String(lead._id) });
   } catch (err: any) {

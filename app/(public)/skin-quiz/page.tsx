@@ -389,6 +389,10 @@ export default function SkinQuizPage() {
       // event already sends.
       pushDataLayerEvent("lead_submitted", {
         source: "skin-quiz",
+        // The server sends hair fall check leads to Meta with this same ID
+        // (app/api/leads/route.ts), so a GTM Meta Lead tag that uses it as
+        // its Event ID is counted once, not twice.
+        event_id: data.leadId,
         preferred_clinic: leadForm.preferredClinic || undefined,
       });
       // Reuses the clinicLocation field, but with a different meaning here:
