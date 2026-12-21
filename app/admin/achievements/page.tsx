@@ -207,7 +207,7 @@ export default function AchievementsAdminPage() {
   const showForm = isNew || selected;
 
   return (
-    <div className="-m-6 flex flex-col h-screen bg-white overflow-hidden">
+    <div className="-m-6 flex flex-col lg:h-screen bg-white lg:overflow-hidden">
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white shrink-0">
         <div>
@@ -222,9 +222,9 @@ export default function AchievementsAdminPage() {
         </button>
       </div>
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-col lg:flex-row flex-1 lg:overflow-hidden">
         {/* Left panel */}
-        <div className="w-72 shrink-0 border-r border-gray-100 flex flex-col overflow-hidden">
+        <div className="w-full lg:w-72 shrink-0 border-b lg:border-b-0 lg:border-r border-gray-100 flex flex-col overflow-hidden max-h-[50vh] lg:max-h-none">
           <div className="flex-1 overflow-y-auto">
             {loading ? (
               <div className="text-center py-16 text-gray-400 text-sm">Loading…</div>

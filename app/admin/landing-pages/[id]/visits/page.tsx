@@ -79,7 +79,7 @@ export default function LandingPageVisitsPage() {
             No visits recorded yet.
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">

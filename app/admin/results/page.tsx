@@ -417,7 +417,7 @@ export default function ResultsAdminPage() {
   const showForm = isNew || selected;
 
   return (
-    <div className="-m-6 flex flex-col h-screen bg-white overflow-hidden">
+    <div className="-m-6 flex flex-col lg:h-screen bg-white lg:overflow-hidden">
       <datalist id="results-categories">
         {usedCategories.map(c => <option key={c} value={c} />)}
       </datalist>
@@ -434,9 +434,9 @@ export default function ResultsAdminPage() {
         </button>
       </div>
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-col lg:flex-row flex-1 lg:overflow-hidden">
         {/* Left panel */}
-        <div className="w-80 shrink-0 border-r border-gray-100 flex flex-col overflow-hidden">
+        <div className="w-full lg:w-80 shrink-0 border-b lg:border-b-0 lg:border-r border-gray-100 flex flex-col overflow-hidden max-h-[50vh] lg:max-h-none">
           {/* Search + status filter */}
           <div className="p-3 border-b border-gray-100 space-y-2 shrink-0">
             <div className="relative">

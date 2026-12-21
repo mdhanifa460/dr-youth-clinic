@@ -240,7 +240,7 @@ export default function FaqsAdminPage() {
   };
 
   return (
-    <div className="-m-6 flex flex-col h-screen bg-white overflow-hidden">
+    <div className="-m-6 flex flex-col lg:h-screen bg-white lg:overflow-hidden">
       <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
         <div>
           <h1 className="text-lg font-bold text-[#0B2560]">FAQs</h1>
@@ -257,8 +257,8 @@ export default function FaqsAdminPage() {
       </div>
       {addedNote && <div className="px-6 py-2 bg-emerald-50 border-b border-emerald-100 text-xs font-semibold text-emerald-700 shrink-0">{addedNote}</div>}
       {showGenerate && <GenerateFaqModal services={services} onAdded={onGenerated} onClose={() => setShowGenerate(false)} />}
-      <div className="flex flex-1 overflow-hidden">
-        <div className="w-80 shrink-0 border-r border-gray-100 flex flex-col overflow-hidden">
+      <div className="flex flex-col lg:flex-row flex-1 lg:overflow-hidden">
+        <div className="w-full lg:w-80 shrink-0 border-b lg:border-b-0 lg:border-r border-gray-100 flex flex-col overflow-hidden max-h-[50vh] lg:max-h-none">
           <div className="p-3 border-b border-gray-100 relative shrink-0">
             <Search size={13} className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-300" />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search FAQs..." className="w-full border border-gray-200 rounded-lg pl-8 pr-3 py-2 text-xs" />

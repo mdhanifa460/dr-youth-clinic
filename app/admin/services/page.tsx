@@ -304,7 +304,7 @@ export default function ServicesPage() {
           </Link>
         </div>
       ) : (
-        <div className="bg-white rounded-lg overflow-hidden shadow">
+        <div className="bg-white rounded-lg overflow-x-auto shadow">
           <table className="w-full">
             <thead className="bg-gray-50 border-b">
               <tr>

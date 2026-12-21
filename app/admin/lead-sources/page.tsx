@@ -179,7 +179,7 @@ export default function LeadSourcesPage() {
             <Plus size={12} /> New Mapping
           </button>
         </div>
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-100 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-left text-[11px] font-bold text-gray-400 uppercase tracking-wider">
               <tr>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, ChevronDown } from "lucide-react";
+import { Search, ChevronDown, Menu, X } from "lucide-react";
 import { canAccess, ROLE_LABELS, ROLE_COLORS, type AdminRole } from "@/app/lib/permissions";
 import type { AdminUserPublic } from "@/app/lib/adminAuth";
 import ThemeSwitcher from "./ThemeSwitcher";
@@ -146,6 +146,22 @@ export default function AdminSidebar({ user }: { user: AdminUserPublic }) {
   const role = user.role as AdminRole;
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() => getDefaultCollapsed(path));
+  // Phones and small tablets: the sidebar is a slide-in menu opened from the
+  // top bar, so the page itself gets the full screen width.
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Close the menu after navigating to another page.
+  useEffect(() => setMobileOpen(false), [path]);
+
+  // While the menu is open, the page behind it doesn't scroll.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [mobileOpen]);
 
   useEffect(() => {
     fetch("/api/admin/nav-counts")
@@ -195,7 +211,7 @@ export default function AdminSidebar({ user }: { user: AdminUserPublic }) {
     router.refresh();
   };
 
-  const openSearch = () => window.dispatchEvent(new CustomEvent("open-command-palette"));
+  const openSearch = () => { setMobileOpen(false); window.dispatchEvent(new CustomEvent("open-command-palette")); };
 
   const item = ({ href, label, exact = false, countKey }: NavItem) => {
     const isActive = exact ? path === href : path.startsWith(href);
@@ -227,8 +243,49 @@ export default function AdminSidebar({ user }: { user: AdminUserPublic }) {
     .filter((g) => g.items.length > 0);
 
   return (
-    <aside className="w-64 shrink-0 bg-[#0B2545] text-white p-6 flex flex-col">
-      <h1 className="text-xl font-bold tracking-normal mb-4">DR Youth Admin</h1>
+    <>
+    {/* Phones and small tablets: top bar with the menu button. */}
+    <div className="lg:hidden fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-3 bg-[#0B2545] px-4 text-white shadow">
+      <button
+        type="button"
+        onClick={() => setMobileOpen(true)}
+        aria-label="Open menu"
+        aria-expanded={mobileOpen}
+        aria-controls="admin-sidebar"
+        className="-ml-2 flex h-11 w-11 items-center justify-center rounded hover:bg-white/10"
+      >
+        <Menu size={22} />
+      </button>
+      <span className="flex-1 truncate font-bold">DR Youth Admin</span>
+      <button
+        type="button"
+        onClick={openSearch}
+        aria-label="Search"
+        className="flex h-11 w-11 items-center justify-center rounded hover:bg-white/10"
+      >
+        <Search size={20} />
+      </button>
+    </div>
+    {mobileOpen && (
+      <div className="lg:hidden fixed inset-0 z-40 bg-black/50" onClick={() => setMobileOpen(false)} aria-hidden />
+    )}
+    <aside
+      id="admin-sidebar"
+      className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-y-auto bg-[#0B2545] text-white p-6 flex flex-col transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:max-w-none lg:shrink-0 lg:translate-x-0 ${
+        mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+      }`}
+    >
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <h1 className="text-xl font-bold tracking-normal">DR Youth Admin</h1>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(false)}
+          aria-label="Close menu"
+          className="lg:hidden -mr-2 flex h-10 w-10 items-center justify-center rounded hover:bg-white/10"
+        >
+          <X size={20} />
+        </button>
+      </div>
 
       <button
         type="button"
@@ -240,7 +297,7 @@ export default function AdminSidebar({ user }: { user: AdminUserPublic }) {
         <kbd className="text-[10px] font-sans bg-white/10 px-1.5 py-0.5 rounded">⌘K</kbd>
       </button>
 
-      <nav className="space-y-1 flex-1 overflow-y-auto">
+      <nav className="space-y-1 flex-1 lg:overflow-y-auto">
         {visibleGroups.map((g, gi) => {
           const isCollapsed = g.label ? !!collapsed[g.label] : false;
           return (
@@ -286,5 +343,6 @@ export default function AdminSidebar({ user }: { user: AdminUserPublic }) {
         </button>
       </div>
     </aside>
+    </>
   );
 }
