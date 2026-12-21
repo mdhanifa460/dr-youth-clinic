@@ -8,6 +8,7 @@ import {
   Users, Navigation, CalendarCheck, LayoutGrid, LocateFixed,
 } from 'lucide-react';
 import { locations } from '@/app/data/locations';
+import { linkLabel, LINK_LABEL_DEFAULTS } from '@/app/lib/homepageLinkLabels';
 import { toTelHref } from '@/app/lib/phone';
 import { useLocationChangeVersion } from '@/app/lib/locationChange';
 import { saveBranch, nearestClinic, readCookie } from '@/app/lib/branchPreference';
@@ -68,6 +69,7 @@ export default function HomepageLocations({ data }: { data: any }) {
     _doctorCountByCity = {},
     _embeds       = {},
     _detectedCity = '',
+    viewAllText,
   } = data || {};
 
   const availableKeys = (cities as string[]).map(toCityKey);
@@ -233,7 +235,7 @@ export default function HomepageLocations({ data }: { data: any }) {
                 href={`/${activeKey}`}
                 className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-primary/20 text-primary text-xs font-bold hover:bg-primary hover:text-white transition-all"
               >
-                <LayoutGrid size={13} /> View all clinics
+                <LayoutGrid size={13} /> {linkLabel(viewAllText, LINK_LABEL_DEFAULTS.locationsViewAll, { city: loc?.name ?? activeKey })}
               </Link>
             </div>
           </div>

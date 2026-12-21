@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronUp, Plus, Trash2, Upload, Loader, Images, Info } from 'lucide-react';
 import { locations } from '@/app/data/locations';
+import { LINK_LABEL_DEFAULTS, linkLabelFieldValue } from '@/app/lib/homepageLinkLabels';
 import { HOMEPAGE_DEFAULTS } from '@/app/lib/homepageDefaults';
 import MediaGalleryModal from '@/app/admin/components/MediaGalleryModal';
 import SectionList from '@/app/admin/components/builder/SectionList';
@@ -926,6 +927,7 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
         <div className="space-y-4">
           <TextField label="Headline" value={d.headline} onChange={(v) => set('headline', v)} />
           <TextField label="Sub-headline" value={d.subheadline} onChange={(v) => set('subheadline', v)} multiline />
+          <TextField label="“Explore all” link text" value={linkLabelFieldValue(d.exploreAllText, LINK_LABEL_DEFAULTS.servicesExploreAll)} onChange={(v) => set('exploreAllText', v)} />
           <div>
             <p className="text-xs font-semibold text-gray-600 mb-1">Category Card Images</p>
             <p className="text-xs text-gray-400 mb-3">
@@ -949,7 +951,7 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
               <p className="text-xs font-bold text-gray-500">Hover Quick Menu</p>
               <p className="text-xs text-gray-400">
                 On desktop, hovering a category card slides up a menu with its top services and quick actions;
-                on touch devices the card shows a compact Details / Book row instead.
+                on touch devices the card shows a Book button, and tapping the card opens the category page.
               </p>
             </div>
             <SwitchField label="Enable quick menu" value={d.quickMenu?.enabled !== false} onChange={(v) => set('quickMenu.enabled', v)} />
@@ -959,8 +961,9 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
               <NumberField label="Max services listed" value={d.quickMenu?.maxServices ?? 4} onChange={(v) => set('quickMenu.maxServices', v)} />
             </div>
             <div className="border-t border-gray-100 pt-3 space-y-3">
-              <SwitchField label="“View Details” button" hint="Goes to the category page." value={d.quickMenu?.details?.enabled !== false} onChange={(v) => set('quickMenu.details.enabled', v)} />
-              <TextField label="Details label" value={d.quickMenu?.details?.label} onChange={(v) => set('quickMenu.details.label', v)} />
+              <SwitchField label="“View Details” button" hint="Goes to the category page. Shown in the desktop hover menu." value={d.quickMenu?.details?.enabled !== false} onChange={(v) => set('quickMenu.details.enabled', v)} />
+              <TextField label="Details label" value={linkLabelFieldValue(d.quickMenu?.details?.label, LINK_LABEL_DEFAULTS.servicesDetails)} onChange={(v) => set('quickMenu.details.label', v)} />
+              <p className="text-[11px] text-gray-400 -mt-2">{'{category}'} is replaced with each card&rsquo;s category name, e.g. &ldquo;Hair Restoration treatments&rdquo;.</p>
             </div>
             <div className="border-t border-gray-100 pt-3 space-y-3">
               <SwitchField label="“Book Appointment” button" value={d.quickMenu?.book?.enabled !== false} onChange={(v) => set('quickMenu.book.enabled', v)} />
@@ -1147,6 +1150,8 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
           <TextField label="Headline" value={d.headline} onChange={(v) => set('headline', v)} />
           <TextField label="Sub-headline" value={d.subheadline} onChange={(v) => set('subheadline', v)} />
           <StringListField label="Cities List" value={d.cities} onChange={(v) => set('cities', v)} />
+          <TextField label="Button text (below the city list)" value={linkLabelFieldValue(d.viewAllText, LINK_LABEL_DEFAULTS.locationsViewAll)} onChange={(v) => set('viewAllText', v)} />
+          <p className="text-[11px] text-gray-400 -mt-2">The button opens the selected city&rsquo;s page. You can use {'{city}'} for the city name.</p>
           <div className="grid sm:grid-cols-2 gap-4">
             {/* Falls back to the real default when this section was saved
                 before these two fields existed — otherwise a pre-existing
@@ -1188,6 +1193,7 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
         <div className="space-y-4">
           <TextField label="Headline" value={d.headline} onChange={(v) => set('headline', v)} />
           <TextField label="Subheadline" value={d.subheadline} onChange={(v) => set('subheadline', v)} />
+          <TextField label="“View all” link text" value={linkLabelFieldValue(d.viewAllText, LINK_LABEL_DEFAULTS.webStoriesViewAll)} onChange={(v) => set('viewAllText', v)} />
           <div className="rounded-xl border border-blue-100 bg-[#f6faff] p-4 flex items-start gap-3">
             <span className="text-lg shrink-0">📱</span>
             <div>
@@ -1372,7 +1378,7 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
                     ))}
                   </select>
                   <p className="text-[10px] text-gray-400">
-                    Category determines which section this FAQ appears under on the /faqs page. &ldquo;General&rdquo; also shows on the homepage FAQ block.
+                    Every question here shows on the homepage FAQ block, in this order. Category decides which section it appears under on the /faqs page.
                   </p>
                 </div>
               </div>
@@ -1396,6 +1402,7 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
         <div className="space-y-4">
           <TextField label="Headline" value={d.headline} onChange={(v) => set('headline', v)} />
           <TextField label="Sub-headline" value={d.subheadline} onChange={(v) => set('subheadline', v)} />
+          <TextField label="“View all” link text" value={linkLabelFieldValue(d.viewAllText, LINK_LABEL_DEFAULTS.blogViewAll)} onChange={(v) => set('viewAllText', v)} />
           <div>
             <p className="text-xs font-semibold text-gray-600 mb-3">Blog Posts (max 3 shown)</p>
             {(d.posts || []).map((post: any, i: number) => (

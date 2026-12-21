@@ -17,7 +17,6 @@ import { Story } from '@/app/models/Story';
 // function in production, so this model is never registered here unless
 // imported directly (unlike `next dev`'s one shared, already-warmed process).
 import '@/app/models/StoryType';
-import { Faq } from '@/app/models/Faq';
 import { getSettings } from '@/app/models/Settings';
 import { getSiteConfig } from '@/app/lib/siteConfig';
 import { consultationWording } from '@/app/lib/consultationWording';
@@ -450,28 +449,9 @@ const getCachedStories = unstable_cache(
   { revalidate: CACHE_SAFETY_NET_SECONDS, tags: ['stories'] }
 );
 
-// Feeds the homepage FAQ accordion from the reusable Faq model (Admin →
-// FAQs) instead of the old CMS-embedded array — featured first, falls back
-// to whatever's in sectionData['faq'].faqs if no Faq documents exist yet
-// (a fresh site that hasn't added any).
-const getCachedHomepageFaqs = unstable_cache(
-  async () => {
-    try {
-      await connectDB();
-      const docs = await (Faq as any)
-        .find({ active: true })
-        .sort({ featured: -1, order: 1, createdAt: -1 })
-        .limit(8)
-        .select('question answer category')
-        .lean();
-      return scrubClaims(JSON.parse(JSON.stringify(docs)).map((d: any) => ({ question: d.question, answer: d.answer }))) as { question: string; answer: string }[];
-    } catch {
-      return [];
-    }
-  },
-  ['homepage-faqs'],
-  { revalidate: 60, tags: ['faqs'] }
-);
+// The homepage FAQ accordion shows only the questions saved in Admin →
+// Homepage → FAQ Accordion (sectionData['faq'].faqs), in the order saved
+// there. The separate Admin → FAQs collection does not feed this block.
 
 const getCachedTestimonialsRotateMs = unstable_cache(
   async () => {
@@ -539,7 +519,7 @@ export default async function Home() {
   const adminBranch = String((settingsDoc as any)?.display?.homepageBranch || '').toLowerCase();
   const resolvedLocation = CITY_SLUGS.includes(adminBranch) ? adminBranch : 'chennai';
 
-  const [initialReviews, locationEmbeds, liveDoctors, liveBlogPosts, liveVideos, trustStats, heroBanners, serviceCategoryCounts, liveResultPairs, liveAchievements, liveStories, liveFaqs, testimonialsRotateMs, settings, serviceCategories, quickServices, spotlight] = await Promise.all([
+  const [initialReviews, locationEmbeds, liveDoctors, liveBlogPosts, liveVideos, trustStats, heroBanners, serviceCategoryCounts, liveResultPairs, liveAchievements, liveStories, testimonialsRotateMs, settings, serviceCategories, quickServices, spotlight] = await Promise.all([
     testimonialsConfig
       ? getCachedReviews(td.displayCount ?? 6, td.filterSource || '', td.filterLocation || '', td.filterService || '')
       : Promise.resolve([]),
@@ -553,7 +533,6 @@ export default async function Home() {
     getCachedResultPairs(),
     getCachedAchievements(),
     getCachedStories(),
-    getCachedHomepageFaqs().then((faqs) => consultationWording(faqs, consultationFree)),
     getCachedTestimonialsRotateMs(),
     Promise.resolve(settingsDoc),
     getCachedCategories(),
@@ -625,7 +604,9 @@ export default async function Home() {
     },
     faq: {
       ...(sectionData['faq'] ?? {}),
-      faqs: liveFaqs.length > 0 ? liveFaqs : (sectionData['faq']?.faqs ?? []),
+      // Drop blank rows an admin added but never filled in.
+      faqs: ((sectionData['faq']?.faqs ?? []) as { question?: string; answer?: string }[])
+        .filter((f) => f?.question?.trim() && f?.answer?.trim()),
     },
   };
 

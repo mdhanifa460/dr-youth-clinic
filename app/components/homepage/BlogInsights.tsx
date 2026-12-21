@@ -2,13 +2,16 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { CATEGORY_COLOR } from '@/app/lib/blogCategories';
 import FocalImage from '@/app/components/media/FocalImage';
+import { linkLabel, LINK_LABEL_DEFAULTS } from '@/app/lib/homepageLinkLabels';
 
 export default function BlogInsights({ data }: { data: any }) {
   const {
     headline = 'Latest Insights',
     subheadline = 'Tips, trends & expert advice',
     posts = [],
+    viewAllText,
   } = data || {};
+  const viewAllLabel = linkLabel(viewAllText, LINK_LABEL_DEFAULTS.blogViewAll);
 
   if (posts.length === 0) return null;
 
@@ -24,7 +27,7 @@ export default function BlogInsights({ data }: { data: any }) {
           </div>
           {/* Desktop */}
           <Link href="/blog" className="hidden md:inline-flex items-center gap-1.5 border border-primary text-primary hover:bg-primary hover:text-white px-5 py-2.5 rounded-full text-sm font-bold transition-all whitespace-nowrap">
-            View All Articles →
+            {viewAllLabel} →
           </Link>
         </div>
 
@@ -76,7 +79,7 @@ export default function BlogInsights({ data }: { data: any }) {
         {/* Mobile */}
         <div className="mt-8 flex justify-center md:hidden">
           <Link href="/blog" className="inline-flex items-center gap-2 bg-primary text-white px-8 py-3 rounded-full text-sm font-bold hover:bg-primary-hover transition-all shadow-lg shadow-primary/20">
-            View All Articles →
+            {viewAllLabel} →
           </Link>
         </div>
       </div>
