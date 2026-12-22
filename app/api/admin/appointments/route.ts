@@ -12,6 +12,8 @@ import { branchCondition, scopedBranchFilter, BRANCH_FORBIDDEN_MESSAGE } from "@
 
 export const dynamic = "force-dynamic";
 
+const SOURCE_REQUIRED_MESSAGE = "Choose where this patient came from (Source).";
+
 // ─── GET — list appointments ───────────────────────────────────────────────────
 
 export async function GET(req: NextRequest) {
@@ -123,6 +125,12 @@ export async function POST(req: NextRequest) {
   if (!patientName || !patientPhone || !branch || !doctorId || !service || !date || !startTime) {
     return NextResponse.json({ success: false, message: "Missing required fields." }, { status: 400 });
   }
+  // Required so Marketing Intelligence can tell where patients come from;
+  // it used to fall back to "phone" silently, which hid the real source.
+  const source = typeof bookingSource === "string" ? bookingSource.trim() : "";
+  if (!source) {
+    return NextResponse.json({ success: false, message: SOURCE_REQUIRED_MESSAGE }, { status: 400 });
+  }
 
   // Branch restriction check
   if (!user.assignedClinics.includes("all") && !user.assignedClinics.includes(branch)) {
@@ -179,7 +187,7 @@ export async function POST(req: NextRequest) {
     date, startTime, endTime,
     skinConcern: skinConcern || "",
     treatmentArea: treatmentArea || "",
-    bookingSource: bookingSource || "phone",
+    bookingSource: source,
     patchTestRequired: patchTestRequired ?? false,
     consentFormSigned: consentFormSigned ?? false,
     sessionNumber: sessionNumber ?? null,

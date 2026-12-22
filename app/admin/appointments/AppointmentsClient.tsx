@@ -630,7 +630,7 @@ function NewAppointmentModal({
     doctorId: "", doctorName: "",
     service: "", appointmentType: "consultation", durationMinutes: "30",
     date: "", startTime: "",
-    skinConcern: "", bookingSource: "Phone",
+    skinConcern: "", bookingSource: "",
     patchTestRequired: false, consentFormSigned: false,
     sessionNumber: "", totalSessions: "", packageName: "",
     internalNotes: "",
@@ -669,6 +669,7 @@ function NewAppointmentModal({
   }, [form.doctorId, form.date, form.startTime, form.durationMinutes]);
 
   const submit = async () => {
+    if (!form.bookingSource) { setError("Choose where this patient came from (Source)."); return; }
     if (available === false) { setError("Please select an available time slot."); return; }
     setSaving(true); setError("");
     try {
@@ -727,8 +728,10 @@ function NewAppointmentModal({
               <Input label="Name *"  value={form.patientName}  onChange={(v) => setF("patientName", v)} />
               <Input label="Phone *" value={form.patientPhone} onChange={(v) => setF("patientPhone", v)} type="tel" />
               <Input label="Email"   value={form.patientEmail} onChange={(v) => setF("patientEmail", v)} type="email" />
-              <Select label="Source" value={form.bookingSource} onChange={(v) => setF("bookingSource", v)}
-                options={sourceOptions.map((s) => [s, s] as [string, string])} />
+              {/* Required: no preset, so staff pick the real source rather
+                  than every appointment silently counting as "Phone". */}
+              <Select label="Source *" value={form.bookingSource} onChange={(v) => setF("bookingSource", v)}
+                options={[["", "Where did they hear about us?"] as [string, string], ...sourceOptions.map((s) => [s, s] as [string, string])]} />
             </div>
           </Section>
 
