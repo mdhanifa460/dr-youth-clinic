@@ -1,23 +1,7 @@
 'use client';
 
 import { SectionHeader, DonutChart, InsightCard, fmtINR } from './Charts';
-
-// Smart hardcoded data with realistic clinic marketing benchmarks
-const LEAD_SOURCES = [
-  { source: 'Google Search',   icon: '🔍', pct: 38, leads: 0, conv: 32, cpl: 420,  color: '#4285F4' },
-  { source: 'Instagram',       icon: '📸', pct: 27, leads: 0, conv: 18, cpl: 280,  color: '#E1306C' },
-  { source: 'WhatsApp',        icon: '💬', pct: 14, leads: 0, conv: 61, cpl: 80,   color: '#25D366' },
-  { source: 'Facebook',        icon: '👥', pct: 10, leads: 0, conv: 14, cpl: 320,  color: '#1877F2' },
-  { source: 'Walk-In',         icon: '🚶', pct: 7,  leads: 0, conv: 78, cpl: 0,    color: '#10B981' },
-  { source: 'Website',         icon: '🌐', pct: 4,  leads: 0, conv: 22, cpl: 150,  color: '#8B5CF6' },
-];
-
-const CAMPAIGNS = [
-  { name: 'Hydra Facial Summer Campaign', platform: 'Instagram', leads: 48, bookings: 12, revenue: 0, cpl: 260, conv: 25, status: 'active'   },
-  { name: 'Hair PRP Awareness Drive',     platform: 'Google',    leads: 32, bookings: 9,  revenue: 0, cpl: 480, conv: 28, status: 'active'   },
-  { name: 'Ramadan Skin Package',         platform: 'WhatsApp',  leads: 67, bookings: 41, revenue: 0, cpl: 60,  conv: 61, status: 'completed' },
-  { name: 'Laser Hair Chennai Launch',    platform: 'Facebook',  leads: 21, bookings: 3,  revenue: 0, cpl: 340, conv: 14, status: 'paused'   },
-];
+import type { ChannelReport, ChannelRow } from '@/app/lib/attribution/marketingChannel';
 
 const TEMP_TILES = [
   { key: 'very_hot', label: 'Very Hot', icon: '⚡', color: 'text-red-600 bg-red-50' },
@@ -27,31 +11,17 @@ const TEMP_TILES = [
 ] as const;
 
 export default function MarketingIntelligence({ data }: { data: any }) {
-  const o = data?.overview || {};
-  const totalMonthly = o.monthBookings || 100;
   const byLocation: any[] = data?.byLocation || [];
   const hotLeadSummary = data?.hotLeadSummary;
-
-  const enrichedSources = LEAD_SOURCES.map(s => ({
-    ...s,
-    leads: Math.round((totalMonthly * (s.pct / 100)) / (s.conv / 100)),
-    bookings: Math.round(totalMonthly * (s.pct / 100)),
-  }));
-
-  const enrichedCampaigns = CAMPAIGNS.map(c => ({
-    ...c,
-    revenue: c.bookings * Math.round((o.estimatedMonthRevenue || 5000) / Math.max(totalMonthly, 1)),
-  }));
-
-  const donutSources = enrichedSources.map(s => ({
-    value: s.pct, color: s.color, label: s.source,
-  }));
+  const period: string = data?.selectedPeriod || '30 Days';
+  const report: ChannelReport | undefined = data?.marketingReport?.[period] || data?.marketingReport?.['30 Days'];
+  const periodLabel = period === 'Quarter' ? 'last 90 days' : period === 'Today' ? 'today' : `last ${period.toLowerCase()}`;
 
   return (
     <div className="space-y-6">
       <SectionHeader
         title="Marketing Intelligence"
-        subtitle="Lead source analysis, campaign performance, and ROI benchmarks. Benchmarked from clinic industry data."
+        subtitle="Where your enquiries come from and which channels and campaigns turn into visits. All figures are from your own bookings and leads."
         badge="Marketing Analytics"
       />
 
@@ -162,135 +132,210 @@ export default function MarketingIntelligence({ data }: { data: any }) {
         </div>
       </div>
 
-      <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-800 flex items-start gap-2">
-        <span className="shrink-0">💡</span>
-        <span><strong>Sample data below.</strong> Lead source splits and campaign figures are illustrative industry benchmarks, not your actual tracked leads. Connect UTM tracking (coming soon) to see real channel/campaign attribution.</span>
-      </div>
-
-      {/* Lead source breakdown */}
-      <div className="grid md:grid-cols-2 gap-4">
-        <div className="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-gray-100">
-          <p className="text-sm font-bold text-[#0B2560] mb-4">Lead Sources</p>
-          <DonutChart segments={donutSources} size={110} />
-        </div>
-
-        <div className="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-gray-100">
-          <p className="text-sm font-bold text-[#0B2560] mb-4">Conversion Rate by Source</p>
-          <div className="space-y-3">
-            {enrichedSources.sort((a, b) => b.conv - a.conv).map((s, i) => (
-              <div key={i} className="flex items-center gap-3">
-                <span className="text-base w-6 shrink-0 text-center">{s.icon}</span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[11px] font-medium text-gray-700">{s.source}</span>
-                    <span className="text-[11px] font-bold text-gray-900">{s.conv}%</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                    <div className="h-full rounded-full" style={{ width: `${s.conv}%`, backgroundColor: s.color }} />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Source details table */}
-      <div className="bg-white rounded-2xl shadow-sm ring-1 ring-gray-100 overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-50">
-          <p className="text-sm font-bold text-[#0B2560]">Channel Performance</p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="bg-gray-50">
-                {['Channel', 'Share', 'Est. Leads', 'Est. Bookings', 'Conv. Rate', 'Cost/Lead'].map(h => (
-                  <th key={h} className="text-left px-4 py-2.5 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {enrichedSources.map((s, i) => (
-                <tr key={i} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
-                      <span className="font-medium text-gray-800">{s.source}</span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 font-bold text-[#0B2560]">{s.pct}%</td>
-                  <td className="px-4 py-3 text-gray-700">{s.leads}</td>
-                  <td className="px-4 py-3 text-gray-700">{s.bookings}</td>
-                  <td className="px-4 py-3">
-                    <span className={`font-bold ${s.conv >= 40 ? 'text-emerald-600' : s.conv >= 20 ? 'text-amber-600' : 'text-red-500'}`}>
-                      {s.conv}%
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-gray-700">
-                    {s.cpl > 0 ? `₹${s.cpl}` : '—'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Campaign performance */}
-      <div className="bg-white rounded-2xl shadow-sm ring-1 ring-gray-100 overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-50 flex items-center justify-between">
-          <p className="text-sm font-bold text-[#0B2560]">Recent Campaign Performance</p>
-          <span className="text-xs text-gray-400">Benchmarked data</span>
-        </div>
-        <div className="divide-y divide-gray-50">
-          {enrichedCampaigns.map((c, i) => (
-            <div key={i} className="px-5 py-4">
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="text-xs font-semibold text-gray-800 truncate">{c.name}</p>
-                    <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
-                      c.status === 'active'    ? 'bg-emerald-100 text-emerald-700' :
-                      c.status === 'paused'   ? 'bg-amber-100 text-amber-700' :
-                      'bg-gray-100 text-gray-600'
-                    }`}>{c.status}</span>
-                  </div>
-                  <p className="text-[11px] text-gray-400 mt-0.5">{c.platform}</p>
-                </div>
-                <div className="text-right shrink-0">
-                  <p className="text-sm font-extrabold text-[#0B2560]">{c.bookings}</p>
-                  <p className="text-[10px] text-gray-400">bookings</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-4 gap-2">
-                {[
-                  { label: 'Leads',    value: c.leads },
-                  { label: 'Conv.',    value: `${c.conv}%` },
-                  { label: 'CPL',      value: `₹${c.cpl}` },
-                  { label: 'Revenue',  value: fmtINR(c.revenue) },
-                ].map((m, j) => (
-                  <div key={j} className="bg-gray-50 rounded-lg p-2 text-center">
-                    <p className="text-xs font-bold text-gray-800">{m.value}</p>
-                    <p className="text-[10px] text-gray-400">{m.label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid md:grid-cols-3 gap-4">
-        <InsightCard icon="💬" title="WhatsApp Has Highest Conversion"
-          detail="WhatsApp leads convert at 61% vs 32% for Google — highest of all channels. Invest in WhatsApp broadcast lists for promotions."
-          pill="Best Channel" pillColor="bg-emerald-50 text-emerald-700" />
-        <InsightCard icon="📸" title="Instagram Drives Volume"
-          detail="27% of leads come from Instagram at ₹280 CPL. Reels showcasing before/after results drive the best CTR."
-          pill="Growth" pillColor="bg-pink-50 text-pink-700" />
-        <InsightCard icon="🚶" title="Maximise Walk-In Conversion"
-          detail="Walk-ins convert at 78% — your highest-quality lead. Offer a free skin consultation to walk-in visitors to convert them immediately."
-          pill="Quick Win" pillColor="bg-amber-50 text-amber-700" />
-      </div>
+      <ChannelSection report={report} periodLabel={periodLabel} />
     </div>
+  );
+}
+
+const RealBadge = () => (
+  <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Real Data</span>
+);
+
+function insightsFor(report: ChannelReport) {
+  const out: { icon: string; title: string; detail: string; pill: string; pillColor: string }[] = [];
+  const tracked = report.channels.filter((c) => c.channel !== 'direct');
+  const best = tracked
+    .filter((c) => c.bookings >= 5 && c.confirmRate != null)
+    .sort((a, b) => (b.confirmRate ?? 0) - (a.confirmRate ?? 0))[0];
+  if (best) {
+    out.push({
+      icon: best.icon, title: `${best.label} converts best`,
+      detail: `${best.confirmRate}% of ${best.label} bookings were confirmed (${best.confirmed} of ${best.bookings}). Consider putting more budget or effort here.`,
+      pill: 'Best channel', pillColor: 'bg-emerald-50 text-emerald-700',
+    });
+  }
+  const biggest = [...tracked].sort((a, b) => (b.bookings + b.quizLeads) - (a.bookings + a.quizLeads))[0];
+  if (biggest && biggest !== best && biggest.bookings + biggest.quizLeads > 0) {
+    out.push({
+      icon: biggest.icon, title: `${biggest.label} brings the most enquiries`,
+      detail: `${biggest.bookings + biggest.quizLeads} enquiries${biggest.confirmRate != null ? `, ${biggest.confirmRate}% of bookings confirmed` : ''}. If that rate is low, check how quickly these leads are called back.`,
+      pill: 'Volume', pillColor: 'bg-blue-50 text-blue-700',
+    });
+  }
+  if (report.untrackedPct != null && report.untrackedPct >= 30) {
+    out.push({
+      icon: '🏷️', title: `${report.untrackedPct}% of enquiries have no source`,
+      detail: 'Ask the marketing team to add UTM tags (utm_source, utm_medium, utm_campaign) to every ad and post link, and pick a source when staff add a booking by hand.',
+      pill: 'Fix tracking', pillColor: 'bg-amber-50 text-amber-700',
+    });
+  }
+  return out;
+}
+
+function ChannelSection({ report, periodLabel }: { report?: ChannelReport; periodLabel: string }) {
+  if (!report) {
+    return (
+      <div className="bg-white rounded-2xl p-6 shadow-sm ring-1 ring-gray-100 text-sm text-gray-400">
+        Channel figures are not available. Refresh the data to load them.
+      </div>
+    );
+  }
+  const t = report.totals;
+  const enquiries = t.bookings + t.quizLeads;
+  const withEnquiries = report.channels.filter((c) => c.bookings + c.quizLeads > 0);
+  const rated = withEnquiries.filter((c): c is ChannelRow & { confirmRate: number } => c.confirmRate != null)
+    .sort((a, b) => b.confirmRate - a.confirmRate);
+  const insights = insightsFor(report);
+
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-bold text-[#0B2560]">Channels &amp; campaigns <span className="font-normal text-gray-400">· {periodLabel}</span></p>
+        <RealBadge />
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        {[
+          { label: 'Booking enquiries', value: String(t.bookings) },
+          { label: 'Quiz leads', value: String(t.quizLeads) },
+          { label: 'Confirmed', value: String(t.confirmed) },
+          { label: 'Visits', value: String(t.visited) },
+          { label: 'Treatment value', value: fmtINR(t.value) },
+        ].map((m) => (
+          <div key={m.label} className="bg-white rounded-2xl px-4 py-3 shadow-sm ring-1 ring-gray-100">
+            <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">{m.label}</p>
+            <p className="text-xl font-bold text-gray-800 mt-0.5">{m.value}</p>
+          </div>
+        ))}
+      </div>
+
+      {enquiries === 0 ? (
+        <div className="bg-white rounded-2xl p-6 shadow-sm ring-1 ring-gray-100 text-sm text-gray-400">
+          No bookings or quiz leads {periodLabel}. Pick a longer period above.
+        </div>
+      ) : (
+        <>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-gray-100">
+              <p className="text-sm font-bold text-[#0B2560] mb-4">Lead Sources</p>
+              <DonutChart
+                segments={withEnquiries.map((c) => ({ value: c.bookings + c.quizLeads, color: c.color, label: c.label }))}
+                size={110}
+              />
+            </div>
+
+            <div className="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-gray-100">
+              <p className="text-sm font-bold text-[#0B2560] mb-1">Bookings confirmed, by channel</p>
+              <p className="text-[11px] text-gray-400 mb-4">Share of each channel&apos;s booking enquiries that reached Confirmed, Arrived or Completed.</p>
+              {rated.length === 0 ? (
+                <p className="text-sm text-gray-400">No booking enquiries in this period.</p>
+              ) : (
+                <div className="space-y-3">
+                  {rated.map((c) => (
+                    <div key={c.channel} className="flex items-center gap-3">
+                      <span className="text-base w-6 shrink-0 text-center">{c.icon}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between mb-0.5">
+                          <span className="text-[11px] font-medium text-gray-700">{c.label} <span className="text-gray-400">({c.confirmed}/{c.bookings})</span></span>
+                          <span className="text-[11px] font-bold text-gray-900">{c.confirmRate}%</span>
+                        </div>
+                        <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                          <div className="h-full rounded-full" style={{ width: `${c.confirmRate}%`, backgroundColor: c.color }} />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-sm ring-1 ring-gray-100 overflow-hidden">
+            <div className="px-5 py-4 border-b border-gray-50">
+              <p className="text-sm font-bold text-[#0B2560]">Channel Performance</p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-gray-50">
+                    {['Channel', 'Share', 'Bookings', 'Quiz leads', 'Confirmed', 'Visits', 'Confirm rate', 'Treatment value'].map((h) => (
+                      <th key={h} className="text-left px-4 py-2.5 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {withEnquiries.map((c) => (
+                    <tr key={c.channel} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: c.color }} />
+                          <span className="font-medium text-gray-800">{c.label}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 font-bold text-[#0B2560]">{Math.round(((c.bookings + c.quizLeads) / enquiries) * 100)}%</td>
+                      <td className="px-4 py-3 text-gray-700">{c.bookings}</td>
+                      <td className="px-4 py-3 text-gray-700">{c.quizLeads}</td>
+                      <td className="px-4 py-3 text-gray-700">{c.confirmed}</td>
+                      <td className="px-4 py-3 text-gray-700">{c.visited}</td>
+                      <td className="px-4 py-3 font-semibold text-gray-700">{c.confirmRate == null ? '—' : `${c.confirmRate}%`}</td>
+                      <td className="px-4 py-3 text-gray-700">{c.value > 0 ? fmtINR(c.value) : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-sm ring-1 ring-gray-100 overflow-hidden">
+            <div className="px-5 py-4 border-b border-gray-50 flex items-center justify-between">
+              <p className="text-sm font-bold text-[#0B2560]">Campaign Performance</p>
+              <span className="text-xs text-gray-400">Top {report.campaigns.length || 0} by confirmed bookings</span>
+            </div>
+            {report.campaigns.length === 0 ? (
+              <div className="px-5 py-6 text-sm text-gray-400">
+                No campaign names on enquiries in this period. Campaign names come from the utm_campaign tag on ad links, landing pages and hair fall check pages.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-gray-50">
+                      {['Campaign', 'Channel', 'Bookings', 'Quiz leads', 'Confirmed', 'Visits', 'Treatment value'].map((h) => (
+                        <th key={h} className="text-left px-4 py-2.5 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {report.campaigns.map((c) => (
+                      <tr key={`${c.channel}-${c.name}`} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-4 py-3 font-medium text-gray-800 max-w-[260px] truncate" title={c.name}>{c.name}</td>
+                        <td className="px-4 py-3 text-gray-500">{c.channelLabel}</td>
+                        <td className="px-4 py-3 text-gray-700">{c.bookings}</td>
+                        <td className="px-4 py-3 text-gray-700">{c.quizLeads}</td>
+                        <td className="px-4 py-3 text-gray-700">{c.confirmed}</td>
+                        <td className="px-4 py-3 text-gray-700">{c.visited}</td>
+                        <td className="px-4 py-3 text-gray-700">{c.value > 0 ? fmtINR(c.value) : '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {insights.length > 0 && (
+            <div className="grid md:grid-cols-3 gap-4">
+              {insights.map((i) => (
+                <InsightCard key={i.title} icon={i.icon} title={i.title} detail={i.detail} pill={i.pill} pillColor={i.pillColor} />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      <div className="text-[11px] text-gray-500 px-1">
+        Channel is worked out from each enquiry&apos;s lead form, ad click, UTM tags or the source staff picked. Treatment value counts only visits where staff entered a value in Booking Leads. Ad spend isn&apos;t connected, so cost per lead isn&apos;t shown; see Google Ads and Meta Ads Manager for spend.
+      </div>
+    </>
   );
 }

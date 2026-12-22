@@ -8,6 +8,7 @@ import { Review } from '@/app/models/Review';
 import { Lead } from '@/app/models/Lead';
 import { requirePermission } from '@/app/lib/adminAuth';
 import { canonicalizeLocation, BRANCH_SLUGS } from '@/app/lib/locationNormalize';
+import { buildChannelReport } from '@/app/lib/attribution/marketingChannel';
 
 const BRANCHES = ['chennai', 'bangalore', 'coimbatore', 'kochi'] as const;
 
@@ -38,7 +39,7 @@ const getCachedRawData = unstable_cache(
   async () => {
     await connectDB();
     const [allBookings, allServices, allDoctors, allReviews, allLeads] = await Promise.all([
-      Booking.find().select('createdAt status phone formattedPhone service location doctorId leadScore leadTemperature').lean(),
+      Booking.find().select('createdAt status phone formattedPhone service location doctorId leadScore leadTemperature source utmSource utmMedium utmCampaign clickIdType conversionChannel providerMeta.formId treatmentValue lpSlug').lean(),
       Service.find().select('name price category seoScore location status').lean(),
       Doctor.find().select('name title experience locations active').lean(),
       Review.find().select('location rating source reviewText authorName isVisible createdAt').lean(),
@@ -48,7 +49,7 @@ const getCachedRawData = unstable_cache(
       // meaningful "which location is this lead for" signal, with
       // `clinicLocation` (QR/link attribution) and `city` (legacy free
       // text) as fallbacks for older leads that predate preferredClinic.
-      Lead.find().select('preferredClinic clinicLocation city createdAt').lean(),
+      Lead.find().select('preferredClinic clinicLocation city createdAt source campaign utmSource utmMedium utmCampaign clickIdType conversionChannel').lean(),
     ]);
     return { allBookings, allServices, allDoctors, allReviews, allLeads };
   },
@@ -435,6 +436,21 @@ export async function GET(req: NextRequest) {
         conversionRate: bucket.length ? Math.round((completed / bucket.length) * 100) : 0,
       };
     });
+    // Real channel and campaign figures for Marketing Intelligence, one
+    // report per period the dashboard offers (see IntelligenceShell PERIODS).
+    // Scoped to the selected branch like the rest of the dashboard; a quiz
+    // lead's branch is its preferred clinic, then QR/link clinic, then city.
+    const leadLoc = (l: any) => normLoc(l.preferredClinic) !== 'unknown' ? normLoc(l.preferredClinic)
+      : normLoc(l.clinicLocation) !== 'unknown' ? normLoc(l.clinicLocation)
+      : normLoc(l.city);
+    const lds = isBranchFiltered ? allLds.filter((l: any) => leadLoc(l) === branch) : allLds;
+    const marketingReport = {
+      'Today':   buildChannelReport(bs, lds, todayStart),
+      '7 Days':  buildChannelReport(bs, lds, weekStart),
+      '30 Days': buildChannelReport(bs, lds, monthStart),
+      'Quarter': buildChannelReport(bs, lds, day90Start),
+    };
+
     const hotLeadSummary = {
       totalLeads: totalBookings,
       counts: temperatureCounts,
@@ -503,6 +519,7 @@ export async function GET(req: NextRequest) {
       alerts,
       growthOpportunities,
       hotLeadSummary,
+      marketingReport,
     });
 
   } catch (err: any) {
