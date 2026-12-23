@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HOMEPAGE_DEFAULTS } from "@/app/lib/homepageDefaults";
 import FooterLinks from "@/app/components/FooterLinks";
 import ContactInfo from "@/app/components/ContactInfo";
+import FooterCityPicker from "@/app/components/FooterCityPicker";
 import type { SiteConfig } from "@/app/lib/siteConfig";
 
 const DEFAULT_LOGO_URL = `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/f_webp,q_auto,w_300/logo_l7n0ai.png`;
@@ -95,6 +96,7 @@ export default async function Footer({ data, siteConfig }: { data?: any; siteCon
                 that resolves and for a branch with nothing of its own set.
                 Email has no per-branch concept in this schema — stays the
                 one admin-configured address. */}
+            <FooterCityPicker />
             <ContactInfo defaultAddress={contact.address} defaultPhone={contact.phone} defaultEmail={contact.email} />
           </div>
         </div>

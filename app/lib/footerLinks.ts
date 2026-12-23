@@ -46,3 +46,17 @@ export function resolveFooterLocation(pathname: string, cookieLocation: string, 
   if (CITY_SLUGS.includes(cookieLocation)) return cookieLocation;
   return CITY_SLUGS.includes(fallback) ? fallback : "chennai";
 }
+
+// Where the footer's "Your clinic" picker goes when the visitor is on a city
+// page and picks another city: the same kind of page for the new city.
+// Pages that exist for every city keep their path; a page about one city's
+// service or post goes to its listing. Not on a city page: null (stay put;
+// the saved branch updates the footer in place).
+export function switchCityPath(pathname: string, city: string): string | null {
+  const parts = (pathname || "").split("/").filter(Boolean);
+  if (!CITY_SLUGS.includes(parts[0] || "")) return null;
+  const rest = parts.slice(1);
+  if (rest[0] === "services" && rest.length >= 3) return `/${city}/services/${rest[1]}`;
+  if (rest[0] === "blog" && rest.length >= 2) return `/${city}/blog`;
+  return `/${[city, ...rest].join("/")}`;
+}

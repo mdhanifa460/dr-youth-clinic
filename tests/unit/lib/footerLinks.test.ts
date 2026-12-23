@@ -60,3 +60,25 @@ describe('resolveFooterLocation', () => {
     expect(resolveFooterLocation('/blog', 'bangalore')).toBe('bangalore');
   });
 });
+
+import { switchCityPath } from '@/app/lib/footerLinks';
+
+describe('switchCityPath', () => {
+  it.each([
+    ['/chennai', '/bangalore'],
+    ['/chennai/services', '/bangalore/services'],
+    ['/chennai/services/hair', '/bangalore/services/hair'],
+    ['/chennai/services/hair/prp-therapy-chennai', '/bangalore/services/hair'],
+    ['/chennai/hair-fall-check', '/bangalore/hair-fall-check'],
+    ['/chennai/blog', '/bangalore/blog'],
+    ['/chennai/blog/some-post', '/bangalore/blog'],
+  ])('%s → %s', (from, to) => {
+    expect(switchCityPath(from, 'bangalore')).toBe(to);
+  });
+
+  it('stays put off city pages', () => {
+    expect(switchCityPath('/', 'kochi')).toBeNull();
+    expect(switchCityPath('/faqs', 'kochi')).toBeNull();
+    expect(switchCityPath('/hair-fall-check', 'kochi')).toBeNull();
+  });
+});
