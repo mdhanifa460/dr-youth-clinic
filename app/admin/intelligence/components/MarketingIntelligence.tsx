@@ -196,7 +196,7 @@ function ChannelSection({ report, periodLabel }: { report?: ChannelReport; perio
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {[
-          { label: 'Booking enquiries', value: String(t.bookings) },
+          { label: 'Bookings', value: String(t.bookings) },
           { label: 'Quiz leads', value: String(t.quizLeads) },
           { label: 'Confirmed', value: String(t.confirmed) },
           { label: 'Visits', value: String(t.visited) },
@@ -334,6 +334,9 @@ function ChannelSection({ report, periodLabel }: { report?: ChannelReport; perio
       )}
 
       <div className="text-[11px] text-gray-500 px-1">
+        {t.staffAppointments > 0 && (
+          <>Bookings include {t.staffAppointments} appointment{t.staffAppointments === 1 ? '' : 's'} staff added directly in Appointments (channel from the Source they chose; appointments made from a booking are counted once, as that booking). Appointments saved before Source became required mostly say &quot;Phone&quot;, so Phone call may read high for older periods.{' '}</>
+        )}
         Channel is worked out from each enquiry&apos;s lead form, ad click, UTM tags or the source staff picked. Treatment value counts only visits where staff entered a value in Booking Leads. Ad spend isn&apos;t connected, so cost per lead isn&apos;t shown; see Google Ads and Meta Ads Manager for spend.
       </div>
     </>

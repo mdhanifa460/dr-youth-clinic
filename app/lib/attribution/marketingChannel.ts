@@ -69,11 +69,14 @@ export function classifyChannel(r: AttributedRecord): MarketingChannel {
   // Sources staff pick by hand in Booking Leads (Settings → booking sources).
   const raw = norm(r.source).replace(/[\s_]+/g, '-');
   if (raw === 'whatsapp') return 'whatsapp';
-  if (raw === 'justdial') return 'justdial';
+  if (raw === 'justdial' || raw === 'just-dial') return 'justdial';
   if (raw === 'indiamart') return 'indiamart';
   if (raw === 'walk-in' || raw === 'walkin') return 'walk_in';
   if (raw === 'phone' || raw === 'call' || raw === 'phone-call') return 'phone';
   if (raw === 'referral') return 'referral';
+  // Staff picking "Google" / "Instagram" / "Facebook" by hand: the patient
+  // found us there, but whether through an ad isn't known.
+  if (raw === 'google') return 'google_search';
   return 'direct';
 }
 
@@ -89,12 +92,22 @@ export interface ReportLead extends AttributedRecord {
   createdAt?: Date | string;
 }
 
+// An appointment staff created directly in Admin → Appointments. Ones made
+// from a booking (sourceBookingId set) are left out: that booking is
+// already counted.
+export interface ReportAppointment {
+  bookingSource?: string;
+  status?: string;
+  createdAt?: Date | string;
+  sourceBookingId?: unknown;
+}
+
 export interface ChannelRow {
   channel: MarketingChannel;
   label: string;
   icon: string;
   color: string;
-  bookings: number;     // booking enquiries (every Booking record)
+  bookings: number;     // booking enquiries (every Booking record, plus staff-added appointments)
   quizLeads: number;    // hair / skin / body check leads
   confirmed: number;    // reached confirmed, arrived or completed
   visited: number;      // arrived or completed
@@ -116,12 +129,14 @@ export interface CampaignRow {
 export interface ChannelReport {
   channels: ChannelRow[];
   campaigns: CampaignRow[];
-  totals: { bookings: number; quizLeads: number; confirmed: number; visited: number; value: number };
+  totals: { bookings: number; quizLeads: number; confirmed: number; visited: number; value: number; staffAppointments: number };
   untrackedPct: number | null; // share of bookings + quiz leads with no source at all
 }
 
 const CONFIRMED = ['confirmed', 'arrived', 'completed'];
 const VISITED = ['arrived', 'completed'];
+const APPT_VISITED = ['checked_in', 'consultation_started', 'treatment_completed', 'follow_up_scheduled', 'closed'];
+const APPT_CONFIRMED = ['confirmed', 'reminder_sent', ...APPT_VISITED];
 
 const time = (v: Date | string | undefined) => {
   const t = v instanceof Date ? v.getTime() : v ? new Date(v).getTime() : NaN;
@@ -137,6 +152,7 @@ export function buildChannelReport(
   leads: ReportLead[],
   since: Date,
   maxCampaigns = 10,
+  appointments: ReportAppointment[] = [],
 ): ChannelReport {
   const from = since.getTime();
   const rows = new Map<MarketingChannel, ChannelRow>();
@@ -175,6 +191,18 @@ export function buildChannelReport(
       cr.bookings++; cr.confirmed += confirmed; cr.visited += visited; cr.value += value;
     }
   }
+  let staffAppointments = 0;
+  for (const a of appointments) {
+    if (a.sourceBookingId) continue;
+    const t = time(a.createdAt);
+    if (t == null || t < from) continue;
+    const status = norm(a.status);
+    const r = row(classifyChannel({ source: a.bookingSource }));
+    r.bookings++;
+    r.confirmed += APPT_CONFIRMED.includes(status) ? 1 : 0;
+    r.visited += APPT_VISITED.includes(status) ? 1 : 0;
+    staffAppointments++;
+  }
   for (const l of leads) {
     const t = time(l.createdAt);
     if (t == null || t < from) continue;
@@ -191,8 +219,8 @@ export function buildChannelReport(
     .sort((a, b) => b.confirmed - a.confirmed || (b.bookings + b.quizLeads) - (a.bookings + a.quizLeads) || a.name.localeCompare(b.name))
     .slice(0, maxCampaigns);
   const totals = channels.reduce(
-    (s, r) => ({ bookings: s.bookings + r.bookings, quizLeads: s.quizLeads + r.quizLeads, confirmed: s.confirmed + r.confirmed, visited: s.visited + r.visited, value: s.value + r.value }),
-    { bookings: 0, quizLeads: 0, confirmed: 0, visited: 0, value: 0 },
+    (s, r) => ({ ...s, bookings: s.bookings + r.bookings, quizLeads: s.quizLeads + r.quizLeads, confirmed: s.confirmed + r.confirmed, visited: s.visited + r.visited, value: s.value + r.value }),
+    { bookings: 0, quizLeads: 0, confirmed: 0, visited: 0, value: 0, staffAppointments },
   );
   const all = totals.bookings + totals.quizLeads;
   const direct = rows.get('direct');

@@ -29,6 +29,12 @@ describe('MarketingIntelligence', () => {
     expect(screen.getByText(/No bookings or quiz leads last 90 days/)).toBeTruthy();
   });
 
+  it('says how many staff-added appointments are included', () => {
+    const withAppts = buildChannelReport([], [], since, 10, [{ bookingSource: 'Walk-in', status: 'checked_in', createdAt: now }]);
+    render(<MarketingIntelligence data={{ selectedPeriod: '30 Days', marketingReport: { '30 Days': withAppts } }} />);
+    expect(screen.getByText(/Bookings include 1 appointment staff added directly/)).toBeTruthy();
+  });
+
   it('says so when the figures are missing', () => {
     render(<MarketingIntelligence data={{}} />);
     expect(screen.getByText(/Channel figures are not available/)).toBeTruthy();

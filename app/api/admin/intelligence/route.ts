@@ -6,6 +6,7 @@ import { Service } from '@/app/models/Service';
 import { Doctor } from '@/app/models/Doctor';
 import { Review } from '@/app/models/Review';
 import { Lead } from '@/app/models/Lead';
+import Appointment from '@/app/models/Appointment';
 import { requirePermission } from '@/app/lib/adminAuth';
 import { canonicalizeLocation, BRANCH_SLUGS } from '@/app/lib/locationNormalize';
 import { buildChannelReport } from '@/app/lib/attribution/marketingChannel';
@@ -38,7 +39,7 @@ function pd(d: any): Date {
 const getCachedRawData = unstable_cache(
   async () => {
     await connectDB();
-    const [allBookings, allServices, allDoctors, allReviews, allLeads] = await Promise.all([
+    const [allBookings, allServices, allDoctors, allReviews, allLeads, allAppointments] = await Promise.all([
       Booking.find().select('createdAt status phone formattedPhone service location doctorId leadScore leadTemperature source utmSource utmMedium utmCampaign clickIdType conversionChannel providerMeta.formId treatmentValue lpSlug').lean(),
       Service.find().select('name price category seoScore location status').lean(),
       Doctor.find().select('name title experience locations active').lean(),
@@ -50,8 +51,11 @@ const getCachedRawData = unstable_cache(
       // `clinicLocation` (QR/link attribution) and `city` (legacy free
       // text) as fallbacks for older leads that predate preferredClinic.
       Lead.find().select('preferredClinic clinicLocation city createdAt source campaign utmSource utmMedium utmCampaign clickIdType conversionChannel').lean(),
+      // Appointments staff add directly (Admin → Appointments), for the
+      // Marketing Intelligence channel figures; see marketingChannel.ts.
+      Appointment.find().select('bookingSource status createdAt sourceBookingId branch').lean(),
     ]);
-    return { allBookings, allServices, allDoctors, allReviews, allLeads };
+    return { allBookings, allServices, allDoctors, allReviews, allLeads, allAppointments };
   },
   ['admin-intelligence-raw'],
   { revalidate: 60 }
@@ -71,7 +75,7 @@ export async function GET(req: NextRequest) {
     const monthStart = new Date(todayStart.getTime() - 30 * MS_DAY);
     const day90Start = new Date(todayStart.getTime() - 90 * MS_DAY);
 
-    const { allBookings, allServices, allDoctors, allReviews, allLeads } = await getCachedRawData();
+    const { allBookings, allServices, allDoctors, allReviews, allLeads, allAppointments } = await getCachedRawData();
 
     const allBs   = allBookings as any[];
     const allSvcs = allServices as any[];
@@ -444,11 +448,13 @@ export async function GET(req: NextRequest) {
       : normLoc(l.clinicLocation) !== 'unknown' ? normLoc(l.clinicLocation)
       : normLoc(l.city);
     const lds = isBranchFiltered ? allLds.filter((l: any) => leadLoc(l) === branch) : allLds;
+    const allAppts = (allAppointments as any[]) || [];
+    const appts = isBranchFiltered ? allAppts.filter((a: any) => normLoc(a.branch) === branch) : allAppts;
     const marketingReport = {
-      'Today':   buildChannelReport(bs, lds, todayStart),
-      '7 Days':  buildChannelReport(bs, lds, weekStart),
-      '30 Days': buildChannelReport(bs, lds, monthStart),
-      'Quarter': buildChannelReport(bs, lds, day90Start),
+      'Today':   buildChannelReport(bs, lds, todayStart, 10, appts),
+      '7 Days':  buildChannelReport(bs, lds, weekStart, 10, appts),
+      '30 Days': buildChannelReport(bs, lds, monthStart, 10, appts),
+      'Quarter': buildChannelReport(bs, lds, day90Start, 10, appts),
     };
 
     const hotLeadSummary = {
