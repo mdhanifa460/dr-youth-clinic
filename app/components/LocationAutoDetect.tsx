@@ -27,12 +27,14 @@ export default function LocationAutoDetect() {
 
   // If the visitor has ALREADY allowed location for this site, their precise
   // position decides the branch, which beats the IP guess (office networks,
-  // VPNs and Zscaler often look like another city). It never shows a permission
-  // prompt, and never replaces a clinic the visitor tapped or a city page they
-  // opened. Runs once per full page load.
+  // VPNs and Zscaler often look like another city) and a city page they only
+  // opened (following a link to /coimbatore/... doesn't make a Chennai visitor
+  // a Coimbatore patient). It never shows a permission prompt, and never
+  // replaces a clinic the visitor picked themselves. Runs once per full page
+  // load; the city page itself still shows its own city.
   useEffect(() => {
     if (!navigator?.permissions?.query || !navigator?.geolocation) return;
-    const deliberate = () => ['manual', 'city'].includes(readCookie('preferred_location_src'));
+    const deliberate = () => readCookie('preferred_location_src') === 'manual';
     if (deliberate()) return;
     let cancelled = false;
     navigator.permissions

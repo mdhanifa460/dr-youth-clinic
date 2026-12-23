@@ -41,4 +41,32 @@ describe('FooterCityPicker', () => {
     fireEvent.change(select(), { target: { value: 'chennai' } });
     expect(push).toHaveBeenCalledWith('/chennai/services/hair');
   });
+
+  it('"Use my location" picks the nearest clinic and opens that city\'s page', () => {
+    pathname = '/coimbatore/services/hair';
+    vi.stubGlobal('navigator', { ...navigator, geolocation: {
+      getCurrentPosition: (ok: (p: any) => void) => ok({ coords: { latitude: 13.05, longitude: 80.25, accuracy: 20 } }), // Chennai
+    } });
+    render(<FooterCityPicker />);
+    expect(select().value).toBe('coimbatore');
+    fireEvent.click(screen.getByRole('button', { name: /Use my location/ }));
+    // The page itself moves to /chennai/... (the picker follows the address).
+    expect(cookie('preferred_location')).toBe('chennai');
+    expect(cookie('preferred_location_src')).toBe('gps');
+    expect(push).toHaveBeenCalledWith('/chennai/services/hair');
+    vi.unstubAllGlobals();
+  });
+
+  it('says so when location is refused, and changes nothing', () => {
+    document.cookie = 'preferred_location=bangalore; path=/';
+    vi.stubGlobal('navigator', { ...navigator, geolocation: {
+      getCurrentPosition: (_ok: unknown, fail: () => void) => fail(),
+    } });
+    render(<FooterCityPicker />);
+    fireEvent.click(screen.getByRole('button', { name: /Use my location/ }));
+    expect(screen.getByRole('status').textContent).toMatch(/Couldn.t get your location/);
+    expect(select().value).toBe('bangalore');
+    expect(push).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
 });

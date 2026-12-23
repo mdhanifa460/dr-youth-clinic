@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { locations } from '@/app/data/locations';
 import { useSiteConfig } from '@/app/components/SiteConfigContext';
 import { resolveFooterLocation, switchCityPath, CITY_SLUGS, LOCATION_COOKIE } from '@/app/lib/footerLinks';
-import { saveBranch } from '@/app/lib/branchPreference';
+import { nearestClinic, saveBranch } from '@/app/lib/branchPreference';
 import { useLocationChangeVersion } from '@/app/lib/locationChange';
 
 // "Your clinic" in the footer: shows which branch the footer's procedure
@@ -26,12 +26,33 @@ export default function FooterCityPicker() {
     setCity(resolveFooterLocation(pathname, match ? decodeURIComponent(match[1]) : '', homepageBranch));
   }, [pathname, homepageBranch, locationVersion]);
 
-  const choose = (key: string) => {
+  const go = (key: string, source: 'manual' | 'gps') => {
     if (!CITY_SLUGS.includes(key)) return;
     setCity(key);
-    saveBranch(key, 'manual');
+    saveBranch(key, source);
     const target = switchCityPath(pathname, key);
     if (target && target !== pathname) router.push(target);
+  };
+  const choose = (key: string) => go(key, 'manual');
+
+  // Only on a tap: the browser asks for permission then, never on page load.
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState('');
+  const useMyLocation = () => {
+    setLocateError('');
+    if (!navigator?.geolocation) { setLocateError('Location isn\u2019t available on this device. Pick your clinic above.'); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocating(false);
+        go(nearestClinic(coords.latitude, coords.longitude, CITY_SLUGS).key, 'gps');
+      },
+      () => {
+        setLocating(false);
+        setLocateError('Couldn\u2019t get your location. Allow location for this site, or pick your clinic above.');
+      },
+      { timeout: 10000, maximumAge: 300_000 },
+    );
   };
 
   return (
@@ -47,6 +68,15 @@ export default function FooterCityPicker() {
           <option key={k} value={k} className="text-gray-900">{locations[k].name}</option>
         ))}
       </select>
+      <button
+        type="button"
+        onClick={useMyLocation}
+        disabled={locating}
+        className="mt-2 block text-xs text-white/70 hover:text-white underline underline-offset-2 disabled:opacity-60"
+      >
+        {locating ? 'Finding your nearest clinic…' : '📍 Use my location'}
+      </button>
+      {locateError && <p className="mt-1 text-xs text-amber-300" role="status">{locateError}</p>}
     </div>
   );
 }

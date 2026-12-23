@@ -7,7 +7,8 @@
 // preferred_location_src  how we know it, which decides what may replace it:
 //   manual  the visitor tapped a clinic: nothing automatic replaces it (1 year)
 //   gps     precise browser location: IP never replaces it (7 days, then re-checked)
-//   city    they opened a city page (set by LocationAutoDetect, 30 days)
+//   city    they opened a city page (set by LocationAutoDetect, 30 days); an
+//           already-allowed precise location replaces it on the next page load
 //   (none)  guessed from the IP address: the middleware re-checks it on every
 //           visit, so a wrong guess (VPN, office proxy, moved city) corrects itself
 import { announceLocationChange } from '@/app/lib/locationChange';
