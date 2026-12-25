@@ -21,14 +21,14 @@ export async function GET() {
       getAdminUser(),
       (Competitor as any).find().select('-__v -createdAt -updatedAt').sort({ name: 1 }).lean(),
       (GoogleReviewSyncState as any).findOne({}).select('businessLocations').lean(),
-      (Service as any).find({ status: 'active' }).select('name price location targetLocations').lean(),
+      (Service as any).find({ status: 'active' }).select('name price currency location targetLocations').lean(),
     ]);
     return NextResponse.json({
       success: true,
       competitors,
       ours: buildOurBranches(
         syncState?.businessLocations ?? [],
-        services.map((s: any) => ({ name: s.name, price: s.price, cities: getServiceCities(s) })),
+        services.map((s: any) => ({ name: s.name, price: s.price, currency: s.currency, cities: getServiceCities(s) })),
       ),
       canEdit: !!user && canAccess(user.role, 'intelligence', 'full', user.permissionOverrides),
     });

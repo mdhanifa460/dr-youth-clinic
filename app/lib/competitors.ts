@@ -204,11 +204,12 @@ export function treatmentOptions(ours: OurBranch[], competitors: Pick<Competitor
 // ── Our figures ──────────────────────────────────────────────────────────────
 
 interface Listing { branch: string; averageRating?: number | null; totalReviewCount?: number | null }
-interface ServiceRow { name?: string; price?: number | null; cities: string[] }
+interface ServiceRow { name?: string; price?: number | null; currency?: string | null; cities: string[] }
 
 /**
  * Our figures per branch: the rating and review count Google gave for our own
- * listings, and prices of active services. Anything we don't hold is null.
+ * listings, and rupee prices of active services (competitor prices are in rupees
+ * too). Anything we don't hold is null.
  */
 export function buildOurBranches(listings: Listing[], services: ServiceRow[]): OurBranch[] {
   return COMPETITOR_BRANCHES.map((branch) => {
@@ -221,7 +222,7 @@ export function buildOurBranches(listings: Listing[], services: ServiceRow[]): O
       googleRating: combinedRating(mine),
       reviewCount,
       prices: services
-        .filter((s) => s.name && typeof s.price === 'number' && s.price > 0 && s.cities.includes(branch))
+        .filter((s) => s.name && typeof s.price === 'number' && s.price > 0 && (s.currency || 'INR') === 'INR' && s.cities.includes(branch))
         .map((s) => ({ treatment: s.name!.trim(), price: s.price! })),
     };
   });

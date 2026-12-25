@@ -117,6 +117,12 @@ describe('our figures', () => {
     expect(buildOurBranches(two, [])[3]).toMatchObject({ googleRating: 4.8, reviewCount: 40 });
   });
 
+  it('uses only rupee prices, treating an unset currency as the INR default', () => {
+    const service = (name: string, currency?: string) => ({ name, price: 100, currency, cities: ['chennai'] });
+    const [chennai] = buildOurBranches([], [service('A', 'INR'), service('B', 'USD'), service('C', 'EUR'), service('D')]);
+    expect(chennai.prices.map((p) => p.treatment)).toEqual(['A', 'D']);
+  });
+
   it('gives no branch rating when one of its listings is missing its rating', () => {
     const rated = { branch: 'kochi', averageRating: 5, totalReviewCount: 3 };
     const rating = (other: object) => buildOurBranches([rated, { branch: 'kochi', ...other }], [])[3].googleRating;
