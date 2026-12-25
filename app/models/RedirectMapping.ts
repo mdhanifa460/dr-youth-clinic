@@ -36,6 +36,8 @@ const RedirectMappingSchema = new Schema<IRedirectMapping>(
     matchType: { type: String, enum: [...REDIRECT_MAPPING_MATCH_TYPES, null], default: null },
     confidence: { type: Number, default: 0, min: 0, max: 100 },
     confidenceLevel: { type: String, enum: ['High', 'Medium', 'Low', null], default: null },
+    // Indexed for the redirect-serving lookup ("everything approved"). Declared
+    // here only: a second schema.index({ status: 1 }) made Mongoose warn.
     status: { type: String, enum: REDIRECT_MAPPING_STATUSES, default: 'suggested', index: true },
     reasoning: { type: String, default: '' },
     sitemapImportBatch: { type: String, required: true, index: true },
@@ -44,11 +46,6 @@ const RedirectMappingSchema = new Schema<IRedirectMapping>(
   },
   { timestamps: true }
 );
-
-// Fast "give me everything approved" for the redirect-serving lookup
-// (Phase 3) — a single indexed field, no compound needed since that
-// query has no other filter.
-RedirectMappingSchema.index({ status: 1 });
 
 export const RedirectMapping =
   mongoose.models.RedirectMapping ||
