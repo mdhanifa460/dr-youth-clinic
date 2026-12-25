@@ -508,7 +508,7 @@ function PipelineBar({ current, onChange, saving }: {
 
 // ─── Right Drawer ─────────────────────────────────────────────────────────────
 
-function BookingDrawer({
+export function BookingDrawer({
   booking, onClose, onUpdate, doctors,
 }: {
   booking: Booking;
@@ -522,6 +522,9 @@ function BookingDrawer({
   const [value,      setValue]      = useState(String(booking.treatmentValue || ""));
   const [savingStatus, setSavingStatus] = useState(false);
   const [savingNote,   setSavingNote]   = useState(false);
+  const [savedValue,   setSavedValue]   = useState(String(booking.treatmentValue || ""));
+  const [savingValue,  setSavingValue]  = useState(false);
+  const [valueError,   setValueError]   = useState("");
 
   // Branch assignment — mirrors saveNote's own PATCH pattern exactly.
   // Authorization is enforced the same way every other field in this
@@ -636,6 +639,24 @@ function BookingDrawer({
     });
     onUpdate({ internalNote: note, treatmentValue: value ? Number(value) : undefined });
     setSavingNote(false);
+  }
+
+  // The value box sits on the Details tab, so it saves from there. It used
+  // to save only with "Save Note" on the Notes tab, and a value typed and
+  // left was lost when the drawer closed.
+  async function saveValue() {
+    const n = value.trim() === "" ? null : Number(value);
+    if (n !== null && (!Number.isFinite(n) || n < 0)) { setValueError("Enter an amount in rupees, or leave it empty."); return; }
+    setSavingValue(true); setValueError("");
+    const res = await fetch(`/api/admin/bookings/${booking._id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ treatmentValue: n }),
+    });
+    setSavingValue(false);
+    if (!res.ok) { setValueError("Couldn't save. Try again."); return; }
+    setSavedValue(value);
+    onUpdate({ treatmentValue: n ?? undefined });
   }
 
   async function saveLocation(newLocation: string) {
@@ -1123,13 +1144,33 @@ function BookingDrawer({
                 <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1.5 block">
                   Estimated Treatment Value (₹)
                 </label>
-                <input
-                  type="number"
-                  value={value}
-                  onChange={(e) => setValue(e.target.value)}
-                  placeholder="e.g. 8000"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0B2560]"
-                />
+                <div className="flex gap-2">
+                  <input
+                    id="treatment-value"
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    value={value}
+                    onChange={(e) => { setValue(e.target.value); setValueError(""); }}
+                    onKeyDown={(e) => { if (e.key === "Enter") saveValue(); }}
+                    placeholder="e.g. 8000"
+                    aria-label="Estimated treatment value in rupees"
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0B2560]"
+                  />
+                  <button
+                    type="button"
+                    onClick={saveValue}
+                    disabled={savingValue || value === savedValue}
+                    className="shrink-0 bg-[#0B2560] text-white px-4 rounded-lg text-xs font-semibold flex items-center gap-1.5 disabled:opacity-40 hover:bg-[#0d2d72] transition"
+                  >
+                    {savingValue ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle size={12} />}
+                    {value === savedValue && savedValue !== "" ? "Saved" : "Save"}
+                  </button>
+                </div>
+                {valueError && <p role="alert" className="mt-1.5 text-xs text-red-600">{valueError}</p>}
+                {!valueError && value !== savedValue && (
+                  <p className="mt-1.5 text-xs text-amber-600">Not saved yet. Press Save.</p>
+                )}
               </div>
             </div>
           )}
