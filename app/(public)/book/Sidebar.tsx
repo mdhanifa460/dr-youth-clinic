@@ -1,8 +1,9 @@
 'use client';
 import { CheckCircle, MapPin, Phone } from 'lucide-react';
 import { locations } from '@/app/data/locations';
+import { resolveBranchHours } from '@/app/lib/bookingSlots';
 import { toTelHref } from '@/app/lib/phone';
-import { useSiteConfig } from '@/app/components/SiteConfigContext';
+import { useBranchContacts, useSiteConfig } from '@/app/components/SiteConfigContext';
 import { useBranchPhone } from '@/app/lib/useBranchWhatsApp';
 
 const STEPS = [
@@ -13,6 +14,7 @@ const STEPS = [
 
 
 export default function Sidebar({ step }: { step: number }) {
+  const contacts = useBranchContacts();
   const { publicPhone: sitewidePhone, yearsExperience } = useSiteConfig();
   // The visitor's own branch number, like the top bar and footer; the sitewide
   // number until the branch is known.
@@ -71,14 +73,17 @@ export default function Sidebar({ step }: { step: number }) {
       <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-4">Clinic Hours</p>
         <ul className="space-y-2">
-          {Object.values(locations).map((l) => (
-            <li key={l.name} className="flex items-start justify-between gap-3 text-sm">
+          {Object.entries(locations).map(([key, l]) => (
+            <li key={key} className="flex items-start justify-between gap-3 text-sm">
               <span className="flex items-center gap-1.5 text-primary"><MapPin size={12} className="text-bronze" aria-hidden="true" /> {l.name}</span>
-              <span className="text-right text-text-secondary">{l.hours[0]?.hours}</span>
+              <span className="text-right text-text-secondary">
+                {resolveBranchHours(contacts[key]?.hours, l.hours).map((h) => (
+                  <span key={h.day} className="block"><span className="block text-xs">{h.day}</span>{h.hours}</span>
+                ))}
+              </span>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-text-secondary">Monday to Saturday. Please check with the clinic for Sundays.</p>
         {publicPhone && (
           <a href={toTelHref(publicPhone)} className="mt-4 flex min-h-11 items-center gap-2 border-t border-line pt-4 text-sm font-semibold text-primary">
             <Phone size={14} aria-hidden="true" /> {publicPhone}

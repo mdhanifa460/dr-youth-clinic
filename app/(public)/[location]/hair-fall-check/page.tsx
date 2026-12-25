@@ -4,6 +4,7 @@ import HairFallCheckPage from "@/app/components/hairFallCheck/HairFallCheckPage"
 import { locations } from "@/app/data/locations";
 import { getSiteConfig } from "@/app/lib/siteConfig";
 import { getBranchAddresses } from "@/app/lib/branchAddresses";
+import { getBranchContacts } from "@/app/lib/branchContacts";
 import { metaDescription, pageTitle } from "@/app/lib/seoText";
 import { HAIR_FALL_CITIES, hairFallCheckPath, isHairFallCity } from "@/app/lib/hairFallCheck";
 
@@ -37,6 +38,6 @@ export async function generateMetadata(props: { params: Promise<{ location: stri
 export default async function Page(props: { params: Promise<{ location: string }> }) {
   const { location } = await props.params;
   if (!isHairFallCity(location)) notFound();
-  const [{ skinQuizFree }, addresses] = await Promise.all([getSiteConfig(), getBranchAddresses()]);
-  return <HairFallCheckPage city={location} address={addresses[location]} checkFree={skinQuizFree} />;
+  const [{ skinQuizFree }, addresses, contacts] = await Promise.all([getSiteConfig(), getBranchAddresses(), getBranchContacts()]);
+  return <HairFallCheckPage city={location} address={addresses[location]} hours={contacts[location]?.hours} checkFree={skinQuizFree} />;
 }

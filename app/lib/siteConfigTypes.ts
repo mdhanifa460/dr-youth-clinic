@@ -1,5 +1,5 @@
-/** Each branch's own address and phone, keyed by city slug. */
-export type BranchContacts = Record<string, { address: string; phone: string }>;
+/** Each branch's own address, phone and opening hours, keyed by city slug. */
+export type BranchContacts = Record<string, { address: string; phone: string; hours?: { day: string; hours: string }[] }>;
 
 export interface SiteConfig {
   consultationFree: boolean;
