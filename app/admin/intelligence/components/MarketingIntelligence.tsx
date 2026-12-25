@@ -1,6 +1,7 @@
 'use client';
 
 import { SectionHeader, DonutChart, InsightCard, fmtINR } from './Charts';
+import CampaignName from './CampaignName';
 import type { ChannelReport, ChannelRow } from '@/app/lib/attribution/marketingChannel';
 
 const TEMP_TILES = [
@@ -308,7 +309,7 @@ function ChannelSection({ report, periodLabel }: { report?: ChannelReport; perio
                   <tbody className="divide-y divide-gray-50">
                     {report.campaigns.map((c) => (
                       <tr key={`${c.channel}-${c.name}`} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-4 py-3 font-medium text-gray-800 max-w-[260px] truncate" title={c.name}>{c.name}</td>
+                        <td className="px-4 py-3 font-medium text-gray-800 max-w-[260px]"><CampaignName id={c.name} displayName={c.displayName} /></td>
                         <td className="px-4 py-3 text-gray-500">{c.channelLabel}</td>
                         <td className="px-4 py-3 text-gray-700">{c.bookings}</td>
                         <td className="px-4 py-3 text-gray-700">{c.quizLeads}</td>

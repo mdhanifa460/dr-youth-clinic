@@ -75,6 +75,9 @@ export interface ISettings extends Document {
     // same cached page for every visitor, so it cannot follow a cookie).
     homepageBranch: string;
   };
+  // Readable names for ad campaign IDs, shown in Marketing Intelligence.
+  // Optional so older docs still load (see app/lib/attribution/campaignNames.ts).
+  campaignNames?: { id: string; name: string }[];
   brand: {
     tagline: string;
     primaryColor: string;
@@ -487,6 +490,7 @@ const SettingsSchema = new Schema<ISettings>(
       carouselIntervalMs:      { type: Number,  default: 5000 },
       homepageBranch:          { type: String,  enum: ['chennai', 'bangalore', 'coimbatore', 'kochi'], default: 'chennai' },
     },
+    campaignNames: { type: [{ _id: false, id: String, name: String }], default: [] },
     brand: {
       tagline:        { type: String, default: "Your Skin's Best Friend" },
       primaryColor:   { type: String, default: '#0B2560' },

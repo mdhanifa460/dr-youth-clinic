@@ -117,6 +117,7 @@ export interface ChannelRow {
 
 export interface CampaignRow {
   name: string;
+  displayName?: string; // readable name staff gave this campaign, see campaignNames.ts
   channel: MarketingChannel;
   channelLabel: string;
   bookings: number;
