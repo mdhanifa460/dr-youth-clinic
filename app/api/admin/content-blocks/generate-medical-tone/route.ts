@@ -3,6 +3,7 @@ import { requirePermission } from "@/app/lib/adminAuth";
 import type { AdminModule } from "@/app/lib/permissions";
 import { stripHtml, plainTextToHtml } from "@/app/lib/contentBlocks/types";
 import { generateText } from "@/app/lib/ai";
+import { businessDna } from "@/app/lib/ai/businessDna";
 
 const MODULE_BY_SYSTEM: Record<string, AdminModule> = {
   "content-block-service": "services",
@@ -26,7 +27,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Nothing to rewrite — write something first" }, { status: 400 });
     }
 
-    const prompt = `You are a medical editor for DR Youth Clinic, a premium dermatology and aesthetic clinic in India${context ? ` writing about "${context}"` : ""}.
+    const prompt = `You are a medical editor for DR Youth Clinic, a skin, hair and laser clinic in India${context ? ` writing about "${context}"` : ""}.
+
+${businessDna(context)}
 
 Rewrite this text in a clear, clinically precise, reassuring tone appropriate for patient-facing medical content — do not invent claims, statistics, or medical details that aren't already there:
 

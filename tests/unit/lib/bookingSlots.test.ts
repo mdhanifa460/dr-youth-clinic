@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { slotsForDate } from '@/app/lib/bookingSlots';
+import { resolveBranchHours, slotsForDate } from '@/app/lib/bookingSlots';
 import { toTelHref } from '@/app/lib/phone';
 import { toOpeningHoursSpec } from '@/app/components/SchemaMarkup';
 
@@ -11,6 +11,26 @@ const BANGALORE = [
   { day: 'Monday - Saturday', hours: '10:00 AM - 6:00 PM' },
   { day: 'Sunday', hours: 'Closed' },
 ];
+
+describe('resolveBranchHours', () => {
+  const saved = [
+    { day: 'Monday - Saturday', hours: '9:00 AM - 8:00 PM' },
+    { day: 'Sunday', hours: '9:30 AM - 7:30 PM' },
+  ];
+
+  it('uses the hours saved in Admin, so Sunday and the last evening slot can be booked', () => {
+    const hours = resolveBranchHours(saved, CHENNAI);
+    expect(slotsForDate('2026-11-08', hours).at(0)).toBe('10:00 AM'); // a Sunday
+    expect(slotsForDate('2026-11-08', hours).at(-1)).toBe('06:00 PM');
+    expect(slotsForDate('2026-11-09', hours).at(-1)).toBe('07:00 PM');
+  });
+
+  it('falls back when nothing usable is saved', () => {
+    expect(resolveBranchHours(undefined, CHENNAI)).toBe(CHENNAI);
+    expect(resolveBranchHours([], CHENNAI)).toBe(CHENNAI);
+    expect(resolveBranchHours([{ day: 'Monday - Saturday', hours: 'Call us' }], CHENNAI)).toBe(CHENNAI);
+  });
+});
 
 describe('slotsForDate', () => {
   it('stays inside the branch hours', () => {

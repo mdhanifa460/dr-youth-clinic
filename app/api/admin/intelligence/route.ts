@@ -10,6 +10,8 @@ import Appointment from '@/app/models/Appointment';
 import { requirePermission } from '@/app/lib/adminAuth';
 import { canonicalizeLocation, BRANCH_SLUGS } from '@/app/lib/locationNormalize';
 import { buildChannelReport } from '@/app/lib/attribution/marketingChannel';
+import { withCampaignNames } from '@/app/lib/attribution/campaignNames';
+import { getSettings } from '@/app/models/Settings';
 
 const BRANCHES = ['chennai', 'bangalore', 'coimbatore', 'kochi'] as const;
 
@@ -450,11 +452,13 @@ export async function GET(req: NextRequest) {
     const lds = isBranchFiltered ? allLds.filter((l: any) => leadLoc(l) === branch) : allLds;
     const allAppts = (allAppointments as any[]) || [];
     const appts = isBranchFiltered ? allAppts.filter((a: any) => normLoc(a.branch) === branch) : allAppts;
+    const campaignNames = (await getSettings()).campaignNames ?? [];
+    const report = (since: Date) => withCampaignNames(buildChannelReport(bs, lds, since, 10, appts), campaignNames);
     const marketingReport = {
-      'Today':   buildChannelReport(bs, lds, todayStart, 10, appts),
-      '7 Days':  buildChannelReport(bs, lds, weekStart, 10, appts),
-      '30 Days': buildChannelReport(bs, lds, monthStart, 10, appts),
-      'Quarter': buildChannelReport(bs, lds, day90Start, 10, appts),
+      'Today':   report(todayStart),
+      '7 Days':  report(weekStart),
+      '30 Days': report(monthStart),
+      'Quarter': report(day90Start),
     };
 
     const hotLeadSummary = {

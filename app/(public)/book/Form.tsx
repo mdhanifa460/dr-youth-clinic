@@ -10,7 +10,8 @@ import { postInterestEvent, resolveInterestCategory } from '@/app/lib/personaliz
 import { isValidIndianMobile, INVALID_MOBILE_MESSAGE } from '@/app/lib/phone';
 import { useIdempotencyKey } from '@/app/lib/useIdempotencyKey';
 import { goToBookingSuccess } from '@/app/lib/bookingSuccessRedirect';
-import { slotsForDate } from '@/app/lib/bookingSlots';
+import { resolveBranchHours, slotsForDate } from '@/app/lib/bookingSlots';
+import { useBranchContacts } from '@/app/components/SiteConfigContext';
 import { useLocationChangeVersion } from '@/app/lib/locationChange';
 
 const SERVICES = [
@@ -73,6 +74,7 @@ export default function ConsultationForm({ step, setStep }: { step: number; setS
   const journeySessionId = useRef('');
   const bookingEventFired = useRef(false);
   const clinicFromLink = useRef(false); // the link named a clinic (?location=)
+  const branchContacts = useBranchContacts();
   const clinicTapped = useRef(false);   // the visitor picked a clinic themselves
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -159,7 +161,7 @@ export default function ConsultationForm({ step, setStep }: { step: number; setS
   };
 
   const branchKey = LOCATIONS.find((l) => l.id === form.location)?.key || '';
-  const branchHours = branchKey ? locations[branchKey]?.hours ?? [] : [];
+  const branchHours = branchKey ? resolveBranchHours(branchContacts[branchKey]?.hours, locations[branchKey]?.hours ?? []) : [];
   const slots = form.date ? slotsForDate(form.date, branchHours) : [];
 
   const validate = (s: number) => {

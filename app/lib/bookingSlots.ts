@@ -2,6 +2,16 @@ type HoursRow = { day: string; hours: string };
 
 const WEEK = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
+const TIME_RANGE = /(\d{1,2}):(\d{2})\s*(AM|PM)\s*[-–]\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i;
+
+// The hours saved in Admin → Locations win over the built-in ones. The built-in
+// ones are only used when nothing usable is saved, so a blank or unreadable
+// entry can't leave the booking form without any times.
+export function resolveBranchHours(saved: HoursRow[] | undefined, fallback: HoursRow[]): HoursRow[] {
+  const rows = (saved ?? []).filter((h) => h.day.trim() && h.hours.trim());
+  return rows.some((h) => TIME_RANGE.test(h.hours)) ? rows : fallback;
+}
+
 function toMinutes(h: string, m: string, ap: string) {
   return ((Number(h) % 12) + (ap.toUpperCase() === 'PM' ? 12 : 0)) * 60 + Number(m);
 }
@@ -30,7 +40,7 @@ export function slotsForDate(date: string, hours: HoursRow[]): string[] {
   const parsed = new Date(`${date}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return [];
   const row = hours.find((h) => covers(h.day, parsed.getDay()));
-  const time = row?.hours.match(/(\d{1,2}):(\d{2})\s*(AM|PM)\s*[-–]\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  const time = row?.hours.match(TIME_RANGE);
   if (!time) return [];
   const open = toMinutes(time[1], time[2], time[3]);
   const close = toMinutes(time[4], time[5], time[6]);

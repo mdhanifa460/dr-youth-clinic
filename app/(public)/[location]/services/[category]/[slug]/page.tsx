@@ -49,6 +49,7 @@ import FaqAccordion from '@/app/components/FaqAccordion';
 import BenefitsGrid from '@/app/components/BenefitsGrid';
 import InterestTracker from '@/app/components/InterestTracker';
 import { resolveInterestCategory } from '@/app/lib/personalization';
+import { resolveBranchHours } from '@/app/lib/bookingSlots';
 import TreatmentStepsList from '@/app/components/TreatmentStepsList';
 import { findChapterForService, HOW_IT_WORKS_PATH } from '@/app/data/treatmentsHowItWorks';
 import { getVisibleChapters, isHowItWorksEnabled } from '@/app/lib/howItWorksAccess';
@@ -379,6 +380,7 @@ export default async function ServiceDetailPage(props: PageProps) {
   // loc.phone in app/data/locations.ts is a static placeholder
   // (+919876543210) and was being shown to patients on every treatment page.
   const branchPhone = clinicInfo?.phone || siteConfig.publicPhone || loc.phone;
+  const clinicHours = resolveBranchHours(clinicInfo?.hours, loc.hours ?? []);
 
   // svc.category is the DB value (e.g. "Skin"), catBySlug.dbKey is the same
   // thing looked up via the URL slug — kept as its own lookup (by dbKey,
@@ -947,10 +949,12 @@ export default async function ServiceDetailPage(props: PageProps) {
                   <MapPin size={13} className="text-secondary mt-0.5 shrink-0" />
                   <span className="text-xs">{clinicInfo?.address?.trim() || loc.address}</span>
                 </div>
-                {loc.hours?.[0] && (
+                {clinicHours.length > 0 && (
                   <div className="flex items-start gap-2 text-gray-500">
                     <Clock size={13} className="text-secondary mt-0.5 shrink-0" />
-                    <span className="text-xs">{loc.hours[0].day}: {loc.hours[0].hours}</span>
+                    <span className="text-xs">
+                      {clinicHours.map((h) => <span key={h.day} className="block">{h.day}: {h.hours}</span>)}
+                    </span>
                   </div>
                 )}
                 <Link href={`/${params.location}`} className="text-xs font-semibold text-secondary hover:text-primary transition flex items-center gap-1 pt-1">

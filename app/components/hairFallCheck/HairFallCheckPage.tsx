@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { locations } from "@/app/data/locations";
+import { resolveBranchHours } from "@/app/lib/bookingSlots";
 import { BreadcrumbSchema, FAQSchema } from "@/app/components/SchemaMarkup";
 import {
   HAIR_FALL_CAUSES,
@@ -21,10 +22,12 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "";
 export default function HairFallCheckPage({
   city,
   address,
+  hours,
   checkFree,
 }: {
   city?: string;
   address?: string;
+  hours?: { day: string; hours: string }[];
   checkFree: boolean;
 }) {
   const loc = city ? locations[city] : undefined;
@@ -139,7 +142,7 @@ export default function HairFallCheckPage({
               <h2 className="text-xl font-extrabold text-primary">Our {loc.name} clinic</h2>
               <p className="text-sm text-gray-600">{address || loc.address}</p>
               <ul className="text-sm text-gray-600">
-                {loc.hours.map((h) => <li key={h.day}><span className="font-semibold text-gray-800">{h.day}:</span> {h.hours}</li>)}
+                {resolveBranchHours(hours, loc.hours).map((h) => <li key={h.day}><span className="font-semibold text-gray-800">{h.day}:</span> {h.hours}</li>)}
               </ul>
               <div className="flex flex-wrap gap-3 pt-2 text-sm font-semibold">
                 <Link href={`/${city}`} className="text-primary underline underline-offset-4">About the {loc.name} clinic</Link>

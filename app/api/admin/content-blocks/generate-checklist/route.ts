@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requirePermission } from "@/app/lib/adminAuth";
 import type { AdminModule } from "@/app/lib/permissions";
 import { generateText } from "@/app/lib/ai";
+import { businessDna } from "@/app/lib/ai/businessDna";
 import { parseClaudeJson } from "@/app/lib/ai/anthropic";
 
 const MODULE_BY_SYSTEM: Record<string, AdminModule> = {
@@ -21,7 +22,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Add a title or some content first" }, { status: 400 });
     }
 
-    const prompt = `You are a medical content editor for DR Youth Clinic, a premium dermatology and aesthetic clinic in India.
+    const prompt = `You are a medical content editor for DR Youth Clinic, a skin, hair and laser clinic in India.
+
+${businessDna(topic)}
 
 Article topic: "${topic || "Untitled"}"
 ${context ? `Article content so far:\n"""\n${context.slice(0, 6000)}\n"""` : "(No content written yet — write a general, medically responsible checklist for this topic.)"}
