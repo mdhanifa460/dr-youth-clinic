@@ -116,6 +116,14 @@ describe('our figures', () => {
     const two = [{ branch: 'kochi', averageRating: 4, totalReviewCount: 10 }, { branch: 'kochi', averageRating: 5, totalReviewCount: 30 }];
     expect(buildOurBranches(two, [])[3]).toMatchObject({ googleRating: 4.8, reviewCount: 40 });
   });
+
+  it('gives no branch rating when one of its listings is missing its rating', () => {
+    const rated = { branch: 'kochi', averageRating: 5, totalReviewCount: 3 };
+    const rating = (other: object) => buildOurBranches([rated, { branch: 'kochi', ...other }], [])[3].googleRating;
+    expect(rating({ averageRating: null, totalReviewCount: 200 })).toBeNull();
+    expect(rating({ averageRating: null, totalReviewCount: null })).toBeNull();
+    expect(rating({ averageRating: 0, totalReviewCount: 0 })).toBe(5); // no reviews, so nothing is left out
+  });
 });
 
 describe('insights', () => {

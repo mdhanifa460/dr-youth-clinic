@@ -230,7 +230,9 @@ export function buildOurBranches(listings: Listing[], services: ServiceRow[]): O
 // Google reports 0 for a listing with no reviews; that is "no rating", not 0/5.
 function combinedRating(listings: Listing[]): number | null {
   const rated = listings.filter((l) => typeof l.averageRating === 'number' && l.averageRating >= 1 && l.averageRating <= 5);
-  if (!rated.length) return null;
+  // A listing with reviews (or an unknown count) but no rating would make this a
+  // partial figure for the branch. One with no reviews has nothing to add.
+  if (!rated.length || listings.some((l) => !rated.includes(l) && l.totalReviewCount !== 0)) return null;
   if (rated.length === 1) return Math.round(rated[0].averageRating! * 10) / 10;
   // Two listings at one branch can only be combined when both counts are known.
   if (!rated.every((l) => l.totalReviewCount)) return null;
