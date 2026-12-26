@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { Plus, X } from 'lucide-react';
 
 // ─── Shared admin form primitives ──────────────────────────────────────────
@@ -13,11 +14,13 @@ export function FieldInput({
   label: string; value: any; onChange: (v: any) => void;
   type?: string; placeholder?: string; onBlur?: () => void;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1 block">{label}</label>
+      <label htmlFor={id} className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1 block">{label}</label>
       {type === 'textarea' ? (
         <textarea
+          id={id}
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value)}
           onBlur={onBlur}
@@ -27,6 +30,7 @@ export function FieldInput({
         />
       ) : (
         <input
+          id={id}
           type={type}
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value)}

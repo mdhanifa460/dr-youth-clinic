@@ -39,6 +39,9 @@ jobs:
   typecheck:
     name: TypeScript Check
     runs-on: ubuntu-latest
+    env:
+      # The check has run out of memory at Node's default limit.
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -76,6 +79,9 @@ jobs:
     needs: [lint, typecheck]
     env:
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      # Set per job, never workflow-wide: the app falls back to the production
+      # database name when this is unset, and the deploy job must not get it.
+      MONGODB_DB_NAME: clinicDB_dev
       NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
       NEXTAUTH_URL: ${{ secrets.NEXTAUTH_URL }}
       CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
@@ -120,6 +126,7 @@ jobs:
     env:
       BASE_URL: http://localhost:3000
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DB_NAME: clinicDB_dev
       NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
       NEXTAUTH_URL: http://localhost:3000
       CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
@@ -169,6 +176,7 @@ jobs:
     env:
       BASE_URL: http://localhost:3000
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DB_NAME: clinicDB_dev
       NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
       NEXTAUTH_URL: http://localhost:3000
       CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
@@ -210,6 +218,7 @@ jobs:
     needs: build
     env:
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DB_NAME: clinicDB_dev
       NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
       NEXTAUTH_URL: http://localhost:3000
       CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
