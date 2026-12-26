@@ -212,7 +212,7 @@ export default function ContactSettingsPage() {
                 type="email"
                 value={contact.publicEmail}
                 onChange={(e) => setContact((f) => ({ ...f, publicEmail: e.target.value }))}
-                placeholder="hello@dryouthclinic.com"
+                placeholder="admin@dryouthclinics.com"
                 className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#0B2560] focus:ring-1 focus:ring-[#0B2560]/20"
               />
             </div>

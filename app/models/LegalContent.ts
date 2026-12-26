@@ -177,7 +177,7 @@ const LegalPageSchema = new Schema<ILegalPage>(
 
 const LegalContentSchema = new Schema<ILegalContent>(
   {
-    contactEmail: { type: String, default: 'hello@dryouthclinic.com' },
+    contactEmail: { type: String, default: 'admin@dryouthclinics.com' },
     privacyPolicy: {
       type: LegalPageSchema,
       default: () => ({
