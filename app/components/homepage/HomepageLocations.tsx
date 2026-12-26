@@ -74,9 +74,10 @@ export default function HomepageLocations({ data }: { data: any }) {
 
   const availableKeys = (cities as string[]).map(toCityKey);
   const detectedKey = toCityKey(_detectedCity);
-  const initialKey = availableKeys.includes(detectedKey)
-    ? detectedKey
-    : toCityKey(cities[0] || 'Chennai');
+  // No branch known yet (no saved clinic, no detected city): show every clinic
+  // rather than defaulting to the first one, so nobody outside Chennai is
+  // handed Chennai's address and Google sees all four branches here.
+  const initialKey = availableKeys.includes(detectedKey) ? detectedKey : '';
 
   const [activeKey, setActiveKey] = useState<string>(initialKey);
   const [autoDetected, setAutoDetected] = useState(availableKeys.includes(detectedKey));
@@ -120,7 +121,7 @@ export default function HomepageLocations({ data }: { data: any }) {
     );
   };
 
-  const loc          = locations[activeKey];
+  const loc          = activeKey ? locations[activeKey] : undefined;
   const embed        = _embeds[activeKey] ?? {};
   const ci           = embed.clinicInfo;
 
@@ -230,18 +231,67 @@ export default function HomepageLocations({ data }: { data: any }) {
                 );
               })}
             </div>
-            <div className="p-4 border-t border-gray-50">
+            {activeKey && <div className="p-4 border-t border-gray-50">
               <Link
                 href={`/${activeKey}`}
                 className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-primary/20 text-primary text-xs font-bold hover:bg-primary hover:text-white transition-all"
               >
                 <LayoutGrid size={13} /> {linkLabel(viewAllText, LINK_LABEL_DEFAULTS.locationsViewAll, { city: loc?.name ?? activeKey })}
               </Link>
-            </div>
+            </div>}
           </div>
 
+          {/* ── Branch not known yet: every clinic, side by side ── */}
+          {!activeKey && (
+            <div className="md:col-span-2 grid sm:grid-cols-2 gap-4">
+              {cities.map((city: string) => {
+                const key    = toCityKey(city);
+                const cloc   = locations[key];
+                const cci    = (_embeds[key] ?? {}).clinicInfo;
+                const caddr  = cci?.address || cloc?.address || '';
+                const cphone = cci?.phone || cloc?.phone || '';
+                const chours = cci?.hours?.length ? cci.hours : (cloc?.hours ?? []);
+                const cdir   = (_embeds[key] ?? {}).googleMapsUrl ||
+                  (caddr ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(caddr)}` : '');
+                return (
+                  <div key={key} className="bg-white rounded-3xl shadow-sm ring-1 ring-line p-5 flex flex-col gap-3">
+                    <h3 className="font-bold text-primary text-base leading-tight">
+                      <Link href={`/${key}`} className="hover:underline">DR Youth Clinic — {cloc?.name ?? city}</Link>
+                    </h3>
+                    <div className="space-y-2 text-sm">
+                      {caddr && (
+                        <div className="flex gap-2.5 text-gray-600">
+                          <MapPin size={14} className="text-bronze shrink-0 mt-0.5" />
+                          <span className="leading-snug">{caddr}</span>
+                        </div>
+                      )}
+                      {chours[0] && (
+                        <div className="flex gap-2.5 text-gray-600 items-center">
+                          <Clock size={14} className="text-bronze shrink-0" />
+                          <span>{chours[0].hours}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 mt-auto">
+                      {cdir && (
+                        <a href={cdir} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 bg-primary text-white text-xs font-bold py-2.5 rounded-xl hover:bg-primary-hover transition">
+                          <Navigation size={12} /> Directions
+                        </a>
+                      )}
+                      {cphone && (
+                        <a href={toTelHref(cphone)} className="flex items-center justify-center gap-1.5 border border-primary text-primary text-xs font-bold py-2.5 rounded-xl hover:bg-canvas transition">
+                          <Phone size={12} /> Call
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           {/* ── MIDDLE: map iframe ── */}
-          <div className="hidden md:block bg-white rounded-3xl shadow-sm ring-1 ring-line overflow-hidden">
+          {activeKey && <div className="hidden md:block bg-white rounded-3xl shadow-sm ring-1 ring-line overflow-hidden">
             {embedUrl ? (
               <iframe
                 key={activeKey}
@@ -261,10 +311,10 @@ export default function HomepageLocations({ data }: { data: any }) {
                 <p className="text-gray-500 text-xs">Add embed URL in Admin → Locations</p>
               </div>
             )}
-          </div>
+          </div>}
 
           {/* ── RIGHT: detail card ── */}
-          {(loc || address) && (
+          {activeKey && (loc || address) && (
             <div className="bg-white rounded-3xl shadow-sm ring-1 ring-line overflow-hidden flex flex-col">
               {/* Hero image */}
               <div className="relative h-44 w-full shrink-0">
