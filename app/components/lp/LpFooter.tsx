@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { Phone, MapPin } from 'lucide-react';
 import { useAttributedWaText } from '@/app/lib/useBranchWhatsApp';
-import { toWhatsAppNumber, toTelHref } from '@/app/lib/phone';
+import { toWhatsAppNumber, toTelHref, toDisplayPhone } from '@/app/lib/phone';
 
 interface LpFooterProps {
   phone?: string;
@@ -46,7 +46,7 @@ export default function LpFooter({ phone, whatsapp, city, branches, logoUrl }: L
             {phone && (
               <a href={toTelHref(phone)}
                 className="flex items-center gap-1.5 text-white/80 hover:text-white transition">
-                <Phone size={13} /> {phone}
+                <Phone size={13} /> {toDisplayPhone(phone)}
               </a>
             )}
             {waLink && (

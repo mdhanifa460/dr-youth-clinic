@@ -51,6 +51,17 @@ export function toTelHref(phone: string | undefined | null): string {
   return cleaned ? `tel:${cleaned}` : "";
 }
 
+// How a phone number reads on the page: an Indian mobile as "99944 49535"
+// (with or without +91/0 as saved). Landlines and toll-free numbers are
+// shown exactly as saved, since their grouping varies.
+export function toDisplayPhone(phone: string | undefined | null): string {
+  const raw = (phone || "").trim();
+  let d = raw.replace(/\D/g, "");
+  if (/^0[6-9]\d{9}$/.test(d)) d = d.slice(1);
+  else if (/^91[6-9]\d{9}$/.test(d)) d = d.slice(2);
+  return /^[6-9]\d{9}$/.test(d) ? `${d.slice(0, 5)} ${d.slice(5)}` : raw;
+}
+
 // Shared error copy — every form should show this exact message on an
 // invalid number, so the validation rule reads as one consistent product
 // decision rather than a different message per page.

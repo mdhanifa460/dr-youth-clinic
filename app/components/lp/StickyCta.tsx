@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Phone, CalendarCheck } from 'lucide-react';
 import { useAttributedWaText } from '@/app/lib/useBranchWhatsApp';
-import { toWhatsAppNumber, toTelHref } from '@/app/lib/phone';
+import { toWhatsAppNumber, toTelHref, toDisplayPhone } from '@/app/lib/phone';
 
 interface StickyCtaProps {
   phone?: string;
@@ -81,7 +81,7 @@ export default function StickyCta({ phone, whatsapp, ctaText = 'Book Consultatio
               href={toTelHref(phone)}
               data-track-source="lp_sticky_mobile"
               className="flex-1 flex flex-col items-center justify-center gap-0.5 py-3 bg-secondary text-white font-bold text-xs active:opacity-80 touch-manipulation"
-              aria-label={`Call ${phone}`}
+              aria-label={`Call ${toDisplayPhone(phone)}`}
             >
               <Phone size={18} aria-hidden="true" />
               <span>Call Now</span>
@@ -124,12 +124,12 @@ export default function StickyCta({ phone, whatsapp, ctaText = 'Book Consultatio
         {phone && (
           <a
             href={toTelHref(phone)}
-            aria-label={`Call ${phone}`}
+            aria-label={`Call ${toDisplayPhone(phone)}`}
             data-track-source="lp_sticky_desktop"
           >
             <div className="flex items-center gap-2 bg-secondary text-white font-bold text-sm px-4 py-3 rounded-l-2xl shadow-xl hover:bg-[#2a70b0] hover:-translate-x-1 transition-all duration-200">
               <Phone size={17} aria-hidden="true" />
-              <span className="whitespace-nowrap">{phone}</span>
+              <span className="whitespace-nowrap">{toDisplayPhone(phone)}</span>
             </div>
           </a>
         )}

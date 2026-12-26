@@ -1,4 +1,4 @@
-import { toTelHref } from '@/app/lib/phone';
+import { toTelHref, toDisplayPhone } from '@/app/lib/phone';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
@@ -128,7 +128,7 @@ function GenericBranchThankYou({
             {phone && (
               <div className="flex items-center gap-2.5 text-sm text-gray-700">
                 <Phone size={16} className="text-primary shrink-0" />
-                <span>{phone}</span>
+                <span>{toDisplayPhone(phone)}</span>
               </div>
             )}
           </div>

@@ -12,7 +12,7 @@ import { markdownToHtml } from '@/app/lib/blogMarkdown';
 import { trackBookingConversion, pushDataLayerEvent } from '@/app/lib/trackConversion';
 import { useBranchWhatsApp, useBranchPhone, toWaLink, useAttributedWaText } from '@/app/lib/useBranchWhatsApp';
 import { locations } from '@/app/data/locations';
-import { isValidIndianMobile, INVALID_MOBILE_MESSAGE, toTelHref } from '@/app/lib/phone';
+import { isValidIndianMobile, INVALID_MOBILE_MESSAGE, toTelHref, toDisplayPhone } from '@/app/lib/phone';
 import { useIdempotencyKey } from '@/app/lib/useIdempotencyKey';
 import { goToBookingSuccess } from '@/app/lib/bookingSuccessRedirect';
 
@@ -787,7 +787,7 @@ function SupportPanel({ onBack, accent, whatsapp, phone, sessionId }: { onBack: 
             <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center shrink-0"><Phone size={16} /></div>
             <div className="text-left min-w-0">
               <p className="text-sm font-bold text-primary">Call Us</p>
-              <p className="text-[11px] text-gray-500">{phone}</p>
+              <p className="text-[11px] text-gray-500">{toDisplayPhone(phone)}</p>
             </div>
             <ChevronRight size={14} className="ml-auto text-gray-300 shrink-0" />
           </a>

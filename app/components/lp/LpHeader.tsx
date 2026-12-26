@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Phone } from 'lucide-react';
 import { useAttributedWaText } from '@/app/lib/useBranchWhatsApp';
-import { toWhatsAppNumber, toTelHref } from '@/app/lib/phone';
+import { toWhatsAppNumber, toTelHref, toDisplayPhone } from '@/app/lib/phone';
 import { toHeaderLogo } from '@/app/lib/headerLogo';
 
 interface LpHeaderProps {
@@ -67,7 +67,7 @@ export default function LpHeader({ phone, whatsapp, ctaText = 'Book a Slot', log
               } hover:opacity-80`}
             >
               <Phone size={14} className="shrink-0" />
-              <span>{phone}</span>
+              <span>{toDisplayPhone(phone)}</span>
             </a>
           )}
 

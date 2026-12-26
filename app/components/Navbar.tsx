@@ -1,5 +1,5 @@
 "use client";
-import { toTelHref } from '@/app/lib/phone';
+import { toTelHref, toDisplayPhone } from '@/app/lib/phone';
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -754,7 +754,7 @@ export default function Navbar({ navItems: navItemsProp, megaMenu }: { navItems?
             </Link>
             {phone && (
               <a href={phoneHref} className="min-h-12 flex items-center justify-center gap-2 border border-gray-200 text-primary py-3 rounded-xl text-sm font-semibold">
-                <MdPhone size={15} /> {phone}
+                <MdPhone size={15} /> {toDisplayPhone(phone)}
               </a>
             )}
             <Link

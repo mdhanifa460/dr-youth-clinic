@@ -1,6 +1,6 @@
 'use client';
 
-import { toTelHref } from '@/app/lib/phone';
+import { toTelHref, toDisplayPhone } from '@/app/lib/phone';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { MdLocationOn, MdPhone, MdEmail } from 'react-icons/md';
@@ -97,7 +97,7 @@ export default function ContactInfo({
                   {locations[key]?.name ?? key}
                 </Link>
                 {c.phone && (
-                  <a href={toTelHref(c.phone)} className="text-white/60 hover:text-white transition">{c.phone}</a>
+                  <a href={toTelHref(c.phone)} className="text-white/60 hover:text-white transition">{toDisplayPhone(c.phone)}</a>
                 )}
               </span>
             </li>
@@ -120,7 +120,7 @@ export default function ContactInfo({
         <li>
           <a href={toTelHref(phone)} className="flex gap-2.5 text-white/60 text-sm hover:text-white transition">
             <MdPhone className="text-bronze shrink-0 mt-0.5" size={16} />
-            {phone}
+            {toDisplayPhone(phone)}
           </a>
         </li>
       )}

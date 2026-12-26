@@ -10,7 +10,7 @@ import { LocalBusinessSchema } from '@/app/components/SchemaMarkup';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cleanCredentialWording, scrubClaims } from '@/app/lib/patientClaims';
-import { toTelHref } from '@/app/lib/phone';
+import { toTelHref, toDisplayPhone } from '@/app/lib/phone';
 import { connectDB } from '@/app/lib/mongodb';
 import { LocationContent } from '@/app/models/LocationContent';
 import { getBranchAddresses } from '@/app/lib/branchAddresses';
@@ -354,7 +354,7 @@ export default async function LocationPage(props: { params: Promise<{ location: 
                 {telHref && (
                   <a href={telHref} className="flex gap-3 text-gray-700 text-sm hover:text-primary transition">
                     <Phone className="text-secondary shrink-0 mt-0.5" size={17} />
-                    {phone}
+                    {toDisplayPhone(phone)}
                   </a>
                 )}
 
