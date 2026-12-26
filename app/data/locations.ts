@@ -11,7 +11,7 @@ export type LocationType = {
 export const locations: Record<string, LocationType> = {
   chennai: {
     name: "Chennai",
-    address: "1st Floor, JP Anupam Tower, 126, D Block, Annanagar East, Chennai, Tamil Nadu 600102",
+    address: "1st Floor, JP Anupam Tower, No. 126, D Block, Anna Nagar East, Chennai, Tamil Nadu 600102",
     phone: "",
     map: "https://www.google.com/maps?q=JP+Anupam+Tower,Anna+Nagar+East,Chennai+600102&output=embed",
     description:
