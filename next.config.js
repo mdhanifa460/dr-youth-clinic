@@ -173,7 +173,10 @@ const nextConfig = {
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
-            ...(process.env.NODE_ENV === 'production' ? ['upgrade-insecure-requests'] : []),
+            // CI_HTTP_SERVER is set only by the GitHub build (ci.yml), whose tests open
+            // the production build on http://localhost. Safari's engine upgrades that
+            // too, so no script would load. Never set it on Vercel.
+            ...(process.env.NODE_ENV === 'production' && process.env.CI_HTTP_SERVER !== '1' ? ['upgrade-insecure-requests'] : []),
           ].join('; '),
         },
       ],

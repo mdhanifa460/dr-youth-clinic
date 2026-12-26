@@ -84,6 +84,7 @@ jobs:
         image: mongo:8
         ports: ['27017:27017']
     env:
+      CI_HTTP_SERVER: '1' # the test jobs serve this build without HTTPS; see next.config.js
       MONGODB_URI: mongodb://127.0.0.1:27017
       MONGODB_DB_NAME: clinicDB_dev
       NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
