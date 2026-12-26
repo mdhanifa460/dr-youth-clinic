@@ -14,7 +14,7 @@ export const HOMEPAGE_DEFAULTS: Record<string, SectionDefault> = {
     visible: true,
     data: {
       phone: '1800 890 9669',
-      email: 'info@dryouthclinic.com',
+      email: 'admin@dryouthclinics.com',
       badge: '9+ Years of Hair & Skin Care Across South India',
       socialLinks: [
         { platform: 'facebook', url: '#' },
@@ -486,7 +486,7 @@ export const HOMEPAGE_DEFAULTS: Record<string, SectionDefault> = {
       contact: {
         address: locations.chennai.address,
         phone: locations.chennai.phone,
-        email: 'info@dryouthclinic.com',
+        email: 'admin@dryouthclinics.com',
       },
       copyright: `© ${new Date().getFullYear()} DR Youth Clinic. All Rights Reserved.`,
       // Bottom-bar links (About Us, Plan My Journey, Privacy Policy, …) —

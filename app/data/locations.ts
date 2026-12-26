@@ -24,7 +24,7 @@ export const locations: Record<string, LocationType> = {
       "Skin Lightening",
     ],
     hours: [
-      { day: "Monday - Saturday", hours: "9:00 AM - 7:00 PM" },
+      { day: "Monday - Saturday", hours: "9:00 AM - 8:00 PM" },
       { day: "Sunday", hours: "Closed" },
     ],
   },
