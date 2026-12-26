@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import CompetitorIntelligence from '@/app/admin/intelligence/components/CompetitorIntelligence';
+import { todayInIndia } from '@/app/lib/competitors';
 
 const ours = ['chennai', 'bangalore', 'coimbatore', 'kochi'].map((branch) => ({
   branch, googleRating: null, reviewCount: null, prices: branch === 'chennai' ? [{ treatment: 'Laser', price: 2500 }] : [],
@@ -40,9 +41,18 @@ describe('CompetitorIntelligence', () => {
     fireEvent.change(await screen.findByLabelText('Treatment'), { target: { value: 'Laser' } });
     const row = within(screen.getByRole('table')).getAllByRole('row')[2];
     expect(row.textContent).toContain('From ₹8,000 for 2 sessions · ₹4,000 per session');
-    expect(row.textContent).toContain('We are lower');
+    expect(row.textContent).not.toMatch(/We are|Similar price/);
     expect(row.textContent).toContain('Checked on 5 Jan 2020');
     expect(row.textContent).toContain('Check again');
+  });
+
+  it('labels a recent price, but not a "from" price below ours', async () => {
+    const recent = { ...clinic.prices[0], sessions: 1, dateChecked: todayInIndia() };
+    show([{ ...clinic, prices: [{ ...recent, priceFrom: 8000 }] }, { ...clinic, _id: 'b', prices: [{ ...recent, priceFrom: 1000 }] }], true, 'chennai');
+    fireEvent.change(await screen.findByLabelText('Treatment'), { target: { value: 'Laser' } });
+    const rows = within(screen.getByRole('table')).getAllByRole('row');
+    expect(rows[2].textContent).toContain('We are lower');
+    expect(rows[3].textContent).not.toMatch(/We are|Similar price/);
   });
 
   it('filters by branch', async () => {
@@ -75,5 +85,31 @@ describe('CompetitorIntelligence', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save competitor' }));
     expect(screen.getByRole('alert').textContent).toBe('Name is required');
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    fireEvent.change(screen.getByLabelText('Name *'), { target: { value: 'A' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps Tab inside the form', async () => {
+    show([]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add competitor' }));
+    const first = screen.getByRole('button', { name: 'Close' });
+    const last = screen.getByRole('button', { name: 'Save competitor' });
+    last.focus();
+    fireEvent.keyDown(last, { key: 'Tab' });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(last);
+  });
+
+  it('keeps the typed changes and says so when someone else saved first', async () => {
+    const fetchMock = show([{ ...clinic, __v: 2 }]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Test Clinic A' }));
+    fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'mine' } });
+    fetchMock.mockResolvedValueOnce({ status: 409, json: async () => ({ success: false, message: 'Someone else saved' }) } as any);
+    fireEvent.click(screen.getByRole('button', { name: 'Save competitor' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Someone else saved');
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).__v).toBe(2);
+    expect((screen.getByLabelText('Notes') as HTMLTextAreaElement).value).toBe('mine');
+    expect(fetchMock).toHaveBeenCalledTimes(3); // the list was reloaded
   });
 });

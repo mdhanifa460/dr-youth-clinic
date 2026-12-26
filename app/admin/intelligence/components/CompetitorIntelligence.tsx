@@ -68,7 +68,8 @@ function CompetitorPrices({ competitor, treatment, ours }: { competitor: Competi
   return (
     <ul className="space-y-2">
       {prices.map((p, i) => {
-        const position = comparePrices(ours, perSession(p));
+        // An old price may have changed, so it gets "Check again" and no label.
+        const position = needsCheckAgain(p.dateChecked) ? null : comparePrices(ours, perSession(p));
         return (
           <li key={i} className="space-y-0.5">
             <p><PriceText price={p} /></p>
@@ -172,7 +173,7 @@ function CompetitorCard({ competitor: c, treatment, actions }: { competitor: Com
               <p className="font-semibold text-gray-800">{o.platform}{o.offer && `: ${o.offer}`}</p>
               {o.message && <p className="text-gray-600">{o.message}</p>}
               {o.callToAction && <p className="text-gray-500">Call to action: {o.callToAction}</p>}
-              <DateNote date={o.dateSeen} />
+              <DateNote date={o.dateSeen} prefix="Seen on" />
               <SafeLink href={o.adUrl}>View ad</SafeLink>
             </li>
           ))}
@@ -377,6 +378,7 @@ export default function CompetitorIntelligence({ data }: { data: any }) {
           treatments={treatmentOptions(ours, competitors ?? [])}
           onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); load(); }}
+          onConflict={load}
         />
       )}
     </div>

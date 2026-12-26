@@ -70,11 +70,11 @@ function initialForm(c: Competitor | null, defaultBranch: string): any {
   };
 }
 
-export default function CompetitorForm({ competitor, defaultBranch, treatments, onClose, onSaved }: {
-  competitor: Competitor | null; defaultBranch: string; treatments: string[]; onClose: () => void; onSaved: () => void;
+export default function CompetitorForm({ competitor, defaultBranch, treatments, onClose, onSaved, onConflict }: {
+  competitor: Competitor | null; defaultBranch: string; treatments: string[]; onClose: () => void; onSaved: () => void; onConflict: () => void;
 }) {
   const [initial] = useState(() => initialForm(competitor, defaultBranch));
-  const [form, setForm] = useState(initial);
+  const [form, setFormState] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const titleId = useId();
@@ -86,6 +86,7 @@ export default function CompetitorForm({ competitor, defaultBranch, treatments, 
     return () => opener?.focus?.();
   }, []);
 
+  const setForm = (change: (f: any) => any) => { setFormState(change); setError(''); };
   const set = (key: string) => (value: any) => setForm((f: any) => ({ ...f, [key]: value }));
   const setRow = (list: 'prices' | 'offers', i: number, key: string) => (value: any) =>
     setForm((f: any) => ({ ...f, [list]: f[list].map((r: any, n: number) => (n === i ? { ...r, [key]: value } : r)) }));
@@ -99,6 +100,18 @@ export default function CompetitorForm({ competitor, defaultBranch, treatments, 
     onClose();
   };
 
+  // Keeps Tab inside the dialog instead of moving to the page behind it.
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab' || !dialog.current) return;
+    const items = Array.from(dialog.current.querySelectorAll<HTMLElement>('*')).filter((el) => el.matches('button:not(:disabled), input, select, textarea'));
+    const first = items[0];
+    const last = items[items.length - 1];
+    const at = document.activeElement;
+    if (e.shiftKey && (at === first || at === dialog.current)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+  };
+
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = parseCompetitor(form);
@@ -109,9 +122,10 @@ export default function CompetitorForm({ competitor, defaultBranch, treatments, 
       const res = await fetch(competitor ? `/api/admin/competitors/${competitor._id}` : '/api/admin/competitors', {
         method: competitor ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify(competitor ? { ...parsed.data, __v: competitor.__v } : parsed.data),
       });
       const json = await res.json();
+      if (res.status === 409) onConflict(); // the list behind gets the newer version
       if (!json.success) throw new Error(json.message);
       onSaved();
     } catch (err: any) {
@@ -123,7 +137,7 @@ export default function CompetitorForm({ competitor, defaultBranch, treatments, 
   return (
     <div className="fixed inset-0 z-50 !m-0 flex items-end sm:items-center justify-center sm:p-4 bg-black/50">
       <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
-        onKeyDown={(e) => { if (e.key === 'Escape') close(); }}
+        onKeyDown={onKeyDown}
         className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col focus:outline-none">
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
           <h3 id={titleId} className="font-bold text-gray-800">{competitor ? `Edit ${competitor.name}` : 'Add competitor'}</h3>
@@ -150,7 +164,7 @@ export default function CompetitorForm({ competitor, defaultBranch, treatments, 
                   <TreatmentInput value={p.treatment} onChange={setRow('prices', i, 'treatment')} options={treatments} />
                   <FieldInput label="Sessions" type="number" value={p.sessions} onChange={setRow('prices', i, 'sessions')} placeholder="Needed to compare prices" />
                   <FieldInput label="Price from (₹) *" type="number" value={p.priceFrom} onChange={setRow('prices', i, 'priceFrom')} />
-                  <FieldInput label="Price to (₹)" type="number" value={p.priceTo} onChange={setRow('prices', i, 'priceTo')} />
+                  <FieldInput label="Price to (₹)" type="number" value={p.priceTo} onChange={setRow('prices', i, 'priceTo')} placeholder="Same as from, if it's a fixed price" />
                   <FieldInput label="Source link" type="url" value={p.sourceUrl} onChange={setRow('prices', i, 'sourceUrl')} placeholder="https://" />
                   <FieldInput label="Date checked *" type="date" value={p.dateChecked} onChange={setRow('prices', i, 'dateChecked')} />
                 </>

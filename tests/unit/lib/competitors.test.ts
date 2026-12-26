@@ -85,7 +85,7 @@ describe('60-day check', () => {
 describe('price comparison', () => {
   it('works out the price of one session', () => {
     expect(perSession(price)).toEqual({ from: 2000, to: 3000 });
-    expect(perSession({ sessions: 1, priceFrom: 900, priceTo: null })).toEqual({ from: 900, to: 900 });
+    expect(perSession({ sessions: 1, priceFrom: 900, priceTo: null })).toEqual({ from: 900, to: null });
     expect(perSession({ ...price, sessions: null })).toBeNull();
   });
 
@@ -96,6 +96,13 @@ describe('price comparison', () => {
     expect(comparePrices({ from: 3001, to: 3001 }, theirs)).toBe('higher');
     expect(comparePrices(null, theirs)).toBeNull();
     expect(comparePrices(theirs, null)).toBeNull();
+  });
+
+  it('never says we are higher than a "from" price, whose top is unknown', () => {
+    const open = { from: 2500, to: null };
+    expect(comparePrices({ from: 2000, to: 2000 }, open)).toBe('lower');
+    expect(comparePrices({ from: 2500, to: 2500 }, open)).toBeNull();
+    expect(comparePrices({ from: 3500, to: 3500 }, open)).toBeNull();
   });
 });
 
@@ -148,7 +155,11 @@ describe('insights', () => {
   it('compares rating, reviews and price from saved figures', () => {
     const out = buildInsights([us], [them({ googleRating: 4.8, reviewCount: 40, prices: [{ ...fresh, priceFrom: 8000, priceTo: null }] })], '', TODAY);
     expect(out.map((i) => i.title)).toEqual(['Chennai: rated 0.3 below the top competitor', 'Chennai: we have the most reviews', 'Chennai: Laser price compared']);
-    expect(out[2].detail).toBe('Our one-session price, ₹2,500, is lower than 1 of 1 competitor with a recent price.');
+    expect(out[2].detail).toBe('Our one-session price, ₹2,500, is lower than 1 of 1 competitor with a recent price we can compare.');
+  });
+
+  it('leaves a "from" price below ours out of the price insight', () => {
+    expect(buildInsights([us], [them({ prices: [{ ...fresh, sessions: 1, priceFrom: 1000, priceTo: null }] })], '', TODAY)).toEqual([]);
   });
 
   it('ignores archived clinics, other branches, old prices and prices without sessions', () => {

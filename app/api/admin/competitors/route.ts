@@ -19,7 +19,7 @@ export async function GET() {
     await connectDB();
     const [user, competitors, syncState, services] = await Promise.all([
       getAdminUser(),
-      (Competitor as any).find().select('-__v -createdAt -updatedAt').sort({ name: 1 }).lean(),
+      (Competitor as any).find().select('-createdAt -updatedAt').sort({ name: 1 }).lean(),
       (GoogleReviewSyncState as any).findOne({}).select('businessLocations').lean(),
       (Service as any).find({ status: 'active' }).select('name price currency location targetLocations').lean(),
     ]);

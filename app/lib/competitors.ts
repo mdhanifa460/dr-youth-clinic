@@ -31,6 +31,7 @@ export interface CompetitorOffer {
 
 export interface Competitor {
   _id: string;
+  __v?: number; // edit version, sent back when saving
   name: string;
   branch: CompetitorBranch;
   area: string;
@@ -163,11 +164,13 @@ export function parseCompetitor(body: unknown): { data: CompetitorInput; error?:
 export const treatmentKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
 
 export interface PriceRange { from: number; to: number }
+/** `to` is null for a "from" price: the highest price isn't known. */
+export interface OpenPriceRange { from: number; to: number | null }
 
 /** A competitor's price for one session, or null when sessions wasn't recorded. */
-export function perSession(p: Pick<CompetitorPrice, 'sessions' | 'priceFrom' | 'priceTo'>): PriceRange | null {
+export function perSession(p: Pick<CompetitorPrice, 'sessions' | 'priceFrom' | 'priceTo'>): OpenPriceRange | null {
   if (!p.sessions) return null;
-  return { from: p.priceFrom / p.sessions, to: (p.priceTo ?? p.priceFrom) / p.sessions };
+  return { from: p.priceFrom / p.sessions, to: p.priceTo === null ? null : p.priceTo / p.sessions };
 }
 
 export function ourPrice(ours: OurBranch | undefined, treatment: string): PriceRange | null {
@@ -177,10 +180,14 @@ export function ourPrice(ours: OurBranch | undefined, treatment: string): PriceR
 
 export type PricePosition = 'lower' | 'higher' | 'similar';
 
-/** Where our one-session price sits against theirs. Overlapping ranges are "similar". */
-export function comparePrices(ours: PriceRange | null, theirs: PriceRange | null): PricePosition | null {
+/**
+ * Where our one-session price sits against theirs. Overlapping ranges are
+ * "similar". Against a "from" price we can only be sure when we are lower.
+ */
+export function comparePrices(ours: PriceRange | null, theirs: OpenPriceRange | null): PricePosition | null {
   if (!ours || !theirs) return null;
   if (ours.to < theirs.from) return 'lower';
+  if (theirs.to === null) return null;
   if (ours.from > theirs.to) return 'higher';
   return 'similar';
 }
@@ -247,7 +254,7 @@ export interface CompetitorInsight { id: string; kind: 'rating' | 'reviews' | 'p
 
 const MAX_PRICE_INSIGHTS = 6;
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
-export const formatRange = (r: { from: number; to: number | null }) =>
+export const formatRange = (r: OpenPriceRange) =>
   r.to === null || Math.round(r.to) === Math.round(r.from) ? inr(r.from) : `${inr(r.from)}–${inr(r.to)}`;
 const label = (branch: string) => branch.charAt(0).toUpperCase() + branch.slice(1);
 const clinics = (n: number) => `${n} competitor${n === 1 ? '' : 's'}`;
@@ -312,7 +319,7 @@ export function buildInsights(
         insight: {
           id: `price-${us.branch}-${treatmentKey(name)}`, kind: 'price',
           title: `${place}: ${name} price compared`,
-          detail: `Our one-session price, ${formatRange(mine)}, is ${parts.join(', ')} of ${clinics(positions.length)} with a recent price.`,
+          detail: `Our one-session price, ${formatRange(mine)}, is ${parts.join(', ')} of ${clinics(positions.length)} with a recent price we can compare.`,
         },
       });
     }
