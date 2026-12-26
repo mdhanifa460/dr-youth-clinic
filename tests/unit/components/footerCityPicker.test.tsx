@@ -24,6 +24,12 @@ describe('FooterCityPicker', () => {
     expect(select().value).toBe('bangalore');
   });
 
+  it('with no branch known, asks the visitor to choose instead of claiming Chennai', () => {
+    render(<FooterCityPicker />);
+    expect(select().value).toBe('');
+    expect(screen.getByText('Choose your clinic')).toBeTruthy();
+  });
+
   it('picking a city saves it as the visitor\'s own choice and stays on the page', () => {
     document.cookie = 'preferred_location=bangalore; path=/';
     render(<FooterCityPicker />);

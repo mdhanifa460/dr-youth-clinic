@@ -3,8 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { locations } from '@/app/data/locations';
-import { useSiteConfig } from '@/app/components/SiteConfigContext';
-import { resolveFooterLocation, switchCityPath, CITY_SLUGS, LOCATION_COOKIE } from '@/app/lib/footerLinks';
+import { switchCityPath, CITY_SLUGS, LOCATION_COOKIE } from '@/app/lib/footerLinks';
 import { nearestClinic, saveBranch } from '@/app/lib/branchPreference';
 import { useLocationChangeVersion } from '@/app/lib/locationChange';
 
@@ -17,14 +16,20 @@ import { useLocationChangeVersion } from '@/app/lib/locationChange';
 export default function FooterCityPicker() {
   const pathname = usePathname() || '';
   const router = useRouter();
-  const { homepageBranch } = useSiteConfig();
-  const [city, setCity] = useState(() => resolveFooterLocation(pathname, '', homepageBranch));
+  // Empty until a branch is known (city page or saved choice): the footer then
+  // lists every clinic, so the picker mustn't claim one of them is "yours".
+  const known = (pathname: string, cookie: string) => {
+    const first = pathname.split('/')[1] || '';
+    if (CITY_SLUGS.includes(first)) return first;
+    return CITY_SLUGS.includes(cookie) ? cookie : '';
+  };
+  const [city, setCity] = useState(() => known(pathname, ''));
   const locationVersion = useLocationChangeVersion();
 
   useEffect(() => {
     const match = document.cookie.match(new RegExp(`(?:^|; )${LOCATION_COOKIE}=([^;]+)`));
-    setCity(resolveFooterLocation(pathname, match ? decodeURIComponent(match[1]) : '', homepageBranch));
-  }, [pathname, homepageBranch, locationVersion]);
+    setCity(known(pathname, match ? decodeURIComponent(match[1]) : ''));
+  }, [pathname, locationVersion]);
 
   const go = (key: string, source: 'manual' | 'gps') => {
     if (!CITY_SLUGS.includes(key)) return;
@@ -64,6 +69,7 @@ export default function FooterCityPicker() {
         onChange={(e) => choose(e.target.value)}
         className="w-full max-w-[200px] bg-white/10 text-white text-sm rounded-lg px-3 py-2 border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/40"
       >
+        {!city && <option value="" disabled className="text-gray-900">Choose your clinic</option>}
         {CITY_SLUGS.filter((k) => locations[k]).map((k) => (
           <option key={k} value={k} className="text-gray-900">{locations[k].name}</option>
         ))}
