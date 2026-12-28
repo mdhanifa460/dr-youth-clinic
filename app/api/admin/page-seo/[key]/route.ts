@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/app/lib/mongodb';
 import { PageSeo } from '@/app/models/PageSeo';
@@ -52,6 +53,9 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ key: stri
       },
       { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, runValidators: true }
     );
+    // Pages cache their SEO under this tag; without this an edit only showed
+    // after the cache ran out on its own, sometimes several visits later.
+    revalidateTag('page-seo');
 
     return NextResponse.json({ success: true, data: entry });
   } catch (error: any) {
