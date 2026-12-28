@@ -99,7 +99,8 @@ const StorySlideSchema = new Schema<IStorySlide>({
 const StorySchema = new Schema<IStory>({
   title:       { type: String, required: [true, 'Title is required'], trim: true },
   slug:        { type: String, lowercase: true, match: /^[a-z0-9-]+$/, unique: true, sparse: true, index: true },
-  previousSlugs: { type: [String], default: undefined, index: true },
+  // Not sent with pages (select: false): only the redirect lookup filters on it.
+  previousSlugs: { type: [String], default: undefined, index: true, select: false },
   description: { type: String, default: '' },
   coverImage:  { url: { type: String, default: '' }, publicId: { type: String, default: '' } },
   storyType:   { type: Schema.Types.ObjectId, ref: 'StoryType', required: true },

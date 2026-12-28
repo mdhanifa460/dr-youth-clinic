@@ -57,7 +57,7 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
     }
     // A renamed page keeps its old address as a permanent redirect.
     if (body.slug) {
-      const existing = await (Result as any).findById(params.id).select('slug previousSlugs').lean();
+      const existing = await (Result as any).findById(params.id).select('+previousSlugs').lean();
       body.previousSlugs = keepOldSlug(existing, body.slug);
     }
 

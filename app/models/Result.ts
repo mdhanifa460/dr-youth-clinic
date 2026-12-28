@@ -47,7 +47,8 @@ export interface IResult extends Document {
 const ResultSchema = new Schema<IResult>({
   title:       { type: String, required: [true, 'Title is required'], trim: true },
   slug:        { type: String, lowercase: true, match: /^[a-z0-9-]+$/, index: true, unique: true, sparse: true },
-  previousSlugs: { type: [String], default: undefined, index: true },
+  // Not sent with pages (select: false): only the redirect lookup filters on it.
+  previousSlugs: { type: [String], default: undefined, index: true, select: false },
   description: { type: String, default: '' },
   category:    { type: String, default: '', trim: true },
   before:      { url: { type: String, default: '' }, publicId: { type: String, default: '' } },
