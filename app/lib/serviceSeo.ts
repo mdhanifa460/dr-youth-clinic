@@ -63,6 +63,32 @@ export function getEffectiveSlug(svc: ServiceSeoShapeLike, city: string): string
   return svc.locationSeo?.find((l) => l.location === city)?.urlSlug || svc.urlSlug;
 }
 
+/**
+ * The old addresses to keep after a save: every slug the live page had
+ * before, minus any it still uses. Each one redirects to the current page
+ * (see findRenamedService), so a rename never breaks Google results or ads.
+ */
+export function nextPreviousSlugs(
+  existing: ServiceSeoShapeLike & { previousSlugs?: string[]; status?: string },
+  next: ServiceSeoShapeLike,
+): string[] {
+  const now = new Set(getServiceCities(next).map((c) => getEffectiveSlug(next, c)));
+  const before = existing.status === 'active'
+    ? getServiceCities(existing).map((c) => getEffectiveSlug(existing, c))
+    : [];
+  return Array.from(new Set([...(existing.previousSlugs || []), ...before]))
+    .filter((s) => s && !now.has(s));
+}
+
+/** The service at this city that used to live at `slug`, if any. */
+export function findRenamedService<T extends ServiceSeoShapeLike & { previousSlugs?: string[] }>(
+  candidates: T[],
+  city: string,
+  slug: string,
+): T | undefined {
+  return candidates.find((s) => isServiceAtCity(s, city) && s.previousSlugs?.includes(slug));
+}
+
 /** True if this service is shown at the given city at all. */
 export function isServiceAtCity(svc: ServiceLocationShapeLike, city: string): boolean {
   return getServiceCities(svc).includes(city);
@@ -93,6 +119,35 @@ export function flattenServiceToBranch(svc: any, city: string): any {
     locationSeo: hasLocal
       ? [{ location: city, isCustomized: true, localIntro: o.localIntro ?? '', localFaq: o.localFaq ?? [] }]
       : [],
+  };
+}
+
+/**
+ * An older shared service with its per-city title/description/slug copies
+ * folded into the service's own fields, keeping only each city's local
+ * intro/FAQ. The slug becomes the one the main branch actually used, so the
+ * page keeps its address; any other city's old slug redirects once saved
+ * (see nextPreviousSlugs). Title and description fall back to the main
+ * branch's copy only when the service's own field is empty.
+ */
+export function foldCityOverrides(svc: any): any {
+  const primary = getPrimaryCity(svc);
+  const main = primary ? svc.locationSeo?.find((l: ServiceLocationSeoLike) => l.location === primary) : undefined;
+  // Text naming one city can't be used at every branch.
+  const cityFree = (t?: string) => (t && !getServiceCities(svc).some((c) => t.toLowerCase().includes(c)) ? t : '');
+  return {
+    ...svc,
+    urlSlug: primary ? getEffectiveSlug(svc, primary) : svc.urlSlug,
+    metaTitle: svc.metaTitle || cityFree(main?.metaTitle),
+    metaDescription: svc.metaDescription || cityFree(main?.metaDescription),
+    locationSeo: (svc.locationSeo || [])
+      .filter((l: ServiceLocationSeoLike) => l.localIntro?.trim() || l.localFaq?.length)
+      .map((l: ServiceLocationSeoLike) => ({
+        location: l.location,
+        isCustomized: true,
+        localIntro: l.localIntro ?? '',
+        localFaq: l.localFaq ?? [],
+      })),
   };
 }
 

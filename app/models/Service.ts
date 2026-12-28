@@ -36,6 +36,9 @@ export interface IService extends Document {
   metaTitle: string;
   metaDescription: string;
   urlSlug: string;
+  // Addresses this page used to have. Each one permanently redirects to the
+  // current slug, so a renamed page keeps its Google results and ad links.
+  previousSlugs?: string[];
   keywords: string[];
   seoScore?: number;
   // Sparse per-city overrides of metaTitle/metaDescription/urlSlug — only
@@ -179,6 +182,7 @@ const ServiceSchema = new Schema<IService>(
       match: /^[a-z0-9-]+$/,
       index: true,
     },
+    previousSlugs: { type: [String], default: undefined },
     concerns: { type: [String], default: [] },
     keywords: [String],
     seoScore: {

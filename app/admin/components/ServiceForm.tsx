@@ -10,17 +10,15 @@ import SeoPreviewCard from "./SeoPreviewCard";
 import KeywordSuggestions from "./KeywordSuggestions";
 import MetaSuggestions from "./MetaSuggestions";
 import LocationSeoPanel from "./LocationSeoPanel";
-import { getServiceCities, flattenServiceToBranch, ALL_SERVICE_CITIES } from "@/app/lib/serviceSeo";
+import { getServiceCities, flattenServiceToBranch, foldCityOverrides, ALL_SERVICE_CITIES } from "@/app/lib/serviceSeo";
 import ContentBlockEditor from "./contentblocks/ContentBlockEditor";
 import LayoutEngineSectionBuilder from "./builder/LayoutEngineSectionBuilder";
 import SaveBar, { useUnsavedChanges } from "./SaveBar";
 import { plainTextToBlocks, blocksToPlainText } from "@/app/lib/contentBlocks/types";
 
+// A branch's own local text; title, description and URL are the service's.
 interface LocationSeoOverride {
   location: string;
-  metaTitle: string;
-  metaDescription: string;
-  urlSlug: string;
   isCustomized: boolean;
   localIntro?: string;
   localFaq?: { question: string; answer: string }[];
@@ -100,12 +98,13 @@ export default function ServiceForm({ initialData: savedService }: { initialData
   const [initialData] = useState<any>(() => {
     if (!savedService) return savedService;
     const cities = getServiceCities(savedService);
-    return cities.length === 1 ? flattenServiceToBranch(savedService, cities[0]) : savedService;
+    return cities.length === 1 ? flattenServiceToBranch(savedService, cities[0]) : foldCityOverrides(savedService);
   });
   // Older shared service, still shown at several branches.
   const isLegacyShared = !!initialData && getServiceCities(initialData).length > 1;
-  // Changing the slug of a live page would break its Google listing and ads.
-  const slugLocked = initialData?.status === "active";
+  // A live page's old address keeps working: it redirects to the new one.
+  const isLive = initialData?.status === "active";
+  const liveSlug = initialData?.urlSlug ?? "";
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -130,9 +129,6 @@ export default function ServiceForm({ initialData: savedService }: { initialData
           targetLocations: getServiceCities(initialData),
           locationSeo: (initialData.locationSeo ?? []).map((l: any) => ({
             location: l.location,
-            metaTitle: l.metaTitle ?? "",
-            metaDescription: l.metaDescription ?? "",
-            urlSlug: l.urlSlug ?? "",
             isCustomized: !!l.isCustomized,
             localIntro: l.localIntro ?? "",
             localFaq: (l.localFaq ?? []).map((f: any) => ({ question: f.question ?? "", answer: f.answer ?? "" })),
@@ -659,23 +655,19 @@ export default function ServiceForm({ initialData: savedService }: { initialData
           </div>
 
           <div className="bg-gray-50 rounded-xl px-4 py-3">
-            <p className="text-xs font-semibold text-gray-500 mb-1">URL slug for this {isMultiCity ? "service (shared default)" : "branch"}</p>
+            <p className="text-xs font-semibold text-gray-500 mb-1">URL slug{isMultiCity ? " (used at every branch)" : ""}</p>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs text-gray-400 font-mono">
                 dryouthclinics.com/{isMultiCity ? `{${form.targetLocations.join("|")}}` : (primaryLocation || "city")}/services/{categorySlug(form.category) || "category"}/
               </span>
-              {slugLocked || isMultiCity ? (
-                <span className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">{computedSlug || "service-name"}</span>
-              ) : (
-                <input
-                  type="text"
-                  aria-label="URL slug"
-                  value={form.urlSlug}
-                  onChange={(e) => updateForm({ urlSlug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
-                  placeholder={toSlug(form.name) || "service-name"}
-                  className="min-w-0 flex-1 text-xs font-mono font-semibold text-blue-700 bg-white px-2 py-1.5 rounded border border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              )}
+              <input
+                type="text"
+                aria-label="URL slug"
+                value={form.urlSlug}
+                onChange={(e) => updateForm({ urlSlug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
+                placeholder={toSlug(form.name) || "service-name"}
+                className="min-w-0 flex-1 text-xs font-mono font-semibold text-blue-700 bg-white px-2 py-1.5 rounded border border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
               {slugCheck.checking && <span className="text-xs text-gray-400">checking…</span>}
               {!slugCheck.checking && slugCheck.available === true && <span className="text-xs text-green-600 font-semibold">✓ Available</span>}
               {!slugCheck.checking && slugCheck.available === false && (
@@ -685,20 +677,19 @@ export default function ServiceForm({ initialData: savedService }: { initialData
               )}
             </div>
             <p className="text-xs text-gray-400 mt-1">
-              {slugLocked
-                ? "Fixed while the page is live, so Google results and ad links keep working."
-                : "The city is already part of the URL, so there is no need to repeat it here."}
+              The city is already part of the URL, so there is no need to repeat it here.
             </p>
+            {isLive && liveSlug && computedSlug && toSlug(computedSlug) !== liveSlug && (
+              <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">
+                The old address <span className="font-mono">…/{liveSlug}</span> will redirect to the new one, so Google results and old links keep working.
+                Update the final URL in any Google Ads that point to this page.
+              </p>
+            )}
           </div>
 
           <LocationSeoPanel
             needsLocalIntro={!!initialData?.copiedFrom}
             cities={form.targetLocations}
-            serviceName={form.name}
-            category={form.category}
-            sharedTitle={form.metaTitle}
-            sharedDescription={form.metaDescription}
-            sharedSlug={computedSlug}
             locationSeo={form.locationSeo}
             onChange={(next) => updateForm({ locationSeo: next })}
           />

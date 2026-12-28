@@ -7,7 +7,9 @@ import { Service, computeSeoScore } from '@/app/models/Service';
 import type { IService } from '@/app/models/Service';
 import { requirePermission } from '@/app/lib/adminAuth';
 import { removeChunk } from '@/app/lib/rag/KnowledgeBase';
-import { getServiceCities, getEffectiveSlug } from '@/app/lib/serviceSeo';
+import { getServiceCities, getEffectiveSlug, nextPreviousSlugs } from '@/app/lib/serviceSeo';
+
+const toSlug = (v: unknown) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 import { branchRuleError, getTakenSlugs, imagesOnlyUsedBy } from '@/app/lib/serviceBranches';
 
 export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -52,27 +54,32 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
     // save, so the schema-level setter for this isn't guaranteed to run here.
     if (body.painLevel === '') delete body.painLevel;
 
-    const existing = (await (Service as any).findById(params.id).select('location targetLocations urlSlug locationSeo status').lean()) as any;
+    const existing = (await (Service as any).findById(params.id).select('location targetLocations urlSlug previousSlugs locationSeo status').lean()) as any;
     if (!existing) return NextResponse.json({ success: false, message: 'Service not found' }, { status: 404 });
     if (body.location !== undefined || body.targetLocations !== undefined) {
       const branchError = branchRuleError({ ...existing, ...body }, existing);
       if (branchError) return NextResponse.json({ success: false, message: branchError }, { status: 400 });
     }
-    const cities = getServiceCities({ ...existing, ...body });
+    if (body.urlSlug !== undefined) body.urlSlug = toSlug(body.urlSlug) || existing.urlSlug;
+    const merged = { ...existing, ...body };
+    const cities = getServiceCities(merged);
     if (cities.length === 1) {
       body.location = cities[0];
       body.targetLocations = cities;
-      const oldSlug = getEffectiveSlug(existing, cities[0]);
-      const newSlug = getEffectiveSlug({ ...existing, ...body }, cities[0]);
-      const moved = !getServiceCities(existing).includes(cities[0]);
-      const goingLive = existing.status !== 'active' && body.status === 'active';
-      if ((newSlug !== oldSlug || moved || goingLive) && (await getTakenSlugs(cities, params.id)).has(newSlug)) {
+    }
+    const goingLive = existing.status !== 'active' && body.status === 'active';
+    for (const city of cities) {
+      const newSlug = getEffectiveSlug(merged, city);
+      const moved = !getServiceCities(existing).includes(city);
+      if ((newSlug !== getEffectiveSlug(existing, city) || moved || goingLive) && (await getTakenSlugs([city], params.id)).has(newSlug)) {
         return NextResponse.json(
-          { success: false, message: `The URL "${newSlug}" is already used by another ${cities[0]} service` },
+          { success: false, message: `The URL "${newSlug}" is already used by another ${city} service` },
           { status: 400 }
         );
       }
     }
+    // A renamed live page keeps its old address as a permanent redirect.
+    body.previousSlugs = nextPreviousSlugs(existing, merged);
 
     // Computed directly against the request body, not via a pre-hook — see
     // the removed-hook comment in Service.ts for why a findOneAndUpdate

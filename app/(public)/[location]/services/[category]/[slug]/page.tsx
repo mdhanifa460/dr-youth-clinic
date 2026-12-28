@@ -55,7 +55,7 @@ import { findChapterForService, HOW_IT_WORKS_PATH } from '@/app/data/treatmentsH
 import { getVisibleChapters, isHowItWorksEnabled } from '@/app/lib/howItWorksAccess';
 import RecoveryTimeline from '@/app/components/RecoveryTimeline';
 import ServiceStickyDesktopCta from '@/app/components/ServiceStickyDesktopCta';
-import { getServiceCities, getEffectiveSeo, getEffectiveSlug, getLocalContent, isCityPageIndexable } from '@/app/lib/serviceSeo';
+import { getServiceCities, getEffectiveSeo, getEffectiveSlug, getLocalContent, isCityPageIndexable, findRenamedService } from '@/app/lib/serviceSeo';
 import { getCachedCategories } from '@/app/lib/getCachedCategories';
 import { LocationContent } from '@/app/models/LocationContent';
 import CityClinicSection from '@/app/components/CityClinicSection';
@@ -113,6 +113,15 @@ async function getService(location: string, slug: string) {
   try {
     const candidates = await getServiceCandidates(location);
     return candidates.find((s) => getEffectiveSlug(s, location.toLowerCase()) === slug) ?? null;
+  } catch { return null; }
+}
+
+// A page renamed in Admin: its current address, so the old one can redirect.
+async function getRenamedServiceUrl(location: string, slug: string): Promise<string | null> {
+  try {
+    const city = location.toLowerCase();
+    const svc = findRenamedService(await getServiceCandidates(location), city, slug);
+    return svc ? `/${city}/services/${categorySlug(svc.category)}/${getEffectiveSlug(svc, city)}` : null;
   } catch { return null; }
 }
 
@@ -350,7 +359,11 @@ export default async function ServiceDetailPage(props: PageProps) {
   if (!catBySlug) notFound();
 
   const svc = await getService(params.location, params.slug);
-  if (!svc) notFound();
+  if (!svc) {
+    const renamedTo = await getRenamedServiceUrl(params.location, params.slug);
+    if (renamedTo) permanentRedirect(renamedTo);
+    notFound();
+  }
 
   // Refiled under another category: send the old URL to the new one.
   const ownCatSlug = categorySlug(svc.category);
