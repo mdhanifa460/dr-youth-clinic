@@ -121,11 +121,11 @@ export async function generateMetadata(): Promise<Metadata> {
   }
   return {
     title: { absolute: 'DR Youth Clinic – Advanced Skin & Aesthetic Care' },
-    description: 'Skin, hair and aesthetic treatments in Chennai, Bangalore, Coimbatore and Kochi.',
+    description: 'Skin, hair and aesthetic treatments in Chennai, Bengaluru, Coimbatore and Kochi.',
     alternates: { canonical: `${SITE_URL}/` },
     openGraph: {
       title: 'DR Youth Clinic – Advanced Skin & Aesthetic Care',
-      description: 'Skin, hair and aesthetic treatments in Chennai, Bangalore, Coimbatore and Kochi.',
+      description: 'Skin, hair and aesthetic treatments in Chennai, Bengaluru, Coimbatore and Kochi.',
       url: SITE_URL,
       siteName: 'DR Youth Clinic',
       type: 'website',
@@ -562,7 +562,7 @@ export default async function Home() {
     hero: {
       ...(sectionData['hero'] ?? {}),
       _doctorCount: liveDoctors.length,
-      _cityLine: 'Clinics in Chennai, Bangalore, Coimbatore and Kochi',
+      _cityLine: 'Clinics in Chennai, Bengaluru, Coimbatore and Kochi',
     },
     testimonials: { ...td, _reviews: initialReviews, _rotateMs: testimonialsRotateMs },
     locations: {

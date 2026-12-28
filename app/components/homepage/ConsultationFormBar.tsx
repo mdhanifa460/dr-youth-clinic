@@ -1,5 +1,6 @@
 'use client';
 
+import { canonicalizeLocation } from '@/app/lib/locationNormalize';
 import { useEffect, useRef, useState } from 'react';
 import { useLocationChangeVersion } from '@/app/lib/locationChange';
 import { useRouter } from 'next/navigation';
@@ -50,15 +51,17 @@ export default function ConsultationFormBar({ data }: { data: any }) {
     e.preventDefault();
     if (!name || !phone || !service || !city) return;
     if (!isValidIndianMobile(phone)) { setError(INVALID_MOBILE_MESSAGE); return; }
+    // The branch key (bangalore), not the shown name (Bengaluru).
+    const branchKey = canonicalizeLocation(city) || city.toLowerCase();
     setLoading(true); setError('');
     try {
       const res = await fetch('/api/booking', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Idempotency-Key': getIdempotencyKey({ name, phone, service, location: city.toLowerCase() }),
+          'Idempotency-Key': getIdempotencyKey({ name, phone, service, location: branchKey }),
         },
-        body: JSON.stringify({ name, phone, service, location: city.toLowerCase(), website }),
+        body: JSON.stringify({ name, phone, service, location: branchKey, website }),
       });
       const data = await res.json();
       if (data.success) {

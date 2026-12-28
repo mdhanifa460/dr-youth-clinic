@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Frequently Asked Questions | DR Youth Clinic',
     description:
-      'Answers to your questions about laser, hair and skin treatments in Chennai, Bangalore, Kochi and Coimbatore.',
+      'Answers to your questions about laser, hair and skin treatments in Chennai, Bengaluru, Kochi and Coimbatore.',
     url: `${SITE_URL}/faqs`,
     siteName: 'DR Youth Clinic',
     type: 'website',

@@ -14,7 +14,7 @@ const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
 };
 
 const CITY_LABEL: Record<string, string> = {
-  chennai: 'Chennai', bangalore: 'Bangalore',
+  chennai: 'Chennai', bangalore: 'Bengaluru',
   coimbatore: 'Coimbatore', kochi: 'Kochi',
 };
 

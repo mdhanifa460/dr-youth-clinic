@@ -108,7 +108,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const description = metaDescription(
     story.seoDescription, story.description,
     slideText ? `${story.title}: ${slideText}` : '',
-    `${story.title} explained in a short web story from DR Youth Clinic, with clinics in Chennai, Bangalore, Coimbatore and Kochi.`,
+    `${story.title} explained in a short web story from DR Youth Clinic, with clinics in Chennai, Bengaluru, Coimbatore and Kochi.`,
   );
   const image = story.coverImage?.url;
   return {

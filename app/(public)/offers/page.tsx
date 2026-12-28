@@ -27,7 +27,7 @@ export const revalidate = 3600; // every data read here is tag-revalidated on ad
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || '';
 export const metadata: Metadata = {
   title: 'Exclusive Offers & Packages',
-  description: 'Current offers on skin, hair and laser treatments at DR Youth Clinic in Chennai, Bangalore, Kochi and Coimbatore. Suitability is confirmed at consultation.',
+  description: 'Current offers on skin, hair and laser treatments at DR Youth Clinic in Chennai, Bengaluru, Kochi and Coimbatore. Suitability is confirmed at consultation.',
   alternates: { canonical: `${SITE_URL}/offers` },
 };
 

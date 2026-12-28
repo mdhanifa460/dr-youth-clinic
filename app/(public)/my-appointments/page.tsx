@@ -6,7 +6,7 @@ import { ChevronLeft, Calendar, Clock, MapPin, Stethoscope, CheckCircle, RotateC
 import { isValidIndianMobile, INVALID_MOBILE_MESSAGE } from '@/app/lib/phone';
 
 const LOCATION_LABELS: Record<string, string> = {
-  chennai: 'Chennai', bangalore: 'Bangalore', coimbatore: 'Coimbatore', kochi: 'Kochi', all: 'Any clinic',
+  chennai: 'Chennai', bangalore: 'Bengaluru', coimbatore: 'Coimbatore', kochi: 'Kochi', all: 'Any clinic',
 };
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {

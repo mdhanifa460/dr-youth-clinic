@@ -18,6 +18,8 @@ describe('canonicalizeLocation', () => {
 
   it('normalizes surrounding whitespace', () => {
     expect(canonicalizeLocation('  Bangalore  ')).toBe('bangalore');
+    expect(canonicalizeLocation('Bengaluru')).toBe('bangalore');
+    expect(canonicalizeLocation('bengaluru')).toBe('bangalore');
   });
 
   it('tolerates free-text variants that contain a real branch slug', () => {

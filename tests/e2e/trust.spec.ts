@@ -45,7 +45,7 @@ test('no location prompt on page load', async ({ page }) => {
 test('city schema carries the hours shown for that branch', async ({ page }) => {
   await page.goto('/bangalore');
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
-  const clinic = blocks.map((b) => JSON.parse(b)).find((b) => b.name === 'DR Youth Clinic - Bangalore');
+  const clinic = blocks.map((b) => JSON.parse(b)).find((b) => b.name === 'DR Youth Clinic - Bengaluru');
   expect(clinic.address.addressRegion).toBe('Karnataka');
   expect(clinic.openingHoursSpecification[0].opens).toBe('10:00');
   expect(clinic.aggregateRating).toBeUndefined();

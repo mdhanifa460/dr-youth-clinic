@@ -24,7 +24,7 @@ const SERVICES = [
 
 const LOCATIONS = [
   { id: 'Chennai', key: 'chennai', label: 'Chennai' },
-  { id: 'Bangalore', key: 'bangalore', label: 'Bangalore' },
+  { id: 'Bangalore', key: 'bangalore', label: 'Bengaluru' },
   { id: 'Kochi', key: 'kochi', label: 'Kochi' },
   { id: 'Coimbatore', key: 'coimbatore', label: 'Coimbatore' },
 ];
@@ -382,7 +382,7 @@ export default function ConsultationForm({ step, setStep }: { step: number; setS
             <div className="rounded-xl bg-sand p-4 text-sm">
               <p className="mb-2 font-semibold text-primary">Your request</p>
               <p className="text-text-secondary">
-                {SERVICES.find((s) => s.id === form.service)?.label} at {form.location}, {form.date} at {form.time}
+                {SERVICES.find((s) => s.id === form.service)?.label} at {LOCATIONS.find((l) => l.id === form.location)?.label ?? form.location}, {form.date} at {form.time}
                 {promoStatus === 'valid' ? ` (${promoCode}, ${promoDiscount}% off)` : ''}
               </p>
             </div>

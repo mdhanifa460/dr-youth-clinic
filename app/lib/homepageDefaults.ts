@@ -124,7 +124,7 @@ export const HOMEPAGE_DEFAULTS: Record<string, SectionDefault> = {
         'Acne Treatment',
         'Scar Treatment',
       ],
-      cities: ['Chennai', 'Bangalore', 'Coimbatore', 'Kochi'],
+      cities: ['Chennai', 'Bengaluru', 'Coimbatore', 'Kochi'],
       ctaText: 'Book Your Consultation',
     },
   },

@@ -13,7 +13,7 @@ import { BLOG_CATEGORIES, CATEGORY_COLOR } from '@/app/lib/blogCategories';
 import { useScrollOnChange } from '@/app/lib/useScrollOnChange';
 import { ALL_BLOG_CITIES } from '@/app/lib/blogSeo';
 
-const CITY_LABEL: Record<string, string> = { chennai: 'Chennai', bangalore: 'Bangalore', coimbatore: 'Coimbatore', kochi: 'Kochi' };
+const CITY_LABEL: Record<string, string> = { chennai: 'Chennai', bangalore: 'Bengaluru', coimbatore: 'Coimbatore', kochi: 'Kochi' };
 
 interface Post {
   _id: string;

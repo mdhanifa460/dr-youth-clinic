@@ -103,7 +103,7 @@ const DEFAULT_PRIVACY_SECTIONS: ILegalSection[] = [
     id: 'contact', icon: '✉️', title: 'Contact Us',
     bodyHtml:
       '<p>For any questions, concerns or requests regarding this Privacy Policy or your personal data, please contact our privacy team using the email below.</p>' +
-      '<p><strong>Clinics:</strong> Chennai · Bangalore · Kochi · Coimbatore</p>' +
+      '<p><strong>Clinics:</strong> Chennai · Bengaluru · Kochi · Coimbatore</p>' +
       '<p><em>DR Youth Clinic reserves the right to update this policy periodically. Material changes will be notified via our website.</em></p>',
   },
 ];

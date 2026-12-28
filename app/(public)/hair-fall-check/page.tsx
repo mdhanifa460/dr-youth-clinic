@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { skinQuizFree } = await getSiteConfig();
   const title = "Hair Fall Check – 1-Minute Online Hair Loss Check";
   const description = metaDescription(
-    `Losing more hair than usual? Take DR Youth Clinic's ${skinQuizFree ? "free " : ""}1-minute hair fall check to see how concerning it looks and what may be adding to it, then talk to a doctor in Chennai, Bangalore, Coimbatore or Kochi.`
+    `Losing more hair than usual? Take DR Youth Clinic's ${skinQuizFree ? "free " : ""}1-minute hair fall check to see how concerning it looks and what may be adding to it, then talk to a doctor in Chennai, Bengaluru, Coimbatore or Kochi.`
   );
   return {
     title: pageTitle(title),

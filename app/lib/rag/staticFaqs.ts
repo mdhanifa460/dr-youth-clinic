@@ -26,7 +26,7 @@ export const STATIC_FAQS: { category: string; icon: string; items: { question: s
       {
         question: 'Which cities do you have clinics in?',
         answer:
-          'We have flagship clinics in Chennai, Bangalore, Kochi, and Coimbatore — all maintaining the same high standard of care and equipment.',
+          'We have flagship clinics in Chennai, Bengaluru, Kochi, and Coimbatore — all maintaining the same high standard of care and equipment.',
       },
     ],
   },

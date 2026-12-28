@@ -8,7 +8,7 @@ import { CLINIC_YEARS } from '@/app/lib/patientClaims';
 // live in Admin (Services, Offers, Locations). SEO title, description and
 // keyword tools don't use this file, so search listings are unaffected.
 const CLINIC = `About the clinic:
-- DR Youth Clinic is a skin, hair and laser clinic with branches in Chennai, Bangalore, Coimbatore and Kochi, and ${CLINIC_YEARS} years of experience.
+- DR Youth Clinic is a skin, hair and laser clinic with branches in Chennai, Bengaluru, Coimbatore and Kochi, and ${CLINIC_YEARS} years of experience.
 - A doctor assesses each patient first and recommends a treatment only if it suits them. The cost is explained before treatment starts.`;
 
 const HAIR = `Hair patients:

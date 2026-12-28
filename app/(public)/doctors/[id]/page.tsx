@@ -24,7 +24,7 @@ import { pageTitle, metaDescription } from '@/app/lib/seoText';
 export const revalidate = 3600; // every data read here is tag-revalidated on admin save — see app/lib/cacheConfig.ts
 
 const LOCATION_LABELS: Record<string, string> = {
-  chennai: 'Chennai', bangalore: 'Bangalore', coimbatore: 'Coimbatore', kochi: 'Kochi', all: 'All Clinics',
+  chennai: 'Chennai', bangalore: 'Bengaluru', coimbatore: 'Coimbatore', kochi: 'Kochi', all: 'All Clinics',
 };
 
 const getCachedPageContent = unstable_cache(

@@ -8,14 +8,14 @@ import { MapPin, Award, Calendar, ChevronRight } from 'lucide-react';
 import { useScrollOnChange } from '@/app/lib/useScrollOnChange';
 
 const LOCATION_LABELS: Record<string, string> = {
-  all: 'All Clinics', chennai: 'Chennai', bangalore: 'Bangalore',
+  all: 'All Clinics', chennai: 'Chennai', bangalore: 'Bengaluru',
   coimbatore: 'Coimbatore', kochi: 'Kochi',
 };
 
 const FILTER_TABS = [
   { value: '', label: 'All Doctors' },
   { value: 'chennai', label: 'Chennai' },
-  { value: 'bangalore', label: 'Bangalore' },
+  { value: 'bangalore', label: 'Bengaluru' },
   { value: 'coimbatore', label: 'Coimbatore' },
   { value: 'kochi', label: 'Kochi' },
 ];

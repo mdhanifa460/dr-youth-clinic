@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s | DR Youth Clinic",
   },
   description:
-    "Skin, hair and laser treatments at DR Youth Clinic in Chennai, Bangalore, Coimbatore and Kochi. Book a consultation with our doctors.",
+    "Skin, hair and laser treatments at DR Youth Clinic in Chennai, Bengaluru, Coimbatore and Kochi. Book a consultation with our doctors.",
   applicationName: "DR Youth Clinic",
   robots: { index: true, follow: true, nocache: false },
   openGraph: {

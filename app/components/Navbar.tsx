@@ -50,8 +50,14 @@ interface MegaConcern {
   services: { name: string; slug: string; category: string }[];
 }
 
-const CITIES = ["Chennai", "Bangalore", "Coimbatore", "Kochi"];
-const CITY_SLUGS = CITIES.map((c) => c.toLowerCase());
+// Shown name and URL slug: Bengaluru keeps its /bangalore address.
+const CITIES = [
+  { name: "Chennai", slug: "chennai" },
+  { name: "Bengaluru", slug: "bangalore" },
+  { name: "Coimbatore", slug: "coimbatore" },
+  { name: "Kochi", slug: "kochi" },
+];
+const CITY_SLUGS = CITIES.map((c) => c.slug);
 
 // Matches the previous hardcoded navItems exactly — used only if Settings →
 // Navigation has no items yet (e.g. a fresh install before the admin saves
@@ -316,16 +322,16 @@ export default function Navbar({ navItems: navItemsProp, megaMenu }: { navItems?
                     >
                       {CITIES.map((city) => (
                         <Link
-                          key={city}
-                          href={`/${city.toLowerCase()}`}
+                          key={city.slug}
+                          href={`/${city.slug}`}
                           onClick={() => setOpenDropdown(null)}
                           className={`block px-4 py-2 text-sm font-medium transition ${
-                            currentLocation === city.toLowerCase()
+                            currentLocation === city.slug
                               ? "bg-canvas text-primary font-bold"
                               : "text-gray-700 hover:bg-canvas hover:text-primary"
                           }`}
                         >
-                          {city}
+                          {city.name}
                         </Link>
                       ))}
                     </div>
@@ -576,16 +582,16 @@ export default function Navbar({ navItems: navItemsProp, megaMenu }: { navItems?
                   <p className="text-xs font-bold text-gray-500 uppercase tracking-widest px-3 mb-1">{item.label}</p>
                   {CITIES.map((city) => (
                     <Link
-                      key={city}
-                      href={`/${city.toLowerCase()}`}
+                      key={city.slug}
+                      href={`/${city.slug}`}
                       onClick={() => setMobileOpen(false)}
                       className={`min-h-11 flex items-center gap-2 text-sm font-medium py-2 px-3 rounded-xl transition ${
-                        currentLocation === city.toLowerCase()
+                        currentLocation === city.slug
                           ? "bg-canvas text-primary font-bold"
                           : "text-gray-600 hover:text-primary hover:bg-canvas"
                       }`}
                     >
-                      {city}
+                      {city.name}
                     </Link>
                   ))}
                 </div>

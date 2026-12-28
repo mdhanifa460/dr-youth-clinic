@@ -13,7 +13,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '');
 function buildLlmsTxt(): string {
   return `# DR Youth Clinic
 
-> Multi-location skin, hair and aesthetic treatment clinic in India, offering skin, hair, and laser treatments across Chennai, Bangalore, Coimbatore, and Kochi.
+> Multi-location skin, hair and aesthetic treatment clinic in India, offering skin, hair, and laser treatments across Chennai, Bengaluru, Coimbatore, and Kochi.
 
 DR Youth Clinic provides consultations and treatments for skin, hair and laser-based aesthetic procedures, delivered by qualified doctors across four clinic locations. Content below is grouped by what's most useful to cite.
 
@@ -25,7 +25,7 @@ DR Youth Clinic provides consultations and treatments for skin, hair and laser-b
 
 ## Locations
 - [Chennai](${SITE_URL}/chennai)
-- [Bangalore](${SITE_URL}/bangalore)
+- [Bengaluru](${SITE_URL}/bangalore)
 - [Coimbatore](${SITE_URL}/coimbatore)
 - [Kochi](${SITE_URL}/kochi)
 

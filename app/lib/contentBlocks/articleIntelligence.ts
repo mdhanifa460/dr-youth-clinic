@@ -27,7 +27,8 @@ export interface ArticlePostLike {
   category?: string;
 }
 
-const CITY_NAMES = Object.values(locations).map((l) => l.name.toLowerCase());
+// "Bangalore" is still how many people write it, so it counts as naming the city.
+const CITY_NAMES = [...Object.values(locations).map((l) => l.name.toLowerCase()), 'bangalore'];
 
 export function computeArticleIntelligence(post: ArticlePostLike): ArticleIntelligenceResult {
   const blocks = (post.bodyBlocks || []).filter((b) => b.visible);

@@ -16,7 +16,7 @@ export const revalidate = 300;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || '';
 export const metadata: Metadata = {
   title: 'Our Expert Doctors',
-  description: 'Meet the doctors at DR Youth Clinic, with their qualifications and clinics across Chennai, Bangalore, Coimbatore and Kochi.',
+  description: 'Meet the doctors at DR Youth Clinic, with their qualifications and clinics across Chennai, Bengaluru, Coimbatore and Kochi.',
   alternates: { canonical: `${SITE_URL}/doctors` },
 };
 

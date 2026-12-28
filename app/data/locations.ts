@@ -29,12 +29,12 @@ export const locations: Record<string, LocationType> = {
     ],
   },
   bangalore: {
-    name: "Bangalore",
+    name: "Bengaluru",
     address: "1st Floor, Ave Maria 305, Nehru Road 3rd Block, HRBR Layout, Kammanahalli, Kalyan Nagar, Bengaluru, Karnataka 560084",
     phone: "",
     map: "https://www.google.com/maps?q=Nehru+Road,HRBR+Layout,Kalyan+Nagar,Bengaluru+560084&output=embed",
     description:
-      "Our Bangalore clinic on Nehru Road, HRBR Layout, near Kammanahalli and Kalyan Nagar, offers skin, hair and laser treatments.",
+      "Our Bengaluru clinic on Nehru Road, HRBR Layout, near Kammanahalli and Kalyan Nagar, offers skin, hair and laser treatments.",
     specialties: [
       "PRP Therapy",
       "Chemical Peels",
@@ -68,7 +68,7 @@ export const locations: Record<string, LocationType> = {
   },
   kochi: {
     name: "Kochi",
-    address: "3rd Floor, Gentleman Trade Centre, Mahakavi Vailoppilli Rd, Ponnurunni, Vyttila, Kochi, Ernakulam, Kerala 682019",
+    address: "3rd Floor, Gentleman Trade Centre, Mahakavi Vailoppilli Road, Ponnurunni, Vyttila, Kochi, Ernakulam, Kerala 682019",
     phone: "",
     map: "https://www.google.com/maps?q=Gentleman+Trade+Centre,Vyttila,Kochi+682019&output=embed",
     description:

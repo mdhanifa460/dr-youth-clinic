@@ -5,7 +5,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || '';
 export const metadata: Metadata = {
   title: "Book Appointment",
   description:
-    "Request a consultation at DR Youth Clinic in Chennai, Bangalore, Coimbatore or Kochi. Our team will contact you to confirm the time.",
+    "Request a consultation at DR Youth Clinic in Chennai, Bengaluru, Coimbatore or Kochi. Our team will contact you to confirm the time.",
   alternates: {
     canonical: `${SITE_URL}/book`,
   },

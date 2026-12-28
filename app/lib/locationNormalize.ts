@@ -23,6 +23,8 @@ export function canonicalizeLocation(raw?: unknown): string | null {
   const v = raw.trim().toLowerCase();
   if (!v) return null;
   if (BRANCH_SLUGS.includes(v)) return v;
+  // The city's own name: shown to visitors as Bengaluru, keyed as bangalore.
+  if (v.includes('bengaluru')) return 'bangalore';
   // Tolerate minor free-text variants, e.g. "Chennai Clinic" or "chennai-anna-nagar".
   const match = BRANCH_SLUGS.find(slug => v.includes(slug));
   return match || null;

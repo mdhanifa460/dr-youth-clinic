@@ -11,7 +11,7 @@ export const testimonials = [
   {
     id: 2,
     name: "Rahul K",
-    location: "Bangalore",
+    location: "Bengaluru",
     rating: 5,
     review:
       "Hair transplant results are natural and exceeded expectations. Highly recommended!",

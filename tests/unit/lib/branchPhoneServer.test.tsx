@@ -47,7 +47,7 @@ describe('footer contact with no known branch', () => {
   };
   it('lists every clinic, not just Chennai', () => {
     const out = footer('/');
-    for (const city of ['Chennai', 'Bangalore', 'Coimbatore', 'Kochi']) expect(out).toContain(city);
+    for (const city of ['Chennai', 'Bengaluru', 'Coimbatore', 'Kochi']) expect(out).toContain(city);
     expect(out).toContain('tel:+919037731351');
     expect(out).toContain('tel:+916383702257');
     expect(out).not.toContain('Anna Nagar');
