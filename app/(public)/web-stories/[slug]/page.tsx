@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { connectDB } from '@/app/lib/mongodb';
 import { Story } from '@/app/models/Story';
 import { Doctor } from '@/app/models/Doctor';
@@ -128,7 +128,12 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
 export default async function StoryDetailPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
   const story = await getStory(params.slug);
-  if (!story) notFound();
+  if (!story) {
+    // Renamed in Admin: send the old address to the current one.
+    const renamed = await (Story as any).findOne({ previousSlugs: params.slug, status: 'published' }).select('slug').lean().catch(() => null);
+    if (renamed?.slug) permanentRedirect(`/web-stories/${renamed.slug}`);
+    notFound();
+  }
 
   const [related, entities, siteConfig] = await Promise.all([
     getRelatedStories(story._id, story.storyType?._id),

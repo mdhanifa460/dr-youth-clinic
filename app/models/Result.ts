@@ -8,6 +8,8 @@ const VALID_BRANCHES = ['all', 'chennai', 'bangalore', 'coimbatore', 'kochi'];
 export interface IResult extends Document {
   title: string;
   slug: string;
+  // Old addresses; each permanently redirects to the current slug.
+  previousSlugs?: string[];
   description: string;
   category: string;
   // Single representative pair — kept as-is (existing shape) since the
@@ -45,6 +47,7 @@ export interface IResult extends Document {
 const ResultSchema = new Schema<IResult>({
   title:       { type: String, required: [true, 'Title is required'], trim: true },
   slug:        { type: String, lowercase: true, match: /^[a-z0-9-]+$/, index: true, unique: true, sparse: true },
+  previousSlugs: { type: [String], default: undefined, index: true },
   description: { type: String, default: '' },
   category:    { type: String, default: '', trim: true },
   before:      { url: { type: String, default: '' }, publicId: { type: String, default: '' } },

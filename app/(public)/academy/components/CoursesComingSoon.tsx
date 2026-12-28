@@ -8,7 +8,7 @@ import { useBranchWhatsApp, toWaLink } from '@/app/lib/useBranchWhatsApp';
 // course names/fees/dates — same honest-teaser pattern as
 // app/(public)/offers/components/OfferComingSoonSection.tsx.
 const TEASERS = [
-  { icon: '💉', title: 'Botox & Fillers', copy: 'Hands-on certification in injectable aesthetics — ask us for the syllabus.' },
+  { icon: '💉', title: 'Anti-Wrinkle Injections & Fillers', copy: 'Hands-on certification in injectable aesthetics — ask us for the syllabus.' },
   { icon: '⚡', title: 'Laser & Energy Devices', copy: 'Device-specific training for practitioners — batches announced soon.' },
   { icon: '🧬', title: 'Hair Restoration', copy: 'Certification in modern hair restoration techniques — coming soon.' },
   { icon: '💆', title: 'PRP & Regenerative Aesthetics', copy: 'Regenerative treatment certification for clinicians — stay tuned.' },

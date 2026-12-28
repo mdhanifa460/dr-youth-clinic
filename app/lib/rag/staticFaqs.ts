@@ -11,7 +11,7 @@ export const STATIC_FAQS: { category: string; icon: string; items: { question: s
       {
         question: 'What treatments does DR Youth Clinic offer?',
         answer:
-          'We offer a full range of skin, hair and aesthetic treatments including skin rejuvenation, acne and scar treatments, anti-ageing procedures, laser hair removal, hair loss treatments (PRP, GFC, hair transplant), chemical peels, HydraFacial, Botox, fillers, and more. Your doctor will advise which options suit you.',
+          'We offer a full range of skin, hair and aesthetic treatments including skin rejuvenation, acne and scar treatments, anti-ageing procedures, laser hair removal, hair loss treatments (PRP, GFC, hair transplant), chemical peels, HydraFacial, anti-wrinkle injections, fillers, and more. Your doctor will advise which options suit you.',
       },
       {
         question: 'Do you offer a free consultation?',
@@ -171,7 +171,7 @@ export const STATIC_FAQS: { category: string; icon: string; items: { question: s
       {
         question: 'How long do results last?',
         answer:
-          'Results depend on the treatment and individual factors. Laser hair removal results are permanent after completion. Skin treatments like HydraFacial last 4-6 weeks. Anti-ageing treatments (Botox, fillers) last 6-18 months. Hair loss treatments benefit from maintenance sessions.',
+          'Results depend on the treatment and individual factors. Laser hair removal results are permanent after completion. Skin treatments like HydraFacial last 4-6 weeks. Anti-ageing treatments (anti-wrinkle injections, fillers) last 6-18 months. Hair loss treatments benefit from maintenance sessions.',
       },
       {
         question: 'Are there any side effects?',

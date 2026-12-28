@@ -37,6 +37,8 @@ export interface IStorySlide {
 export interface IStory extends Document {
   title: string;
   slug: string;
+  // Old addresses; each permanently redirects to the current slug.
+  previousSlugs?: string[];
   description: string;
   coverImage: { url: string; publicId: string };
   storyType: mongoose.Types.ObjectId;
@@ -97,6 +99,7 @@ const StorySlideSchema = new Schema<IStorySlide>({
 const StorySchema = new Schema<IStory>({
   title:       { type: String, required: [true, 'Title is required'], trim: true },
   slug:        { type: String, lowercase: true, match: /^[a-z0-9-]+$/, unique: true, sparse: true, index: true },
+  previousSlugs: { type: [String], default: undefined, index: true },
   description: { type: String, default: '' },
   coverImage:  { url: { type: String, default: '' }, publicId: { type: String, default: '' } },
   storyType:   { type: Schema.Types.ObjectId, ref: 'StoryType', required: true },

@@ -76,7 +76,7 @@ export const locations: Record<string, LocationType> = {
     specialties: [
       "Skin Rejuvenation",
       "Thread Lifting",
-      "Botox Treatment",
+      "Anti-Wrinkle Treatment",
       "Tattoo Removal",
       "Scar Treatment",
     ],

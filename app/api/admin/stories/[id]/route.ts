@@ -6,6 +6,7 @@ import { Story } from '@/app/models/Story';
 import '@/app/models/StoryType';
 import { requirePermission } from '@/app/lib/adminAuth';
 import { revalidateTag } from 'next/cache';
+import { keepOldSlug } from '@/app/lib/previousSlugs';
 
 function slugify(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -43,6 +44,12 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
         counter++;
       }
       body.slug = slug;
+    }
+    // A renamed page keeps its old address as a permanent redirect.
+    delete body.previousSlugs;
+    if (body.slug) {
+      const existing = await (Story as any).findById(params.id).select('slug previousSlugs').lean();
+      body.previousSlugs = keepOldSlug(existing, body.slug);
     }
     const story = await (Story as any).findByIdAndUpdate(params.id, body, { returnDocument: 'after', runValidators: true });
     if (!story) return NextResponse.json({ success: false, message: 'Not found' }, { status: 404 });

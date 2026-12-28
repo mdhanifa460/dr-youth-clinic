@@ -1,7 +1,7 @@
 import { categorySlug } from '@/app/lib/serviceCategories';
 import { cache } from 'react';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getSiteConfig } from '@/app/lib/siteConfig';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -115,7 +115,12 @@ export default async function ResultDetailPage(props: { params: Promise<{ slug: 
   const params = await props.params;
   if (!(await getSiteConfig()).showBeforeAfterOnPublic) notFound();
   const result = await getResult(params.slug);
-  if (!result) notFound();
+  if (!result) {
+    // Renamed in Admin: send the old address to the current one.
+    const renamed = await (Result as any).findOne({ previousSlugs: params.slug, ...PUBLISHED_RESULT }).select('slug').lean().catch(() => null);
+    if (renamed?.slug) permanentRedirect(`/results/${renamed.slug}`);
+    notFound();
+  }
 
   const [related, relatedServices, siteConfig] = await Promise.all([
     getRelatedResults(result._id, result.category),

@@ -7,6 +7,7 @@ import '@/app/models/Service';
 import '@/app/models/Doctor';
 import { requirePermission } from '@/app/lib/adminAuth';
 import { revalidateTag } from 'next/cache';
+import { keepOldSlug } from '@/app/lib/previousSlugs';
 
 function slugify(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -39,6 +40,7 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
     if (!body.doctor) body.doctor = null;
     if (!body.branch) body.branch = null;
     if (typeof body.category === 'string') body.category = body.category.trim();
+    delete body.previousSlugs;
 
     // findByIdAndUpdate bypasses the 'save' hook that auto-generates a slug
     // on create — regenerate here too when the admin clears it, or editing
@@ -52,6 +54,11 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
         counter++;
       }
       body.slug = slug;
+    }
+    // A renamed page keeps its old address as a permanent redirect.
+    if (body.slug) {
+      const existing = await (Result as any).findById(params.id).select('slug previousSlugs').lean();
+      body.previousSlugs = keepOldSlug(existing, body.slug);
     }
 
     const result = await (Result as any).findByIdAndUpdate(params.id, body, { returnDocument: 'after', runValidators: true });
