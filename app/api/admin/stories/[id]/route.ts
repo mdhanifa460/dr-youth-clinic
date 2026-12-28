@@ -5,7 +5,7 @@ import { Story } from '@/app/models/Story';
 // app/api/admin/results/route.ts for why this import can't be dropped.
 import '@/app/models/StoryType';
 import { requirePermission } from '@/app/lib/adminAuth';
-import { revalidateTag } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { keepOldSlug } from '@/app/lib/previousSlugs';
 
 function slugify(s: string) {
@@ -54,6 +54,8 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
     const story = await (Story as any).findByIdAndUpdate(params.id, body, { returnDocument: 'after', runValidators: true });
     if (!story) return NextResponse.json({ success: false, message: 'Not found' }, { status: 404 });
     revalidateTag('stories');
+    // The old address's cached page would keep showing instead of redirecting.
+    for (const s of body.previousSlugs || []) revalidatePath(`/web-stories/${s}`);
     return NextResponse.json({ success: true, data: story });
   } catch (error: any) {
     if (error.name === 'ValidationError') {

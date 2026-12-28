@@ -6,7 +6,7 @@ import { Result } from '@/app/models/Result';
 import '@/app/models/Service';
 import '@/app/models/Doctor';
 import { requirePermission } from '@/app/lib/adminAuth';
-import { revalidateTag } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { keepOldSlug } from '@/app/lib/previousSlugs';
 
 function slugify(s: string) {
@@ -64,6 +64,8 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
     const result = await (Result as any).findByIdAndUpdate(params.id, body, { returnDocument: 'after', runValidators: true });
     if (!result) return NextResponse.json({ success: false, message: 'Not found' }, { status: 404 });
     revalidateTag('results');
+    // The old address's cached page would keep showing instead of redirecting.
+    for (const s of body.previousSlugs || []) revalidatePath(`/results/${s}`);
     return NextResponse.json({ success: true, data: result });
   } catch (error: any) {
     if (error.name === 'ValidationError') {
