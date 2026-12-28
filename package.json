@@ -32,7 +32,7 @@
     "@react-three/fiber": "^9.8.2",
     "@rive-app/react-canvas": "^4.35.0",
     "@tailwindcss/vite": "4.3.3",
-    "@tiptap/extension-highlight": "^2.11.5",
+    "@tiptap/extension-highlight": "^3.35.3",
     "@tiptap/extension-link": "^2.11.5",
     "@tiptap/extension-underline": "^2.11.5",
     "@tiptap/pm": "^2.11.5",
