@@ -85,6 +85,46 @@ async function resolveAttribution(text: string): Promise<WaAttributionPayload | 
   return token ? decodeAttributionToken(token) : null;
 }
 
+const CONVERSATION_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+function messageNote(text: string): string {
+  return text ? `Inbound WhatsApp message: "${stripWaRef(text)}"` : "";
+}
+
+// Adds a later message to an existing lead's notes. Everything staff may have
+// edited (status, branch, name, their own notes) stays. The campaign is filled
+// in only when the lead has none yet. The write goes through only if the notes
+// are unchanged since they were read, so messages arriving together, or a note
+// staff save at that moment, aren't lost.
+async function appendMessage(leadId: unknown, msg: InboundWhatsAppMessage, decoded: WaAttributionPayload | null): Promise<void> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const lead = await (Booking as any).findById(leadId).lean();
+    if (!lead) throw new Error("WhatsApp lead was removed while adding a message");
+    if (lead.externalCrmId === msg.messageId || lead.waMessageIds?.includes(msg.messageId)) return;
+
+    const set: Record<string, unknown> = {
+      notes: [lead.notes, messageNote(msg.text)].filter(Boolean).join("\n"),
+    };
+    const hasCampaign = lead.source !== "whatsapp" || lead.utmCampaign || lead.clickId;
+    if (decoded?.s && !hasCampaign) {
+      Object.assign(set, {
+        source: decoded.s,
+        utmMedium: decoded.m || "",
+        utmCampaign: decoded.c || "",
+        clickId: decoded.ci || "",
+        clickIdType: decoded.cit || "",
+        attributionId: decoded.a || "",
+      });
+    }
+    const res = await (Booking as any).updateOne(
+      { _id: leadId, notes: lead.notes, waMessageIds: { $ne: msg.messageId } },
+      { $set: set, $push: { waMessageIds: msg.messageId } }
+    );
+    if (res.matchedCount) return;
+  }
+  throw new Error("Could not add WhatsApp message to its lead");
+}
+
 // `fallbackLocation` — a branch slug the caller already knows (e.g. the Make
 // relay for one branch's number), used only when no LeadSourceMapping
 // matches the phone_number_id.
@@ -124,28 +164,47 @@ export async function processInboundWhatsAppMessage(msg: InboundWhatsAppMessage,
     clickId: decoded?.ci || "",
     clickIdType: decoded?.cit || "",
     attributionId: decoded?.a || "",
-    notes: msg.text ? `Inbound WhatsApp message: "${stripWaRef(msg.text)}"` : "",
+    notes: messageNote(msg.text),
     externalCrmId: msg.messageId,
   };
 
-  // Idempotency — reuses the EXISTING {externalCrmId, source, sourceAccount}
-  // shape (buildDedupQuery, already established for JustDial/IndiaMART and
-  // covered by its own tests) rather than inventing a WhatsApp-specific
-  // rule. sourceAccount here is the receiving phone_number_id — the
-  // WhatsApp-specific "account" identity, exactly matching how a JustDial
-  // listing ID scopes dedup for that provider. A duplicate delivery of the
-  // same message (Meta retries webhooks that don't 200 quickly enough)
-  // updates the existing Booking in place rather than creating a second one.
+  // A message Meta or Make re-sends: already saved, so leave the lead alone.
+  // Writing it again would undo any edits staff have made since.
   const dedupQuery = buildDedupQuery("whatsapp", msg.phoneNumberId, msg.messageId);
-  const existing = dedupQuery ? await (Booking as any).findOne(dedupQuery) : null;
+  const duplicate = dedupQuery ? await (Booking as any).findOne(dedupQuery) : null;
+  if (duplicate) return { processed: true, bookingId: duplicate._id, branch: resolved.branch, attributed: !!decoded };
 
+  // One lead per patient per branch number within 30 days: later messages go
+  // into that lead's notes. The relay may not know the phone_number_id, so
+  // then the branch itself tells two clinics' chats apart.
+  const conversation = {
+    conversionChannel: "whatsapp",
+    sourceAccount: msg.phoneNumberId,
+    phone,
+    ...(msg.phoneNumberId ? {} : { location: resolved.branch || "" }),
+  };
+  const openLead = await (Booking as any)
+    .findOne({ ...conversation, createdAt: { $gte: new Date(Date.now() - CONVERSATION_WINDOW_MS) } })
+    .sort({ createdAt: -1 })
+    .lean();
+  if (openLead) {
+    await appendMessage(openLead._id, msg, decoded);
+    return { processed: true, bookingId: openLead._id, branch: resolved.branch, attributed: !!decoded };
+  }
+
+  // Two first messages sent seconds apart can both get here. They share this
+  // key, which is unique in the database, so the second joins the first's lead.
+  const idempotencyKey = ["wa", msg.phoneNumberId || resolved.branch || "", phone, new Date().toISOString().slice(0, 10)].join(":");
   let bookingId: unknown;
-  if (existing) {
-    await (Booking as any).findByIdAndUpdate(existing._id, { $set: fieldsToSet });
-    bookingId = existing._id;
-  } else {
-    const created = await (Booking as any).create(fieldsToSet);
+  try {
+    const created = await (Booking as any).create({ ...fieldsToSet, idempotencyKey });
     bookingId = created._id;
+  } catch (err: any) {
+    if (err?.code !== 11000) throw err;
+    const winner = await (Booking as any).findOne({ idempotencyKey });
+    if (!winner) throw err;
+    await appendMessage(winner._id, msg, decoded);
+    return { processed: true, bookingId: winner._id, branch: resolved.branch, attributed: !!decoded };
   }
 
   qualifyAndPersist({ ...fieldsToSet, _id: bookingId }, { reason: "auto:initial" }).catch(() => {});

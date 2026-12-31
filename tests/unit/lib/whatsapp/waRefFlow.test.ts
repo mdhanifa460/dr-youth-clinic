@@ -24,13 +24,7 @@ vi.mock('@/app/models/WaRef', () => ({
     },
   },
 }));
-vi.mock('@/app/models/Booking', () => ({
-  default: {
-    findOne: async () => null,
-    create: async (doc: any) => { bookings.push(doc); return { _id: `b${bookings.length}` }; },
-    findByIdAndUpdate: async () => null,
-  },
-}));
+vi.mock('@/app/models/Booking', async () => ({ default: (await import('./bookingStore')).bookingStore(bookings) }));
 vi.mock('@/app/lib/mongodb', () => ({ connectDB: async () => ({}) }));
 vi.mock('@/app/lib/rateLimit', () => ({
   checkRateLimit: async () => ({ allowed: true, resetAt: 0 }),

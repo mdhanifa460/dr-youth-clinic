@@ -6,13 +6,7 @@ const refs = [{ code: 'VB35H7', attributionId: 'v1', source: 'google', medium: '
 vi.mock('@/app/models/WaRef', () => ({
   WaRef: { findOne: (q: any) => ({ lean: async () => refs.find((r) => r.code === q.code) || null }) },
 }));
-vi.mock('@/app/models/Booking', () => ({
-  default: {
-    findOne: async (q: any) => bookings.find((b) => b.externalCrmId === q.externalCrmId) || null,
-    create: async (doc: any) => { const d = { ...doc, _id: `b${bookings.length + 1}` }; bookings.push(d); return d; },
-    findByIdAndUpdate: async (id: string, upd: any) => { Object.assign(bookings.find((b) => b._id === id), upd.$set); },
-  },
-}));
+vi.mock('@/app/models/Booking', async () => ({ default: (await import('./bookingStore')).bookingStore(bookings) }));
 vi.mock('@/app/lib/mongodb', () => ({ connectDB: async () => ({}) }));
 vi.mock('@/app/lib/rateLimit', () => ({
   checkRateLimit: async () => ({ allowed: true, resetAt: 0 }),
@@ -21,7 +15,7 @@ vi.mock('@/app/lib/rateLimit', () => ({
 vi.mock('@/app/lib/leadSourceMapping/resolveBranch', () => ({ resolveBranchForLead: async () => ({ branch: null }) }));
 vi.mock('@/app/lib/leadQualification/persist', () => ({ qualifyAndPersist: async () => {} }));
 vi.mock('@/app/lib/leadSource/webhookProcessing', () => ({
-  buildDedupQuery: (channel: string, account: string, id: string) => ({ externalCrmId: id, source: channel, sourceAccount: account }),
+  buildDedupQuery: (channel: string, account: string, id: string) => ({ externalCrmId: id, conversionChannel: channel, sourceAccount: account }),
 }));
 
 const { POST } = await import('@/app/api/webhooks/whatsapp-relay/route');
@@ -62,11 +56,18 @@ describe('WhatsApp relay (Make.com → admin leads)', () => {
     expect(bookings[0]).toMatchObject({ source: 'whatsapp', name: 'ABINAYA M', location: 'chennai' });
   });
 
-  it('the same message sent twice (Make retry) updates, not duplicates', async () => {
+  it('the same message sent twice (Make retry) is saved once', async () => {
     const body = { from: '919944482027', text: 'Hi', messageId: 'wamid.C', location: 'chennai' };
     await call(body);
     await call(body);
     expect(bookings).toHaveLength(1);
+    expect(bookings[0].notes).toBe('Inbound WhatsApp message: "Hi"');
+  });
+
+  it('one patient writing to two branches is two leads, even without a phoneNumberId', async () => {
+    await call({ from: '919944482027', text: 'Hi', messageId: 'w1', location: 'chennai' });
+    await call({ from: '919944482027', text: 'Hi', messageId: 'w2', location: 'kochi' });
+    expect(bookings.map((b) => b.location)).toEqual(['chennai', 'kochi']);
   });
 
   it('an unknown location is ignored and the lead is flagged for branch assignment', async () => {

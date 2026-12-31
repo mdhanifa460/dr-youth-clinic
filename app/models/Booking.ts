@@ -296,6 +296,10 @@ const BookingSchema = new mongoose.Schema(
     // push is visible and retryable without ever affecting the booking
     // itself.
     externalCrmId: { type: String, default: "" },
+    // Later WhatsApp messages added to this lead's notes (the first message's
+    // id is externalCrmId), so a message Meta re-sends isn't added twice. See
+    // app/lib/whatsapp/inboundProcessing.ts.
+    waMessageIds: { type: [String], default: undefined },
     crmPushedAt:   { type: Date, default: null },
     pendingSync:   { type: Boolean, default: true },
     // Capped at Connector.config.retryCount by the sync cron — once
