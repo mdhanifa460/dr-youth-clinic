@@ -138,23 +138,33 @@ export function useBranchPhone(fallback: string): string {
   return contacts[branch]?.phone || (branch && fetched.branch === branch ? fetched.phone : '') || fallback;
 }
 
+// Like useBranchPhone above, a city page (or an explicit branch) has the branch's
+// number from the first render, so a tap before the scripts load can't open
+// another branch's WhatsApp.
 export function useBranchWhatsApp(fallback: string, explicitLocation?: string): string {
   const pathname = usePathname();
-  const [number, setNumber] = useState(fallback);
+  const contacts = useBranchContacts();
+  const [detected, setDetected] = useState('');
+  const [fetched, setFetched] = useState({ branch: '', whatsapp: '' });
   const locationVersion = useLocationChangeVersion();
 
   useEffect(() => {
     const location = detectBranch(pathname, explicitLocation);
-    if (!location) return;
+    setDetected(location);
+    if (!location || contacts[location]?.whatsapp) return;
 
     let cancelled = false;
     fetchBranchJson(`/api/branch-whatsapp?location=${location}`)
       .then((data) => {
-        if (!cancelled && data.success && data.data.whatsapp) setNumber(data.data.whatsapp);
+        if (!cancelled && data.success && data.data.whatsapp) setFetched({ branch: location, whatsapp: data.data.whatsapp });
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [pathname, explicitLocation, locationVersion]);
+  }, [pathname, explicitLocation, locationVersion, contacts]);
 
-  return number;
+  const known = [explicitLocation, pathname?.split('/')[1]]
+    .map((v) => (v || '').toLowerCase())
+    .find((v) => CITY_SLUGS.includes(v));
+  const branch = known || detected;
+  return contacts[branch]?.whatsapp || (branch && fetched.branch === branch ? fetched.whatsapp : '') || fallback;
 }
