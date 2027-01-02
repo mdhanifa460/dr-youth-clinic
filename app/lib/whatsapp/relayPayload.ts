@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { extractInboundMessages, type InboundWhatsAppMessage } from "@/app/lib/whatsapp/inboundProcessing";
+import { extractInboundMessages, parseReferral, type InboundWhatsAppMessage } from "@/app/lib/whatsapp/inboundProcessing";
 
 // For WhatsApp numbers whose Meta webhook is owned by an automation tool
 // (Make.com's "WhatsApp Business Cloud → Watch Events") rather than by this
@@ -7,7 +7,9 @@ import { extractInboundMessages, type InboundWhatsAppMessage } from "@/app/lib/w
 // never reach /api/webhooks/whatsapp; the tool forwards them here instead.
 //
 // Accepted body shapes (whatever is easiest to map in the tool):
-//   flat:  { from, name, text, messageId, phoneNumberId, location }
+//   flat:  { from, name, text, messageId, phoneNumberId, location }, plus
+//          Meta's `referral` object, or { adId, adHeadline, adClickId }, for a
+//          chat opened from a Meta ad
 //   Meta:  the full webhook body { entry: [...] } or one change's value
 //          { metadata, contacts, messages }
 
@@ -36,5 +38,6 @@ export function parseRelayPayload(body: any): InboundWhatsAppMessage[] {
     text: str(body.text),
     phoneNumberId: str(body.phoneNumberId),
     contactName: str(body.name) || undefined,
+    referral: parseReferral(body.referral || { source_id: body.adId, headline: body.adHeadline, ctwa_clid: body.adClickId }),
   }];
 }

@@ -202,7 +202,7 @@ const BookingSchema = new mongoose.Schema(
     // column (gclid/fbclid/... as separate keys): a new ad platform's click
     // ID is a new clickIdType value, not a schema change.
     clickId:     { type: String, default: "" },
-    clickIdType: { type: String, default: "" }, // "gclid" | "gbraid" | "wbraid" | "fbclid"
+    clickIdType: { type: String, default: "" }, // "gclid" | "gbraid" | "wbraid" | "fbclid" | "ctwa_clid" (Meta click-to-WhatsApp ad)
 
     // HOW this Booking converted — deliberately separate from `source`
     // above, which stays "WHERE it came from" (google/direct/justdial/...).

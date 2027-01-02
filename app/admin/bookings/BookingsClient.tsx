@@ -8,6 +8,7 @@ import {
   IndianRupee, Filter, Download, Plus, History, StickyNote,
   Info, Repeat2, Trash2, Copy, Check,
 } from "lucide-react";
+import { isWhatsAppAd } from "@/app/lib/attribution/marketingChannel";
 import { EXPORT_ALLOWED_ROLES, type AdminRole } from "@/app/lib/permissions";
 import ConvertToAppointmentModal from "@/app/admin/components/ConvertToAppointmentModal";
 import LeadExportModal from "@/app/admin/components/LeadExportModal";
@@ -293,6 +294,7 @@ const CLICK_ID_META: Record<string, { platform: string; explainer: string }> = {
   gbraid: { platform: "Google Ads (iOS app)",     explainer: "Google's privacy-safe click reference for an app-attributed ad click on iPhone." },
   wbraid: { platform: "Google Ads (web, privacy-safe)", explainer: "Google's privacy-safe click reference for a web ad click." },
   fbclid: { platform: "Meta Ads (Facebook / Instagram)", explainer: "Meta's own reference number for this exact ad click. Lets this lead be matched back to the precise Facebook/Instagram ad if ever needed." },
+  ctwa_clid: { platform: "Meta WhatsApp ad", explainer: "Meta's own reference number for the ad click that opened this WhatsApp chat." },
 };
 
 // The single, plain-English "how did this person find us" sentence — the
@@ -328,6 +330,16 @@ function getChannelStory(booking: Booking): { icon: string; headline: string; no
       icon: "🔴",
       headline: "Submitted a Google Lead Form ad",
       note: booking.utmCampaign ? `Campaign: ${booking.utmCampaign}` : "Never visited the website — collected directly inside Google's ad format.",
+    };
+  }
+
+  // A WhatsApp chat opened straight from a Meta ad: Meta sends the ad's
+  // headline and ID, never the campaign's name.
+  if (isWhatsAppAd(booking)) {
+    return {
+      icon: "📘",
+      headline: "Opened WhatsApp from a Meta ad (Facebook/Instagram)",
+      note: booking.utmContent ? `Ad headline: ${booking.utmContent}` : undefined,
     };
   }
 
@@ -889,6 +901,9 @@ export function BookingDrawer({
                       // campaign at all" (organic/direct/referral —
                       // correctly shows nothing).
                       if (!booking.utmCampaign && !booking.providerMeta?.campaignId && !booking.clickId) return null;
+                      // Meta never sends it with a WhatsApp chat; the ad's own
+                      // headline and ID are shown below instead.
+                      if (!booking.utmCampaign && isWhatsAppAd(booking)) return null;
                       return (
                         <div className="col-span-2">
                           <p className="text-amber-500 font-semibold uppercase tracking-wide text-[9px]">Campaign</p>

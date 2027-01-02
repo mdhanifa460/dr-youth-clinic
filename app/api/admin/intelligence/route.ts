@@ -42,7 +42,7 @@ const getCachedRawData = unstable_cache(
   async () => {
     await connectDB();
     const [allBookings, allServices, allDoctors, allReviews, allLeads, allAppointments] = await Promise.all([
-      Booking.find().select('createdAt status phone formattedPhone service location doctorId leadScore leadTemperature source utmSource utmMedium utmCampaign clickIdType conversionChannel providerMeta.formId treatmentValue lpSlug').lean(),
+      Booking.find().select('createdAt status phone formattedPhone service location doctorId leadScore leadTemperature source utmSource utmMedium utmCampaign clickIdType conversionChannel providerMeta.formId providerMeta.adId utmContent treatmentValue lpSlug').lean(),
       Service.find().select('name price category seoScore location status').lean(),
       Doctor.find().select('name title experience locations active').lean(),
       Review.find().select('location rating source reviewText authorName isVisible createdAt').lean(),

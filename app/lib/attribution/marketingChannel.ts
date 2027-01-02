@@ -31,9 +31,10 @@ export interface AttributedRecord {
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
+  utmContent?: string;
   clickIdType?: string;
   conversionChannel?: string;
-  providerMeta?: { formId?: string } | null;
+  providerMeta?: { formId?: string; adId?: string } | null;
 }
 
 const PAID_MEDIUMS = ['cpc', 'ppc', 'paid', 'paidsearch', 'paid-search', 'paid_search', 'paidsocial', 'paid-social', 'paid_social', 'display'];
@@ -43,12 +44,26 @@ const SOCIAL_SITES = [...META_SOURCES, 'linkedin', 'twitter', 'x', 'youtube'];
 
 const norm = (v: unknown) => String(v ?? '').trim().toLowerCase();
 
+// A WhatsApp chat opened straight from a Meta ad.
+export function isWhatsAppAd(r: AttributedRecord): boolean {
+  return norm(r.conversionChannel) === 'whatsapp' && (norm(r.clickIdType) === 'ctwa_clid' || !!r.providerMeta?.adId);
+}
+
+// Meta doesn't send the campaign's name with a WhatsApp chat, so those leads
+// are listed by ad.
+function whatsAppAdName(r: AttributedRecord): string {
+  if (!isWhatsAppAd(r)) return '';
+  const id = r.providerMeta?.adId;
+  return `WhatsApp ad: ${[r.utmContent, id && (r.utmContent ? `(${id})` : id)].filter(Boolean).join(' ') || 'details not sent'}`;
+}
+
 export function classifyChannel(r: AttributedRecord): MarketingChannel {
   const conv = norm(r.conversionChannel);
   if (conv === 'meta_lead_form' || r.providerMeta?.formId) return 'meta_ads';
   if (conv === 'google_lead_form') return 'google_ads';
   if (conv === 'justdial') return 'justdial';
   if (conv === 'indiamart') return 'indiamart';
+  if (isWhatsAppAd(r)) return 'meta_ads';
   if (conv === 'whatsapp') return 'whatsapp';
 
   const click = norm(r.clickIdType);
@@ -186,7 +201,7 @@ export function buildChannelReport(
     const value = visited && typeof b.treatmentValue === 'number' && b.treatmentValue > 0 ? b.treatmentValue : 0;
     const r = row(c);
     r.bookings++; r.confirmed += confirmed; r.visited += visited; r.value += value;
-    const name = campaignName(b.utmCampaign, b.lpSlug ? `Landing page: ${b.lpSlug}` : '');
+    const name = campaignName(b.utmCampaign, b.lpSlug ? `Landing page: ${b.lpSlug}` : whatsAppAdName(b));
     if (name) {
       const cr = camp(name, c);
       cr.bookings++; cr.confirmed += confirmed; cr.visited += visited; cr.value += value;

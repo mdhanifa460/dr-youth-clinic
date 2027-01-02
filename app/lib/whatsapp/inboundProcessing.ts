@@ -19,6 +19,28 @@ export interface InboundWhatsAppMessage {
   messageId: string;      // Meta's own message id (wamid...) — our idempotency key
   text: string;
   contactName?: string;
+  referral?: WhatsAppReferral; // set when the chat was opened from a Facebook/Instagram ad or post
+}
+
+export interface WhatsAppReferral {
+  paid: boolean;    // false only for an unpaid Facebook/Instagram post
+  adId: string;     // empty when Meta gives a post's ID instead of an ad's
+  headline: string;
+  clickId: string;  // Meta's ctwa_clid; ads in WhatsApp Status don't have one
+}
+
+// Meta's `referral` object on a message. It may hold only source_url, when the
+// patient sent the message before the ad had loaded in their WhatsApp. It never
+// holds the campaign's name.
+export function parseReferral(raw: any): WhatsAppReferral | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+  const clickId = str(raw.ctwa_clid, 1000);
+  const sourceId = str(raw.source_id, 100);
+  const headline = str(raw.headline, 200);
+  if (!clickId && !sourceId && !headline && !raw.source_url) return undefined;
+  const isPost = raw.source_type === "post";
+  return { paid: !isPost || !!clickId, adId: isPost ? "" : sourceId, headline, clickId };
 }
 
 // Pure — parses Meta's actual WhatsApp Cloud API webhook payload shape
@@ -52,6 +74,7 @@ export function extractInboundMessages(payload: unknown): InboundWhatsAppMessage
           messageId: String(msg?.id || ""),
           text: String(msg?.text?.body || ""),
           contactName: contact?.profile?.name ? String(contact.profile.name) : undefined,
+          referral: parseReferral(msg?.referral),
         });
       }
     }
@@ -64,7 +87,7 @@ export interface ProcessInboundResult {
   reason?: string;
   bookingId?: unknown;
   branch?: string | null;
-  // True only when a valid attribution token was found and decoded —
+  // True when Meta sent ad details, or a valid attribution token was found —
   // false covers BOTH "no token present" and "token present but
   // unparseable" (edited/truncated by the customer). Either way the
   // conversion is still recorded, just as conversionChannel="whatsapp"
@@ -85,6 +108,33 @@ async function resolveAttribution(text: string): Promise<WaAttributionPayload | 
   return token ? decodeAttributionToken(token) : null;
 }
 
+// Where the patient came from, as the lead stores it. Meta's own ad details
+// come first; otherwise the code our website put in the message. Null when
+// neither is there.
+function campaignFields(referral: WhatsAppReferral | undefined, decoded: WaAttributionPayload | null): Record<string, unknown> | null {
+  if (referral) {
+    return {
+      source: "meta",
+      utmMedium: referral.paid ? "cpc" : "social",
+      utmCampaign: "",
+      utmContent: referral.headline,
+      clickId: referral.clickId,
+      clickIdType: referral.clickId ? "ctwa_clid" : "",
+      attributionId: decoded?.a || "",
+      providerMeta: { adId: referral.adId },
+    };
+  }
+  if (!decoded) return null;
+  return {
+    source: decoded.s || "whatsapp",
+    utmMedium: decoded.m || "",
+    utmCampaign: decoded.c || "",
+    clickId: decoded.ci || "",
+    clickIdType: decoded.cit || "",
+    attributionId: decoded.a || "",
+  };
+}
+
 const CONVERSATION_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
 function messageNote(text: string): string {
@@ -96,26 +146,23 @@ function messageNote(text: string): string {
 // in only when the lead has none yet. The write goes through only if the notes
 // are unchanged since they were read, so messages arriving together, or a note
 // staff save at that moment, aren't lost.
-async function appendMessage(leadId: unknown, msg: InboundWhatsAppMessage, decoded: WaAttributionPayload | null): Promise<void> {
+async function appendMessage(leadId: unknown, msg: InboundWhatsAppMessage, campaign: Record<string, unknown> | null): Promise<void> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const lead = await (Booking as any).findById(leadId).lean();
     if (!lead) throw new Error("WhatsApp lead was removed while adding a message");
     if (lead.externalCrmId === msg.messageId || lead.waMessageIds?.includes(msg.messageId)) return;
 
-    const set: Record<string, unknown> = {
-      notes: [lead.notes, messageNote(msg.text)].filter(Boolean).join("\n"),
-    };
     const hasCampaign = lead.source !== "whatsapp" || lead.utmCampaign || lead.clickId;
-    if (decoded?.s && !hasCampaign) {
-      Object.assign(set, {
-        source: decoded.s,
-        utmMedium: decoded.m || "",
-        utmCampaign: decoded.c || "",
-        clickId: decoded.ci || "",
-        clickIdType: decoded.cit || "",
-        attributionId: decoded.a || "",
-      });
-    }
+    const fill = !!campaign && campaign.source !== "whatsapp" && !hasCampaign;
+    // The lead keeps its first campaign, so a later ad is only noted.
+    const ad = msg.referral;
+    const adNote = ad?.paid && !fill
+      ? `Came back from a Meta ad${ad.headline ? `: "${ad.headline}"` : ""}${ad.adId ? ` (ad ID ${ad.adId})` : ""}`
+      : "";
+    const set: Record<string, unknown> = {
+      ...(fill ? campaign : {}),
+      notes: [lead.notes, adNote, messageNote(msg.text)].filter(Boolean).join("\n"),
+    };
     const res = await (Booking as any).updateOne(
       { _id: leadId, notes: lead.notes, waMessageIds: { $ne: msg.messageId } },
       { $set: set, $push: { waMessageIds: msg.messageId } }
@@ -149,21 +196,23 @@ export async function processInboundWhatsAppMessage(msg: InboundWhatsAppMessage,
   // recorded honestly (source stays "whatsapp" itself) rather than guessed.
   // Current CTAs send a short "Ref: K7P2QX" code (looked up in WaRef);
   // messages from before that change carry the long "(ref: <token>)".
-  const decoded = await resolveAttribution(msg.text);
+  // A chat opened from a Meta ad carries Meta's ad details instead.
+  const campaign = campaignFields(msg.referral, await resolveAttribution(msg.text));
 
   const fieldsToSet: Record<string, unknown> = {
     name: msg.contactName || "WhatsApp Lead",
     phone,
-    source: decoded?.s || "whatsapp",
+    source: "whatsapp",
     sourceAccount: msg.phoneNumberId,
     conversionChannel: "whatsapp",
     location: resolved.branch || "",
     branchUnresolved: !resolved.branch,
-    utmMedium: decoded?.m || "",
-    utmCampaign: decoded?.c || "",
-    clickId: decoded?.ci || "",
-    clickIdType: decoded?.cit || "",
-    attributionId: decoded?.a || "",
+    utmMedium: "",
+    utmCampaign: "",
+    clickId: "",
+    clickIdType: "",
+    attributionId: "",
+    ...(campaign ?? {}),
     notes: messageNote(msg.text),
     externalCrmId: msg.messageId,
   };
@@ -172,7 +221,7 @@ export async function processInboundWhatsAppMessage(msg: InboundWhatsAppMessage,
   // Writing it again would undo any edits staff have made since.
   const dedupQuery = buildDedupQuery("whatsapp", msg.phoneNumberId, msg.messageId);
   const duplicate = dedupQuery ? await (Booking as any).findOne(dedupQuery) : null;
-  if (duplicate) return { processed: true, bookingId: duplicate._id, branch: resolved.branch, attributed: !!decoded };
+  if (duplicate) return { processed: true, bookingId: duplicate._id, branch: resolved.branch, attributed: !!campaign };
 
   // One lead per patient per branch number within 30 days: later messages go
   // into that lead's notes. The relay may not know the phone_number_id, so
@@ -188,8 +237,8 @@ export async function processInboundWhatsAppMessage(msg: InboundWhatsAppMessage,
     .sort({ createdAt: -1 })
     .lean();
   if (openLead) {
-    await appendMessage(openLead._id, msg, decoded);
-    return { processed: true, bookingId: openLead._id, branch: resolved.branch, attributed: !!decoded };
+    await appendMessage(openLead._id, msg, campaign);
+    return { processed: true, bookingId: openLead._id, branch: resolved.branch, attributed: !!campaign };
   }
 
   // Two first messages sent seconds apart can both get here. They share this
@@ -203,11 +252,11 @@ export async function processInboundWhatsAppMessage(msg: InboundWhatsAppMessage,
     if (err?.code !== 11000) throw err;
     const winner = await (Booking as any).findOne({ idempotencyKey });
     if (!winner) throw err;
-    await appendMessage(winner._id, msg, decoded);
-    return { processed: true, bookingId: winner._id, branch: resolved.branch, attributed: !!decoded };
+    await appendMessage(winner._id, msg, campaign);
+    return { processed: true, bookingId: winner._id, branch: resolved.branch, attributed: !!campaign };
   }
 
   qualifyAndPersist({ ...fieldsToSet, _id: bookingId }, { reason: "auto:initial" }).catch(() => {});
 
-  return { processed: true, bookingId, branch: resolved.branch, attributed: !!decoded };
+  return { processed: true, bookingId, branch: resolved.branch, attributed: !!campaign };
 }
